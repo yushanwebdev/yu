@@ -72,23 +72,66 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 #writing{padding-top:64px;scroll-margin-top:calc(-1 * var(--anchor-gap))}
 .grid{display:block}
 .block h2,.split h2{font-size:18px;line-height:1.4;margin:0 0 16px}
-.block article{position:relative;padding:0;border-bottom:1px solid var(--hair)}
-.block article:last-child{border-bottom:1px solid var(--hair)}
-.block article>p{display:none}
-.block article .piece{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto;gap:18px;align-items:center;justify-items:stretch;min-height:68px;padding:10px 0;color:var(--soft);border-radius:4px}
-.block article .piece .cover{display:none}
-.block article .piece .title{grid-area:1/1;margin:0;padding:0;align-self:center;font-size:17px;line-height:1.4;text-wrap:wrap}
-.block article .piece .kind{grid-area:1/2;padding:0;margin:0;text-align:right;align-self:center;color:var(--muted);font-size:11px;}
-#writing .piece .title{display:flex;align-items:center;justify-self:start;gap:8px;min-width:0}
-#writing .piece:is(:hover,:focus-visible) .title{color:var(--ink);text-decoration:none}
-#writing .title .ico{width:18px;height:18px;color:var(--accent);transition:opacity var(--step),transform var(--step)}
-@media(hover:hover){
- #writing .piece:not(:hover,:focus-visible) .title .ico{opacity:0}
+/* Writing starts as a list of real links, including the cover artwork. */
+#writing{container-type:inline-size}
+#writing .cover{container-type:inline-size;aspect-ratio:1.55;border-radius:9px}
+#writing .cover:has(.glyph){background:radial-gradient(ellipse at 38% 40%,#302d28,var(--print) 75%)}
+#writing .glyph b{font:585 42cqw/1 Recursive,sans-serif;letter-spacing:-.075em;transform:translate(-5%,-3%) rotate(-9deg);
+ font-variation-settings:"CASL" .6,"slnt" -10,"CRSV" 1;color:#eb500e;
+ text-shadow:0 .5cqw var(--print),0 1cqw var(--stock),0 1.5cqw var(--print),0 2cqw var(--stock),0 2.5cqw var(--print),0 3cqw var(--stock)}
+#writing .collab{display:grid;place-items:center;background:#f5e2c8}
+.collab img{display:block;width:100%;height:auto;mask-image:linear-gradient(transparent,#000 20% 80%,transparent)}
+#writing .piece{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:5px}
+#writing .kind{margin:0;padding:0;color:var(--muted);font-size:11px}
+#writing .title{order:1;padding:0;font-size:clamp(19px,3.8cqi,26px);line-height:1.2;letter-spacing:-.015em}
+#writing .title .ico{display:inline-block;width:.88em;height:.88em;vertical-align:-.09em;margin-left:.27em;color:var(--accent)}
+#writing:not(.flow) :is(.covers,.captions button,.position){display:none}
+#writing:not(.flow) .piece{display:grid;grid-template-columns:29% 1fr;text-align:left;column-gap:5%;padding-block:15px;border-bottom:1px solid var(--hair)}
+#writing .piece .cover{grid-row:1/3;width:100%}
+#writing:not(.flow) .piece .kind{align-self:end}
+#writing:not(.flow) .piece .title{align-self:start}
+#writing .piece:is(:hover,:focus-visible) .title{text-decoration:none;color:var(--soft)}
+
+/* The stage is isolated so the rotating cards always pass below YU. */
+.covers{height:max(190px,41cqi);position:relative;isolation:isolate;perspective:960px;touch-action:pan-y pinch-zoom;user-select:none}
+.covers button{
+ position:absolute;top:50%;left:50%;width:51%;aspect-ratio:1.55;transform:translate(-50%,-50%);
+ border-radius:9px;box-shadow:0 15px 24px -9px #1d0a0040,0 3px 6px #11050022;touch-action:inherit
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- #writing a.piece:not(:hover,:focus-visible) .title .ico{transform:translateX(-3px)}
- #writing a.piece[target="_blank"]:not(:hover,:focus-visible) .title .ico{transform:translate(-2px,2px)}
+.covers button[data-pos="0"]{z-index:2}
+.covers button[data-pos="-1"]{transform:translate(-105%,-49%) rotateY(31deg) scale(.81)}
+.covers button[data-pos="1"]{transform:translate(5%,-49%) rotateY(-31deg) scale(.81)}
+.covers .cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;outline:1px solid #fffcf51f;outline-offset:-1px}
+.covers [data-pos="-1"] .glyph{transform:translateX(-18%)}
+.covers [data-pos="1"] .glyph{transform:translateX(18%)}
+.covers [data-pos="-1"] .collab img{transform:translateX(-20%) scale(.6)}
+.covers [data-pos="1"] .collab img{transform:translateX(20%) scale(.6)}
+.covers [aria-pressed=false] .cover:before{content:"";position:absolute;inset:0;background:#2e211115;z-index:1}
+.flow .captions{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px;padding-top:18px;border-top:1px solid var(--hair)}
+.flow .captions button{border-radius:50%;background:var(--panel);min-height:44px;width:44px}
+.flow .captions button:hover{color:var(--accent)}
+.flow .stories{min-height:84px;display:grid}
+.flow article{align-self:center}
+.flow .position{width:78px;height:3px;background:var(--hair);margin:16px auto 0;border-radius:4px}
+.flow .position:after{content:"";display:block;width:calc(100% / var(--count));height:100%;background:var(--accent);border-radius:inherit;transform:translateX(calc(100% * var(--position)))}
+@container (max-width:535px){
+ .covers{height:max(190px,59cqi)}
+ .covers button{aspect-ratio:1.16;width:54%}
+ .covers button[data-pos="-1"]{transform:translate(-99%,-49%) rotateY(29deg) scale(.81)}
+ .covers button[data-pos="1"]{transform:translate(-1%,-49%) rotateY(-29deg) scale(.81)}
+ #writing .glyph b{font-size:52cqw}
+ .covers [data-pos="-1"] .collab img{transform:translateX(-25%) scale(.5)}
+ .covers [data-pos="1"] .collab img{transform:translateX(25%) scale(.5)}
+ .flow .captions{gap:7px}
 }
+@container (max-width:350px){.flow .stories{min-height:92px}}
+@media(prefers-reduced-motion:no-preference){
+ .covers button{transition:transform .48s var(--yf-ease)}
+ .covers .collab img,.flow .position:after{transition:transform .38s var(--yf-ease)}
+ .flow article{animation:caption-in .28s var(--yf-ease)}
+}
+@keyframes caption-in{from{opacity:0;transform:translateY(4px)}}
+
 /* Native radio groups keep the dial usable before scripts load. */
 .career{container-type:inline-size;padding-bottom:58px;--signal:light-dark(var(--accent),#ff672a)}
 .career label{position:relative;display:flex;align-items:center}
@@ -177,9 +220,6 @@ ui-dialog-content p{color:var(--soft)}
  .profile blockquote{font-size:17px;margin-top:16px}
  .hero p{font-size:16px}
  .block,#writing,.block.split{padding-top:48px}
- .block article .piece{gap:8px}
- .block article .piece .kind{font-size:10px}
- .block article .piece .title{font-size:16px}
  .block h2,.split h2{margin-bottom:8px}
  .byline{grid-column:1/-1}
  .career{padding-bottom:36px}
@@ -187,8 +227,6 @@ ui-dialog-content p{color:var(--soft)}
  .motion{font-size:12px}
 }
 @media(max-width:480px){
- .block article .piece{grid-template-columns:1fr;gap:4px;padding-block:14px;min-height:79px}
- .block article .piece .kind{grid-area:2/1;text-align:left}
  footer.bound{display:flex;justify-content:space-between;gap:5px 8px}
  footer.bound a{font-size:13px}
  footer div{gap:11px}
@@ -245,14 +283,13 @@ ui-dialog-content p{color:var(--soft)}
 }
 @media(forced-colors:active){.syntax{display:none}}
 
-/* Cover art lives in the gap between the text and the trailing label or arrow.
+/* Read-next artwork lives in the gap between the text and the arrow.
    The explicit grid end keeps the absolutely positioned cover inside that track. */
 .next-story .cover{display:none}
 @media(min-width:481px){
- #writing .piece,.reader .next-story{position:relative;grid-template-columns:auto minmax(0,1fr) auto}
- #writing .piece .kind{grid-column:3}
+ .reader .next-story{position:relative;grid-template-columns:auto minmax(0,1fr) auto}
  .next-story .ico{grid-area:2/3}
- :is(#writing .piece,.next-story) .cover{
+ .next-story .cover{
   display:block;position:absolute;grid-area:1/2/var(--preview-end,2)/3;top:50%;left:50%;translate:-50% -50%;
   width:min(var(--preview-width,158px),94%);aspect-ratio:1.8;container-type:inline-size;
   pointer-events:none;user-select:none;opacity:0;visibility:hidden;border-radius:9px;rotate:var(--tilt,-3deg);
@@ -261,20 +298,14 @@ ui-dialog-content p{color:var(--soft)}
  }
  .next-story{--preview-end:3;--preview-width:min(154px,85%)}
  .cover:has(.city){--tilt:2deg}
- :is(#writing .piece,.next-story) .cover:has(.glyph){background:var(--print)}
+ .next-story .cover:has(.glyph){background:var(--print)}
  .glyph b{font-size:42cqw;font-variation-settings:"CASL" .6,"wght" 585,"slnt" -10;
   color:var(--accent);text-shadow:0 .5cqw var(--print),0 1cqw var(--stock),0 1.5cqw var(--print),0 2cqw var(--stock),0 2.5cqw var(--print),0 3cqw var(--stock)}
- #writing .knot{display:grid;place-items:center;background:linear-gradient(125deg,#fff3,transparent 60%,#0001),var(--stock)}
- #writing .knot img{width:48%;height:auto;transform:rotate(7deg);filter:drop-shadow(0 2cqw 2cqw #18090036)}
- :is(#writing .piece,.next-story):is(:hover,:focus-visible) .cover{opacity:1;visibility:visible;transform:none;transition-delay:0s}
- #writing:has(.piece:hover) .piece:not(:hover) .cover{visibility:hidden;opacity:0}
-}
-@media(min-width:741px){
- #writing .piece{--preview-width:210px;grid-template-columns:minmax(295px,max-content) minmax(0,1fr) minmax(98px,max-content)}
+ .next-story:is(:hover,:focus-visible) .cover{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 }
 @media(hover:none){
- :is(#writing .piece,.next-story):not(:focus-visible) .cover{display:none}
+ .next-story:not(:focus-visible) .cover{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- :is(#writing .piece,.next-story) .cover,.piece:hover .cover>span{transform:none;rotate:none}
+ .next-story .cover,.piece:hover .cover>span{transform:none;rotate:none}
 }

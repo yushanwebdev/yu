@@ -34,6 +34,33 @@ def check_menu_load(browser, origin):
     page.close()
 
 
+def check_cover_flow(browser, origin):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    page.goto(origin + "/#writing")
+    active = page.locator('.covers [aria-pressed=true]')
+    expect(active).to_have_accessible_name("Finding Font")
+    page.evaluate("document.fonts.ready")
+    center = active.bounding_box()
+    x, y = center["x"] + center["width"] / 2, center["y"] + center["height"] / 2
+    session = page.context.new_cdp_session(page)
+
+    def swipe(direction, title):
+        for event, dx in [("touchStart", 0), ("touchMove", 30), ("touchMove", 80), ("touchEnd", 80)]:
+            points = [] if event == "touchEnd" else [{"x": x + dx * direction, "y": y}]
+            session.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
+        expect(active).to_have_accessible_name(title)
+        page.locator(".covers").evaluate("el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))")
+        expect(page).to_have_url(origin + "/#writing")
+
+    swipe(-1, "TEDx Colombo 2025")
+    swipe(1, "Finding Font")
+    swipe(1, "Why I gave Expo a second chance")
+    swipe(-1, "Finding Font")
+    active.tap()
+    expect(page).to_have_url(origin + "/finding-font/")
+    page.close()
+
+
 def check_title_dial(page):
     dial = page.get_by_role("region", name="Career")
     dial.scroll_into_view_if_needed()
@@ -130,10 +157,24 @@ def check(browser, origin, js):
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
         find("#writing h2").focus()
         page.keyboard.press("Tab")
-        expect(find("[data-item=expo] a.piece .cover")).to_be_visible()
-        for row in find("#writing .piece:visible").all():
-            row.hover()
-            expect(row.locator(".cover")).to_have_css("opacity", "1")
+        cards = find(".covers button")
+        active = find('.covers [aria-pressed="true"]')
+        title = find("#writing a.piece:visible .title")
+        expect(cards).to_have_count(3)
+        expect(active).to_be_focused()
+        expect(title).to_have_text("Finding Font")
+        page.keyboard.press("ArrowRight")
+        expect(active).to_be_focused()
+        expect(title).to_have_text("TEDx Colombo 2025")
+        find(".captions .previous").click()
+        expect(title).to_have_text("Finding Font")
+        find(".captions .next").click()
+        expect(title).to_have_text("TEDx Colombo 2025")
+        side = find('.covers [data-pos="1"]')
+        side.click(position={"x": side.evaluate("el => el.offsetWidth * .8"), "y": 50})
+        expect(title).to_have_text("Why I gave Expo a second chance")
+        expect(active.locator("img")).to_have_attribute("src", "assets/yu-expo.webp")
+        expect(active).to_have_css("transition-duration", "0s")
     expo_url = "https://expo.dev/blog/why-i-gave-expo-a-second-chance"
     # Check the browser's navigation without contacting the external site.
     page.context.route(expo_url, lambda route: route.fulfill(content_type="text/html", body="Expo"))
@@ -142,7 +183,12 @@ def check(browser, origin, js):
     expect(article.value).to_have_url(expo_url)
     article.value.close()
     expect(page.get_by_role("dialog")).to_have_count(0)
-    find('[data-item=font] a.piece').click()
+    if js:
+        find(".captions .next").click()
+        expect(title).to_have_text("Finding Font")
+        active.click()
+    else:
+        find('[data-item=font] a.piece').click()
     expect(find("h1")).to_contain_text("Finding Font")
     if js:
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
@@ -230,6 +276,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
+            check_cover_flow(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()

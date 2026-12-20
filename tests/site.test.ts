@@ -26,6 +26,9 @@ test("writing and essays are present before any script runs", () => {
   assert.match(home, /href="finding-font\/"/);
   assert.match(home, /href="tedx-colombo-2025\/"/);
   assert.match(home, /<a class="piece" href="https:\/\/expo\.dev\/blog\/why-i-gave-expo-a-second-chance"/);
+  assert.deepEqual([...home.matchAll(/data-item="([^"]+)" data-type="writing"/g)].map(m => m[1]),
+    ["font", "colombo", "expo"]);
+  assert.match(home, /src="assets\/yu-expo\.webp"/);
   assert.doesNotMatch(home, /<ui-dialog\b/);
   assert.match(font, /class="type-comparison"/);
   assert.match(font, /href="\.\.\/tedx-colombo-2025\/"/);
