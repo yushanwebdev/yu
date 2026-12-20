@@ -211,7 +211,7 @@ def check(browser, origin, js):
         page.reload()
         expect(control).to_have_attribute("aria-pressed", "false")
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
-        find("#writing h2").focus()
+        page.get_by_role("region", name="Writing").focus()
         page.keyboard.press("Tab")
         cards = find(".covers button")
         active = find('.covers [aria-pressed="true"]')
@@ -310,8 +310,12 @@ def check(browser, origin, js):
         page.evaluate("Object.defineProperty(navigator, 'vibrate', {value: undefined})")
     back.click()
     expect(page).to_have_url(origin + "/#writing")
-    expect(find("#writing h2")).to_be_in_viewport()
+    expect(find("#writing")).to_be_in_viewport()
+    expect(find("#writing h2")).to_have_count(0)
     if js:
+        expect(find(".covers")).to_be_in_viewport()
+        button = control.bounding_box()
+        assert find(".covers").bounding_box()["y"] >= button["y"] + button["height"]
         expect(control).to_have_attribute("aria-pressed", "false")
         expect(find(".yu-nav")).to_have_css("width", "60px")
         control.click()

@@ -68,8 +68,8 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 .place time{font-size:13px}
 /* Writing and the title dial share the same reading column. */
 .block,.block.split{display:block;border:0;padding:64px 0 0}
-/* Returning from an article aligns the section with YU, clear of the preceding quote. */
-#writing{padding-top:64px;scroll-margin-top:calc(-1 * var(--anchor-gap))}
+/* Keep the first cover below the floating YU button on article return. */
+#writing{padding-top:64px;scroll-margin-top:calc(44px - var(--anchor-gap))}
 .grid{display:block}
 .block h2,.split h2{font-size:18px;line-height:1.4;margin:0 0 16px}
 /* Writing starts as a list of real links, including the cover artwork. */

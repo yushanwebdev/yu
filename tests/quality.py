@@ -62,25 +62,62 @@ def compare(page, name, update):
     return [f"{name}: {reason}, see {REPORT}"]
 
 
+def freeze_reveal(page):
+    """Hold the circular reveal before it reaches the page content."""
+    page.evaluate("""() => {
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = update => {
+        const transition = start(update);
+        window.earlyReveal = transition.ready.then(() => {
+          const reveal = document.getAnimations().find(a => a.animationName === 'yu-reveal');
+          reveal.pause();
+          reveal.currentTime = 80;
+          return reveal.ready.then(() => true);
+        });
+        return transition;
+      };
+    }""")
+
+
+def check_cover_reveal(page):
+    """A moving cover must show a single frame inside and outside the theme reveal."""
+    if not page.evaluate("Boolean(document.startViewTransition)"):
+        return
+    stage = page.locator(".covers")
+    stage.evaluate('el => el.scrollIntoView({block:"center", behavior:"instant"})')
+    page.emulate_media(reduced_motion="no-preference")
+    freeze_reveal(page)
+    # Only compare the opaque artwork, excluding the changing page background.
+    box = stage.bounding_box()
+    probe = {"x": round(box["x"] + box["width"] * .25), "width": round(box["width"] * .5),
+             "y": round(box["y"] + box["height"] * .35), "height": round(box["height"] * .3)}
+    for direction in ("next", "previous"):
+        page.locator(".captions ." + direction).evaluate("""button => {
+            button.click();
+            window.slide = document.querySelector('#writing').getAnimations({subtree: true});
+            for (const a of slide) { a.pause(); a.currentTime = 60; }
+        }""")
+        page.locator(".yu-orb").click()
+        page.evaluate("window.earlyReveal")
+        page.evaluate("for (const a of slide) a.currentTime = 180")
+        during = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
+        page.evaluate("document.getAnimations().find(a => a.animationName === 'yu-reveal').finish()")
+        page.wait_for_function("!document.documentElement.classList.contains('yu-reveal')")
+        after = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
+        delta = ImageChops.difference(during, after).convert("L")
+        assert sum(delta.histogram()[33:]) < delta.width * delta.height * .01, (direction, "split cover")
+        page.evaluate("for (const a of slide) a.finish()")
+    page.evaluate("delete document.startViewTransition")
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+
+
 def check_article_fade(page, route):
     """Sample the cover seam during both transitions, independent of machine speed."""
     page.emulate_media(reduced_motion="no-preference")
     # Check the native circular reveal, then exercise the fallback for older browsers.
     if page.evaluate("Boolean(document.startViewTransition)"):
-        # Freeze the first part of the reveal before it reaches the article text.
-        page.evaluate("""() => {
-          const start = document.startViewTransition.bind(document);
-          document.startViewTransition = update => {
-            const transition = start(update);
-            window.earlyReveal = transition.ready.then(() => {
-              const reveal = document.getAnimations().find(a => a.animationName === 'yu-reveal');
-              reveal.pause();
-              reveal.currentTime = 80;
-              return reveal.ready.then(() => true);
-            });
-            return transition;
-          };
-        }""")
+        freeze_reveal(page)
         # Sample the artwork to the left of the capsule, clear of its own crossfade.
         probe = {"x": page.viewport_size["width"] // 2 - 115, "y": 46, "width": 12, "height": 10}
         if route == "/finding-font/":
@@ -171,8 +208,11 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
-            if route != "/" and check != "accessibility":
-                check_article_fade(page, route)
+            if check != "accessibility":
+                if route == "/":
+                    check_cover_reveal(page)
+                else:
+                    check_article_fade(page, route)
         page.close()
     if errors:
         raise SystemExit("\n".join(errors))

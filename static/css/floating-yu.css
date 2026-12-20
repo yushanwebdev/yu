@@ -79,7 +79,17 @@ span.yu-back{opacity:0;pointer-events:none}
  /* Snapshot the capsule separately so it never disappears behind the reveal. */
  .yu-reveal body{--theme-fade:0s}
  .yu-reveal .yu-nav{view-transition-name:yu-button}
+ /* The root wipe combines a frozen frame with a live one. Keep the moving
+    artwork and progress indicator live throughout. Capture the wrapper
+    so the cards retain their shared 3D space. */
+ .yu-reveal .flow .cover-scene{view-transition-name:writing-covers}
+ .yu-reveal .flow .position{view-transition-name:writing-progress}
+ .yu-reveal::view-transition-old(writing-covers),
+ .yu-reveal::view-transition-old(writing-progress){display:none}
+ .yu-reveal::view-transition-group(yu-button){z-index:1}
  .yu-reveal::view-transition{pointer-events:none}
+ .yu-reveal::view-transition-group(writing-covers),.yu-reveal::view-transition-new(writing-covers),
+ .yu-reveal::view-transition-group(writing-progress),.yu-reveal::view-transition-new(writing-progress),
  .yu-reveal::view-transition-old(root),.yu-reveal::view-transition-new(root),
  .yu-reveal::view-transition-group(yu-button){animation:none;mix-blend-mode:normal}
  .yu-reveal::view-transition-new(root){animation:yu-reveal 510ms cubic-bezier(.35,.02,.18,1)}

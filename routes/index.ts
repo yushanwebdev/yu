@@ -11,9 +11,10 @@ export default page({
       "Programmer, thinker and builder in Sri Lanka. Notes on web and mobile engineering, design and life.",
       html`${await fragment("art/syntax.html")}
         <main class="bound">
-          <section id="writing" class="block" aria-labelledby="writing-heading">
-            <h2 id="writing-heading" tabindex="-1">Writing</h2>
-            <div class="covers" role="group" aria-label="Choose an article"></div>
+          <section id="writing" class="block" aria-label="Writing" tabindex="-1">
+            <div class="cover-scene">
+              <div class="covers" role="group" aria-label="Choose an article"></div>
+            </div>
             <div class="captions">
               <button type="button" class="previous" aria-label="Previous article">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
