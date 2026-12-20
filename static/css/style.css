@@ -80,7 +80,7 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
  font-variation-settings:"CASL" .6,"slnt" -10,"CRSV" 1;color:#eb500e;
  text-shadow:0 .5cqw var(--print),0 1cqw var(--stock),0 1.5cqw var(--print),0 2cqw var(--stock),0 2.5cqw var(--print),0 3cqw var(--stock)}
 #writing .collab{background:var(--stock)}
-.collab img{display:block;width:100%;height:100%;object-fit:cover}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
 #writing .piece{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:5px}
 #writing .kind{margin:0;padding:0;color:var(--muted);font-size:11px}
 #writing .title{order:1;padding:0;font-size:clamp(19px,3.8cqi,26px);line-height:1.2;letter-spacing:-.015em}
@@ -92,22 +92,29 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 #writing:not(.flow) .piece .title{align-self:start}
 #writing .piece:is(:hover,:focus-visible) .title{text-decoration:none;color:var(--soft)}
 
-/* The stage is isolated so the rotating cards always pass below YU. */
-.covers{height:max(190px,41cqi);position:relative;isolation:isolate;perspective:960px;touch-action:pan-y pinch-zoom;user-select:none}
+/* Give each card continuous depth so overlapping covers never have to
+   swap z-index. Compensate for the side planes' perspective to retain the
+   original dimensions (1080 / 960 = 1.125). */
+.flow{--slide:420ms cubic-bezier(.32,.06,.22,1)}
+.covers{
+ --offset:61.875%;--tilt:31deg;
+ height:max(190px,41cqi);position:relative;perspective:960px;transform-style:preserve-3d;pointer-events:none;
+ touch-action:pan-y pinch-zoom;user-select:none
+}
 .covers button{
- position:absolute;top:50%;left:50%;z-index:0;width:51%;aspect-ratio:1.55;transform:translate(-50%,-50%);
+ position:absolute;top:50%;left:50%;width:51%;aspect-ratio:1.55;pointer-events:auto;
+ transform:translate3d(-50%,-50%,0) rotateY(0deg) scale(1);
  border-radius:9px;box-shadow:0 15px 24px -9px #1d0a0040,0 3px 6px #11050022;touch-action:inherit
 }
-/* Interpolate depth with travel. The two moving covers trade places
-   halfway across, while the wrapping cover stays behind both. */
-.covers button[data-pos="0"]{z-index:100}
-.covers button[data-pos="-1"]{transform:translate(-105%,-49%) rotateY(31deg) scale(.81)}
-.covers button[data-pos="1"]{transform:translate(5%,-49%) rotateY(-31deg) scale(.81)}
+.covers [data-pos="-1"]{--side:-1}
+.covers [data-pos="1"]{--side:1}
+.covers button:not([data-pos="0"]){
+ transform:translate3d(calc(-50% + var(--side) * var(--offset)),-48.875%,-120px)
+  rotateY(calc(-1 * var(--side) * var(--tilt))) scale(.91125)
+}
 .covers .cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;outline:1px solid #fffcf51f;outline-offset:-1px}
 .covers [data-pos="-1"] .glyph{transform:translateX(-18%)}
 .covers [data-pos="1"] .glyph{transform:translateX(18%)}
-.covers .cover:before{content:"";position:absolute;inset:0;background:#2e211115;z-index:1}
-.covers [aria-pressed=true] .cover:before{opacity:0}
 .flow .captions{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px;padding-top:18px;border-top:1px solid var(--hair)}
 .flow .captions button{border-radius:50%;background:var(--panel);min-height:44px;width:44px}
 .flow .captions button:hover{color:var(--accent)}
@@ -116,18 +123,15 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 .flow .position{width:78px;height:3px;background:var(--hair);margin:16px auto 0;border-radius:4px}
 .flow .position:after{content:"";display:block;width:calc(100% / var(--count));height:100%;background:var(--accent);border-radius:inherit;transform:translateX(calc(100% * var(--position)))}
 @container (max-width:535px){
- .covers{height:max(190px,59cqi)}
+ .covers{height:max(190px,59cqi);--offset:55.125%;--tilt:29deg}
  .covers button{aspect-ratio:1.16;width:54%}
- .covers button[data-pos="-1"]{transform:translate(-99%,-49%) rotateY(29deg) scale(.81)}
- .covers button[data-pos="1"]{transform:translate(-1%,-49%) rotateY(-29deg) scale(.81)}
  #writing .glyph b{font-size:52cqw}
  .flow .captions{gap:7px}
 }
 @container (max-width:350px){.flow .stories{min-height:92px}}
 @media(prefers-reduced-motion:no-preference){
- .covers button{transition-property:transform,z-index;transition-duration:.48s;transition-timing-function:var(--yf-ease)}
- .covers .cover:before{transition:opacity .48s var(--yf-ease)}
- .flow .position:after{transition:transform .38s var(--yf-ease)}
+ .covers button,.covers .glyph{transition:transform var(--slide);will-change:transform}
+ .flow .position:after{transition:transform var(--slide)}
 }
 
 /* Native radio groups keep the dial usable before scripts load. */

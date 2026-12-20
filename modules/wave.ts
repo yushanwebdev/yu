@@ -105,8 +105,20 @@ import { required } from "./dom.js";
    dim.addColorStop(1-inset,'black');dim.addColorStop(1,'transparent');
    g.fillStyle=dim;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
  }
+ // On tall screens both animations can be visible. Yield to the covers
+ // until the last transform settles, including cancelled reversals.
+ const moving = new Set<HTMLButtonElement>();
+ const covers = document.querySelector<HTMLElement>('.covers');
+ function trackCover(event: TransitionEvent){
+   if(event.propertyName !== 'transform' || !(event.target instanceof HTMLButtonElement))return;
+   if(event.type === 'transitionrun')moving.add(event.target);
+   else moving.delete(event.target);
+ }
+ covers?.addEventListener('transitionrun',trackCover);
+ covers?.addEventListener('transitionend',trackCover);
+ covers?.addEventListener('transitioncancel',trackCover);
  function loop(now: number){
-   if(now-last>=1000/30-1){
+   if(!moving.size && now-last>=1000/30-1){
      const dt=Math.min(.065,(now-last)/1000);
      t+=dt;last=now;
      relax(dt);
@@ -141,7 +153,15 @@ import { required } from "./dom.js";
  canvas.addEventListener('pointerdown',trace);
  canvas.addEventListener('pointermove',trace);
  canvas.addEventListener('pointerleave',()=>{tx=ty=0});
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
+ // Retain the last frame while only a sliver of the field is visible.
+ const minimumVisible = .25;
+ new IntersectionObserver(([entry])=>{
+   const inView = entry.intersectionRatio >= minimumVisible;
+   if (visible === inView) return;
+   visible = inView;
+   if (visible) sync();
+   else cancelAnimationFrame(raf);
+ }, {threshold: minimumVisible}).observe(canvas);
  new ResizeObserver(()=>{
    const d=Math.min(2,devicePixelRatio);
    w=canvas.clientWidth;h=canvas.clientHeight;

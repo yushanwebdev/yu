@@ -77,6 +77,21 @@ def check_cover_flow(browser, origin):
     swipe(1, "Finding Font")
     swipe(1, "Why I gave Expo a second chance")
     swipe(-1, "Finding Font")
+    # Reverse direction mid-transition. The caption must stay present and
+    # the returning cover must still receive the tap at the centre.
+    assert page.locator("#writing").evaluate("""async root => {
+        for (const dir of ['next', 'next', 'previous', 'previous']) {
+            root.querySelector('.captions .' + dir).click();
+            await new Promise(requestAnimationFrame);
+            const caption = root.querySelector('article:not([hidden]) .title');
+            const active = root.querySelector('.covers [aria-pressed=true]');
+            if (!caption || caption.textContent.trim() !== active.getAttribute('aria-label') ||
+                getComputedStyle(caption.closest('article')).opacity !== '1') return false;
+        }
+        await Promise.all(root.getAnimations({subtree:true}).map(a => a.finished));
+        return true;
+    }""")
+    expect(active).to_have_accessible_name("Finding Font")
     active.tap()
     expect(page).to_have_url(origin + "/finding-font/")
     page.close()

@@ -11,7 +11,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
   const [icons, mark, signature] = await Promise.all(
     ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment)
   );
-  const sheets = ["signal", "finish", "collection", "adjustments", "site", "city", "style", "floating-yu", "reader",
+  const sheets = ["signal", "finish", "collection", "adjustments", "site", "style", "floating-yu", "reader",
     ...(ctx.route === "/tedx-colombo-2025/" ? ["cinema"] : []), "enhance"];
   const footer = html`<footer class="bound">
   <a class="byline" href="#top" aria-label="Yushan Fernando, back to top">${signature}</a>

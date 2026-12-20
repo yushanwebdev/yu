@@ -1,18 +1,18 @@
 import { html, type PageContext } from "#yuweb";
-import { fragment, guestPost, pathFor, type Story } from "./content.ts";
+import { guestPost, pathFor, type Story } from "./content.ts";
 import { forward, icon } from "./layout.ts";
 
-async function cover(story: Story) {
+function cover(ctx: PageContext, story: Story) {
   const art = story.cover === "font"
     ? html`<span class="glyph"><b>Aa</b></span>`
-    : html`<span class="city">${await fragment("art/city.svg")}</span>`;
+    : html`<span class="city"><img src="${ctx.href("/assets/city.svg")}" width="900" height="490" alt=""></span>`;
   return html`<span class="cover" aria-hidden="true">${art}</span>`;
 }
 
 export async function row(ctx: PageContext, story: Story) {
   return html`<article data-item="${story.cover}" data-type="writing">
     <a class="piece" href="${ctx.href(pathFor(story))}">
-      ${await cover(story)}
+      ${cover(ctx, story)}
       <span class="title">${story.title}${forward}</span>
       <span class="kind">${story.kind}</span>
     </a>
@@ -21,7 +21,7 @@ export async function row(ctx: PageContext, story: Story) {
 
 export async function readNext(ctx: PageContext, story: Story) {
   return html`<a class="next-story" href="${ctx.href(pathFor(story))}">
-    <span class="micro">Read next</span><strong>${story.title}</strong>${forward}${await cover(story)}
+    <span class="micro">Read next</span><strong>${story.title}</strong>${forward}${cover(ctx, story)}
   </a>`;
 }
 
