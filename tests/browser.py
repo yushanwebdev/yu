@@ -34,6 +34,96 @@ def check_menu_load(browser, origin):
     page.close()
 
 
+def check_cover_flow(browser, origin):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    page.goto(origin + "/#writing")
+    active = page.locator('.covers [aria-pressed=true]')
+    expect(active).to_have_accessible_name("Finding Font")
+    page.evaluate("document.fonts.ready")
+    expect(page.locator(".flow .position")).to_be_hidden()
+    for direction in ("previous", "next"):
+        arrow = page.locator(".captions ." + direction).bounding_box()
+        assert min(arrow["width"], arrow["height"]) >= 44, direction
+    caption_height = page.locator(".captions").bounding_box()["height"]
+    # Raw CDP input skips Playwright's actionability checks. Wait for the
+    # #writing scroll to settle on a tappable cover before measuring it.
+    active.tap(trial=True)
+    # Scrub the actual transitions to check the overlap independently of CPU speed.
+    for direction in ("next", "previous"):
+        assert page.locator("#writing").evaluate("""(root, direction) => {
+            const front = root.querySelector('.covers [aria-pressed=true]');
+            const {left, top, width, height} = front.getBoundingClientRect();
+            root.querySelector('.captions .' + direction).click();
+            const animations = root.getAnimations({subtree: true});
+            for (const a of animations) a.currentTime = 0;
+            const caption = root.querySelector('article:not([hidden])');
+            const visible = getComputedStyle(caption).opacity === '1' &&
+              [0.1, 0.9].every(x => front.contains(
+                document.elementFromPoint(left + width * x, top + height / 2)));
+            // The incoming edge must cross the middle continuously. Sample
+            // the visible seam, since bounding boxes miss a depth-order jump.
+            const incoming = root.querySelector('.covers [aria-pressed=true]');
+            const sign = direction === 'next' ? 1 : -1;
+            const slide = animations.find(a => a.effect.target === incoming && a.transitionProperty === 'transform');
+            const duration = slide.effect.getTiming().duration;
+            let edge = 1;
+            for (let frame = 1; frame <= 30; frame++) {
+                for (const a of animations) a.currentTime = duration * frame / 30;
+                let low = 0, high = 1;
+                for (let i = 0; i < 7; i++) {
+                    const mid = (low + high) / 2;
+                    const x = left + width * (0.5 + sign * (mid - 0.5));
+                    const hit = document.elementFromPoint(x, top + height / 2);
+                    if (incoming.contains(hit)) high = mid;
+                    else if (front.contains(hit)) low = mid;
+                    else return false;
+                }
+                if (Math.abs(edge - high) > 0.13) return false;
+                edge = high;
+            }
+            for (const a of animations) a.finish();
+            return visible && edge < 0.02;
+        }""", direction), direction
+    expect(active).to_have_accessible_name("Finding Font")
+    active.tap(trial=True)
+    center = active.bounding_box()
+    x, y = center["x"] + center["width"] / 2, center["y"] + center["height"] / 2
+    session = page.context.new_cdp_session(page)
+
+    def swipe(direction, title):
+        for event, dx in [("touchStart", 0), ("touchMove", 30), ("touchMove", 80), ("touchEnd", 80)]:
+            points = [] if event == "touchEnd" else [{"x": x + dx * direction, "y": y}]
+            session.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
+        expect(active).to_have_accessible_name(title)
+        page.locator(".covers").evaluate("el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))")
+        # Wrapping the longer article titles must not push the career dial down.
+        assert page.locator(".captions").bounding_box()["height"] == caption_height
+        expect(page).to_have_url(origin + "/#writing")
+
+    swipe(-1, "TEDx Colombo 2025")
+    swipe(1, "Finding Font")
+    swipe(1, "Why I gave Expo a second chance")
+    swipe(-1, "Finding Font")
+    # Reverse direction mid-transition. The caption must stay present and
+    # the returning cover must still receive the tap at the centre.
+    assert page.locator("#writing").evaluate("""async root => {
+        for (const dir of ['next', 'next', 'previous', 'previous']) {
+            root.querySelector('.captions .' + dir).click();
+            await new Promise(requestAnimationFrame);
+            const caption = root.querySelector('article:not([hidden]) .title');
+            const active = root.querySelector('.covers [aria-pressed=true]');
+            if (!caption || caption.textContent.trim() !== active.getAttribute('aria-label') ||
+                getComputedStyle(caption.closest('article')).opacity !== '1') return false;
+        }
+        await Promise.all(root.getAnimations({subtree:true}).map(a => a.finished));
+        return true;
+    }""")
+    expect(active).to_have_accessible_name("Finding Font")
+    active.tap()
+    expect(page).to_have_url(origin + "/finding-font/")
+    page.close()
+
+
 def check_title_dial(page):
     dial = page.get_by_role("region", name="Career")
     dial.scroll_into_view_if_needed()
@@ -94,6 +184,13 @@ def check(browser, origin, js):
         for width in (320, 390, 480, 481, 740, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
+            if route == "/":
+                gaps = page.evaluate("""() => {
+                    const boxes = ['.hero', '#writing', '.career', 'footer.bound']
+                        .map(selector => document.querySelector(selector).getBoundingClientRect());
+                    return boxes.slice(1).map((box, i) => Math.round(box.top - boxes[i].bottom));
+                }""")
+                assert gaps == [64 if width <= 740 else 96] * 3, (width, gaps)
         if not js:
             if route == "/":
                 expect(find("#writing a.piece:visible")).to_have_count(3)
@@ -128,12 +225,29 @@ def check(browser, origin, js):
         page.reload()
         expect(control).to_have_attribute("aria-pressed", "false")
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
-        find("#writing h2").focus()
+        page.get_by_role("region", name="Writing").focus()
         page.keyboard.press("Tab")
-        expect(find("[data-item=expo] a.piece .cover")).to_be_visible()
-        for row in find("#writing .piece:visible").all():
-            row.hover()
-            expect(row.locator(".cover")).to_have_css("opacity", "1")
+        cards = find(".covers button")
+        active = find('.covers [aria-pressed="true"]')
+        title = find("#writing a.piece:visible .title")
+        expect(cards).to_have_count(3)
+        expect(find(".flow .position")).to_be_visible()
+        expect(active).to_be_focused()
+        expect(title).to_have_text("Finding Font")
+        page.keyboard.press("ArrowRight")
+        expect(active).to_be_focused()
+        expect(title).to_have_text("TEDx Colombo 2025")
+        find(".captions .previous").click()
+        expect(title).to_have_text("Finding Font")
+        find(".captions .next").click()
+        expect(title).to_have_text("TEDx Colombo 2025")
+        side = find('.covers [data-pos="1"]')
+        # Use the visible, transformed width of the tilted card.
+        bounds = side.bounding_box()
+        side.click(position={"x": bounds["width"] * .75, "y": bounds["height"] / 2})
+        expect(title).to_have_text("Why I gave Expo a second chance")
+        expect(active.locator("img")).to_have_attribute("src", "assets/yu-expo.webp")
+        expect(active).to_have_css("transition-duration", "0s")
     expo_url = "https://expo.dev/blog/why-i-gave-expo-a-second-chance"
     # Check the browser's navigation without contacting the external site.
     page.context.route(expo_url, lambda route: route.fulfill(content_type="text/html", body="Expo"))
@@ -142,7 +256,12 @@ def check(browser, origin, js):
     expect(article.value).to_have_url(expo_url)
     article.value.close()
     expect(page.get_by_role("dialog")).to_have_count(0)
-    find('[data-item=font] a.piece').click()
+    if js:
+        find(".captions .next").click()
+        expect(title).to_have_text("Finding Font")
+        active.click()
+    else:
+        find('[data-item=font] a.piece').click()
     expect(find("h1")).to_contain_text("Finding Font")
     if js:
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
@@ -206,8 +325,12 @@ def check(browser, origin, js):
         page.evaluate("Object.defineProperty(navigator, 'vibrate', {value: undefined})")
     back.click()
     expect(page).to_have_url(origin + "/#writing")
-    expect(find("#writing h2")).to_be_in_viewport()
+    expect(find("#writing")).to_be_in_viewport()
+    expect(find("#writing h2")).to_have_count(0)
     if js:
+        expect(find(".covers")).to_be_in_viewport()
+        button = control.bounding_box()
+        assert find(".covers").bounding_box()["y"] >= button["y"] + button["height"]
         expect(control).to_have_attribute("aria-pressed", "false")
         expect(find(".yu-nav")).to_have_css("width", "60px")
         control.click()
@@ -230,6 +353,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
+            check_cover_flow(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()

@@ -11,12 +11,23 @@ export default page({
       "Programmer, thinker and builder in Sri Lanka. Notes on web and mobile engineering, design and life.",
       html`${await fragment("art/syntax.html")}
         <main class="bound">
-          <section id="writing" class="block split">
-            <h2 tabindex="-1">Writing</h2>
-            <div class="essays">
-              ${await expo(ctx)}
-              ${await Promise.all(stories.map(story => row(ctx, story)))}
+          <section id="writing" class="block" aria-label="Writing" tabindex="-1">
+            <div class="cover-scene">
+              <div class="covers" role="group" aria-label="Choose an article"></div>
             </div>
+            <div class="captions">
+              <button type="button" class="previous" aria-label="Previous article">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <div class="stories" aria-live="polite" aria-atomic="true">
+                ${await Promise.all(stories.map(story => row(ctx, story)))}
+                ${await expo(ctx)}
+              </div>
+              <button type="button" class="next" aria-label="Next article">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div class="position" aria-hidden="true"></div>
           </section>
           ${titleDial(ctx)}
         </main>`, await fragment("content/intro.html"));

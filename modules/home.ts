@@ -1,3 +1,4 @@
+import { coverFlow } from "./cover-flow.js";
 import { required } from "./dom.js";
  const clock = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Colombo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
  const time=required<HTMLTimeElement>('.place time'),hourHand=required<SVGElement>('#hour'),minuteHand=required<SVGElement>('#minute'),secondHand=required<SVGElement>('#second');
@@ -23,7 +24,7 @@ import { required } from "./dom.js";
  function navigate(){
    const target=location.hash;
    if(target==='#writing'){
-     required(target+' h2').focus({preventScroll:true});
+     required(target).focus({preventScroll:true});
    }
    // Keep bookmarks from the portable Signal concept working.
    for(const link of document.querySelectorAll<HTMLAnchorElement>('#writing a.piece:not([target])')){
@@ -32,3 +33,4 @@ import { required } from "./dom.js";
  }
  addEventListener('hashchange',navigate);
  navigate();
+coverFlow(required("#writing"));
