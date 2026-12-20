@@ -1,7 +1,7 @@
-const find = selector => document.querySelector(selector);
+import { required } from "./dom.js";
  const clock = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Colombo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
- const time=find('.place time'),hourHand=find('#hour'),minuteHand=find('#minute'),secondHand=find('#second');
- let clockTimer;
+ const time=required<HTMLTimeElement>('.place time'),hourHand=required<SVGElement>('#hour'),minuteHand=required<SVGElement>('#minute'),secondHand=required<SVGElement>('#second');
+ let clockTimer: number | undefined;
  function tick(){
    clearTimeout(clockTimer);
    if(document.hidden)return;
@@ -20,7 +20,7 @@ const find = selector => document.querySelector(selector);
  document.addEventListener('visibilitychange',tick);
  tick();
  document.documentElement.classList.add('clock-ready');
- const navigation=find('#navigation'),menu=find('#menu');
+ const navigation=required('ui-collapsible'),menu=required('#menu');
  const narrow=matchMedia('(max-width:740px)');
  const collapse=()=>{navigation.open=!narrow.matches};
  customElements.whenDefined('ui-collapsible').then(collapse);
@@ -30,23 +30,23 @@ const find = selector => document.querySelector(selector);
  });
  for(const name of ['pointerdown','focusin']){
    document.addEventListener(name,e=>{
-     if(narrow.matches && navigation.open && !e.target.closest('#navigation'))collapse();
+     if(narrow.matches && navigation.open && e.target instanceof Element && !e.target.closest('#navigation'))collapse();
    });
  }
  function navigate(){
    const target=location.hash;
-   for(const link of document.querySelectorAll('nav a')){
+   for(const link of document.querySelectorAll<HTMLAnchorElement>('nav a')){
      if(link.hash===target)link.setAttribute('aria-current','location');
      else link.removeAttribute('aria-current');
    }
    if(target==='#about'||target==='#writing'){
-     document.querySelector(target+' h2').focus({preventScroll:true});
+     required(target+' h2').focus({preventScroll:true});
    }
    // Keep bookmarks from the portable Signal concept working.
-   for(const link of document.querySelectorAll('#writing a.piece:not([target])')){
-     if(target==='#'+link.getAttribute('href').slice(0,-1))location.replace(link.href);
+   for(const link of document.querySelectorAll<HTMLAnchorElement>('#writing a.piece:not([target])')){
+     if(target==='#'+link.getAttribute('href')?.slice(0,-1))location.replace(link.href);
    }
  }
- navigation.addEventListener('click', e=>{if(e.target.closest('a'))collapse()});
+ navigation.addEventListener('click', e=>{if(e.target instanceof Element && e.target.closest('a'))collapse()});
  addEventListener('hashchange',navigate);
  navigate();

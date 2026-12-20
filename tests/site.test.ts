@@ -1,9 +1,9 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const base = mkdtempSync(join(tmpdir(), "signal-test-"));
 after(() => rmSync(base, { recursive: true, force: true }));
@@ -72,5 +72,19 @@ test("canonical URLs and sitemap require a configured origin", () => {
   for (const route of routes) {
     assert.ok(xml.includes("<loc>" + origin + route + "</loc>"));
     assert.ok(read(production, route).includes('rel="canonical" href="' + origin + route + '"'));
+  }
+});
+
+test("two clean builds emit the same files and bytes", () => {
+  const rebuilt = build("repeat");
+  const files = (root: string) => readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => relative(root, join(entry.parentPath, entry.name))).sort();
+  const expected = files(site);
+  assert.deepEqual(files(rebuilt), expected);
+  for (const file of expected) {
+    const first = readFileSync(join(site, file));
+    const second = readFileSync(join(rebuilt, file));
+    assert.ok(first.equals(second), `Non-reproducible file: ${file}`);
   }
 });

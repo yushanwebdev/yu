@@ -1,9 +1,15 @@
+import { required } from "./dom.js";
+
 /* Signal. Sweep a variable section along 87 strands and sample their surface
    for the light particles. Cache particle offsets so a paused frame is stable. */
 (()=>{
- const canvas=document.querySelector('.field canvas'),g=canvas.getContext('2d');
- const surface=canvas.parentNode,button=document.querySelector('.motion');
- if(!g)return;
+ const canvas=required<HTMLCanvasElement>('.field canvas');
+ const context=canvas.getContext('2d');
+ if(!context)return;
+ const g=context;
+ const toggle=required('ui-toggle');
+ const button=required<HTMLButtonElement>('.motion',toggle);
+ const label=required('b',button);
  document.documentElement.classList.add('wave-ready');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const rows=87,steps=220,stride=steps+1,ys=new Float32Array(rows*stride);
@@ -22,12 +28,12 @@
  const weights=new Float32Array(14),bend=new Float32Array(stride);
  const features=Array.from({length:stride},(_,i)=>Float32Array.from(weights,(_,j)=>
    Math.exp(-.5*((i/steps-j/(weights.length-1))*14)**2)));
- function predict(f){
+ function predict(f: Float32Array){
    let sum=0;
    for(let j=0;j<weights.length;j++)sum+=weights[j]*f[j];
    return sum;
  }
- function learn(u,target){
+ function learn(u: number,target: number){
    const f=features[Math.round(u*steps)];
    let norm=0;
    for(const v of f)norm+=v*v;
@@ -35,12 +41,12 @@
    const correction=.32*(target-predict(f))/norm;
    for(let j=0;j<weights.length;j++)weights[j]+=correction*f[j];
  }
- function relax(dt){
+ function relax(dt: number){
    const decay=Math.exp(-dt*1.8),ease=1-Math.exp(-dt*12);
    for(let j=0;j<weights.length;j++)weights[j]*=decay;
    for(let i=0;i<stride;i++)bend[i]+=(.16*Math.tanh(predict(features[i]))-bend[i])*ease;
  }
- function midline(u){
+ function midline(u: number){
    const a=(u-.5)*(w<680?5.4:7.7),sway=t*.38;
    return .55+.142*sin(a+.53*sin(sway+.7)+.39*x)+.058*sin(a*1.81-sway*.72+.16)+.055*y;
  }
@@ -75,7 +81,7 @@
        ys[j*stride+i]=(centre+ribbon*taper)*h;
      }
    }
-   function strand(j){
+   function strand(j: number){
      g.beginPath();
      for(let i=0;i<=steps;i++)g.lineTo(start+waveWidth*i/steps,ys[j*stride+i]);
      g.stroke();
@@ -104,7 +110,7 @@
    dim.addColorStop(1-inset,'black');dim.addColorStop(1,'transparent');
    g.fillStyle=dim;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
  }
- function loop(now){
+ function loop(now: number){
    if(now-last>=1000/30-1){
      const dt=Math.min(.065,(now-last)/1000);
      t+=dt;last=now;
@@ -117,19 +123,19 @@
  function sync(){
    cancelAnimationFrame(raf);
 
-   button.parentElement.pressed=stopped;
-   button.querySelector('b').textContent=stopped?'Play':'Pause';
+   toggle.pressed=stopped;
+   label.textContent=stopped?'Play':'Pause';
    button.setAttribute('aria-label',stopped?'Play animation':'Pause animation');
    draw();
    if(!stopped&&visible&&!document.hidden&&w&&h)raf=requestAnimationFrame(loop);
  }
- button.parentElement.addEventListener('pressedchange',e=>{stopped=e.detail.value;sync()});
+ toggle.addEventListener('pressedchange',e=>{stopped=e.detail.value;sync()});
  reduce.addEventListener('change',()=>{stopped=reduce.matches;sync()});
  document.addEventListener('visibilitychange',sync);
- document.querySelector('#finish').addEventListener('change',draw);
+ required('#finish').addEventListener('change',draw);
  // Mouse movement is incidental. Keep deliberate touch and pen gestures at full strength.
  const mouseInfluence=.07;
- function trace(e){
+ function trace(e: PointerEvent){
    if(stopped||!visible||!w||!h||!e.isPrimary)return;
    const r=canvas.getBoundingClientRect(),width=Math.min(w,1780);
    const u=(e.clientX-r.left-(w-width)/2)/width,v=(e.clientY-r.top)/h;
