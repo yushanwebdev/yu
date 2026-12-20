@@ -52,12 +52,7 @@ import { required } from "./dom.js";
  }
  function draw(){
    if(!w||!h)return;
-   const theme=document.documentElement.dataset.theme;
-   // Both Graphite finishes use the same luminous orange wave.
-   const glow=theme!=='racing-light';
-   const colors=theme==='racing-light'?['#045347','#1d785f','#96632b','#164133','#c99552']:
-                theme==='racing-dark'?['#947c4a','#f0ba70','#fff0bf','#d69d53','#ffe2a8']:
-                ['#ff5717','#ffbe75','#fff1d9','#ff6319','#ff4300'];
+   const colors=['#ff5717','#ffbe75','#fff1d9','#ff6319','#ff4300'];
    g.clearRect(0,0,w,h);
    const grad=g.createLinearGradient(0,0,w,0);
    [0,.23,.37,.65,1].forEach((v,i)=>grad.addColorStop(v,colors[i]));
@@ -86,14 +81,14 @@ import { required } from "./dom.js";
      for(let i=0;i<=steps;i++)g.lineTo(start+waveWidth*i/steps,ys[j*stride+i]);
      g.stroke();
    }
-   g.globalCompositeOperation=glow?'lighter':'source-over';
+   g.globalCompositeOperation='lighter';
    g.strokeStyle=grad;
    for(let j=0;j<rows;j+=4){
-     g.globalAlpha=glow?.024:.03;g.lineWidth=14;strand(j);
+     g.globalAlpha=.024;g.lineWidth=14;strand(j);
    }
    for(let j=0;j<rows;j++){
      const edge=Math.abs(j/(rows-1)-.5)*2;
-     g.globalAlpha=(.21+.37*edge*edge+.095*cos(j*1.8))*(glow?1:.93);
+     g.globalAlpha=.21+.37*edge*edge+.095*cos(j*1.8);
      g.lineWidth=narrow?.77:1.02;strand(j);
    }
    const end=narrow?4350:dust.length;
@@ -101,7 +96,7 @@ import { required } from "./dom.js";
      const p=dust[k],at=p.u*steps,i=Math.min(steps-1,Math.floor(at)),q=p.row*stride+i;
      const top=ys[q]*(1-at+i)+ys[q+1]*(at-i)+p.offset*h;
      g.globalAlpha=(p.bright?.9:.56)*envelope[i];
-     g.fillStyle=p.bright?(glow?'#ffefd5':colors[2]):grad;
+     g.fillStyle=p.bright?'#ffefd5':grad;
      g.fillRect(start+p.u*waveWidth,top,p.size,p.size);
    }
    g.globalAlpha=1;g.globalCompositeOperation='destination-in';
@@ -132,7 +127,6 @@ import { required } from "./dom.js";
  toggle.addEventListener('pressedchange',e=>{stopped=e.detail.value;sync()});
  reduce.addEventListener('change',()=>{stopped=reduce.matches;sync()});
  document.addEventListener('visibilitychange',sync);
- required('#finish').addEventListener('change',draw);
  // Mouse movement is incidental. Keep deliberate touch and pen gestures at full strength.
  const mouseInfluence=.07;
  function trace(e: PointerEvent){

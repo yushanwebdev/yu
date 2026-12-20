@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASELINES = Path("tests/visual")
 REPORT = Path("test-results/visual")
-THEMES = ("graphite-dark", "graphite-metal", "racing-dark", "racing-light")
+THEMES = ("graphite-dark", "graphite-light")
 ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
 
 # Only decorative margin lettering is exempt from text contrast. Still run all
@@ -75,7 +75,7 @@ def audit(browser, origin, update):
         page.add_script_tag(path="node_modules/axe-core/axe.min.js")
         for width, height in [(1440, 960), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
-            for theme in THEMES if width == 1440 else THEMES[:1]:
+            for theme in THEMES:
                 name = f"{route.strip('/') or 'home'}-{width}-{theme}"
                 page.select_option("#finish", theme)
                 page.evaluate("""async () => {
@@ -86,8 +86,7 @@ def audit(browser, origin, update):
                   }));
                   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 }""")
-                if route == "/" or theme == THEMES[0]:
-                    errors.extend(compare(page, name, update))
+                errors.extend(compare(page, name, update))
                 errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
         page.close()

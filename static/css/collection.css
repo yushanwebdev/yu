@@ -4,14 +4,10 @@
  --line:color-mix(in srgb,var(--ink) 20%,transparent);
  --soft:color-mix(in srgb,var(--ink) 76%,var(--paper));
  --hover:color-mix(in srgb,var(--ink) 8%,var(--paper));
- --mix:color-mix(in srgb,var(--yf-canvas) 70%,var(--paper));
+ --mix:light-dark(color-mix(in srgb,var(--yf-canvas) 70%,var(--paper)),#292927);
  --print:#1a1917;--stock:#eee6dc;
  --step:var(--yf-tap) var(--yf-ease);
 }
-[data-theme=racing-dark] { --paper:var(--yf-canvas);--mix:#103e34; color-scheme:dark }
-[data-theme=graphite-dark] { --paper:#151513;--mix:#292927; color-scheme:dark }
-[data-theme=racing-light] { --paper:var(--yf-canvas) }
-[data-theme^=racing] { --print:#053b30;--stock:#f5efdf }
 [hidden],.defs { display:none!important }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 body { margin:0;background:var(--paper);color:var(--ink);font:420 16px/1.55 Recursive,Arial,sans-serif }
