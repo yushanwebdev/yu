@@ -43,8 +43,7 @@ def check_cover_flow(browser, origin):
     # Raw CDP input skips Playwright's actionability checks. Wait for the
     # #writing scroll to settle on a tappable cover before measuring it.
     active.tap(trial=True)
-    # Inspect the first frame, before the outgoing cover has moved. At rest
-    # either side of it overlaps another card, so check both edges.
+    # Scrub the actual transitions to check the overlap independently of CPU speed.
     for direction in ("next", "previous"):
         assert page.locator("#writing").evaluate("""(root, direction) => {
             const front = root.querySelector('.covers [aria-pressed=true]');
@@ -56,8 +55,29 @@ def check_cover_flow(browser, origin):
             const visible = getComputedStyle(caption).opacity === '1' &&
               [0.1, 0.9].every(x => front.contains(
                 document.elementFromPoint(left + width * x, top + height / 2)));
+            // The incoming edge must cross the middle continuously. Sample
+            // the visible seam, since bounding boxes miss a depth-order jump.
+            const incoming = root.querySelector('.covers [aria-pressed=true]');
+            const sign = direction === 'next' ? 1 : -1;
+            const slide = animations.find(a => a.effect.target === incoming && a.transitionProperty === 'transform');
+            const duration = slide.effect.getTiming().duration;
+            let edge = 1;
+            for (let frame = 1; frame <= 30; frame++) {
+                for (const a of animations) a.currentTime = duration * frame / 30;
+                let low = 0, high = 1;
+                for (let i = 0; i < 7; i++) {
+                    const mid = (low + high) / 2;
+                    const x = left + width * (0.5 + sign * (mid - 0.5));
+                    const hit = document.elementFromPoint(x, top + height / 2);
+                    if (incoming.contains(hit)) high = mid;
+                    else if (front.contains(hit)) low = mid;
+                    else return false;
+                }
+                if (Math.abs(edge - high) > 0.13) return false;
+                edge = high;
+            }
             for (const a of animations) a.finish();
-            return visible;
+            return visible && edge < 0.02;
         }""", direction), direction
     expect(active).to_have_accessible_name("Finding Font")
     active.tap(trial=True)

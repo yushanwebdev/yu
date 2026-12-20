@@ -92,25 +92,28 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 #writing:not(.flow) .piece .title{align-self:start}
 #writing .piece:is(:hover,:focus-visible) .title{text-decoration:none;color:var(--soft)}
 
-/* Give each card continuous depth so overlapping covers never have to
-   swap z-index. Compensate for the side planes' perspective to retain the
-   original dimensions (1080 / 960 = 1.125). */
+/* Orbit the cards far enough apart to clear each other when depth changes.
+   Counter-rotate the artwork so it stays facing the reader. */
 .flow{--slide:420ms cubic-bezier(.32,.06,.22,1)}
 .covers{
- --offset:61.875%;--tilt:31deg;
+ --offset:61.875%;--tilt:31deg;--radius:17.6cqi;
  height:max(190px,41cqi);position:relative;perspective:960px;transform-style:preserve-3d;pointer-events:none;
  touch-action:pan-y pinch-zoom;user-select:none
 }
 .covers button{
  position:absolute;top:50%;left:50%;width:51%;aspect-ratio:1.55;pointer-events:auto;
- transform:translate3d(-50%,-50%,0) rotateY(0deg) scale(1);
+ --side:0;--shift:0%;--rise:0%;--depth:calc(-1 * var(--radius));--size:1;
+ transform:translate3d(calc(-50% + var(--shift)),calc(-50% + var(--rise)),var(--depth))
+  rotateY(var(--orbit)) translateZ(var(--radius)) rotateY(calc(-1 * var(--orbit)))
+  rotateY(calc(-1 * var(--side) * var(--tilt))) scale(var(--size));
  border-radius:9px;box-shadow:0 15px 24px -9px #1d0a0040,0 3px 6px #11050022;touch-action:inherit
 }
 .covers [data-pos="-1"]{--side:-1}
 .covers [data-pos="1"]{--side:1}
 .covers button:not([data-pos="0"]){
- transform:translate3d(calc(-50% + var(--side) * var(--offset)),-48.875%,-120px)
-  rotateY(calc(-1 * var(--side) * var(--tilt))) scale(.91125)
+ /* Subtract the orbit's endpoint so the resting composition is unchanged. */
+ --shift:calc(var(--side) * (var(--offset) - var(--radius) * sin(120deg)));
+ --depth:calc(-120px + .5 * var(--radius));--rise:1.125%;--size:.91125
 }
 .covers .cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;outline:1px solid #fffcf51f;outline-offset:-1px}
 .covers [data-pos="-1"] .glyph{transform:translateX(-18%)}
@@ -123,7 +126,7 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 .flow .position{width:78px;height:3px;background:var(--hair);margin:16px auto 0;border-radius:4px}
 .flow .position:after{content:"";display:block;width:calc(100% / var(--count));height:100%;background:var(--accent);border-radius:inherit;transform:translateX(calc(100% * var(--position)))}
 @container (max-width:535px){
- .covers{height:max(190px,59cqi);--offset:55.125%;--tilt:29deg}
+ .covers{height:max(190px,59cqi);--offset:55.125%;--tilt:29deg;--radius:23.1cqi}
  .covers button{aspect-ratio:1.16;width:54%}
  #writing .glyph b{font-size:52cqw}
  .flow .captions{gap:7px}

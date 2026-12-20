@@ -11,6 +11,7 @@ export function coverFlow(root: HTMLElement) {
   const meter = required(".position", root);
   const count = links.length;
   let current = 0;
+  let steps = 0;
   let handled = false;
 
   const cards = links.map((link, index) => {
@@ -29,11 +30,16 @@ export function coverFlow(root: HTMLElement) {
   });
 
   function select(index: number) {
+    // Keep the angle continuous across the last/first boundary. In a deck
+    // of three, the wrapping card must take the rear arc between the sides.
+    const delta = (index - current + count) % count;
+    steps += delta === count - 1 ? -1 : delta;
     current = (index + count) % count;
     cards.forEach((card, i) => {
       const offset = (i - current + count) % count;
       const pos = offset === count - 1 ? -1 : offset;
       card.hidden = pos > 1;
+      card.style.setProperty("--orbit", ((count === 3 ? i - steps : pos) * 120) + "deg");
       card.dataset.pos = String(pos);
       card.setAttribute("aria-pressed", String(pos === 0));
       links[i].parentElement!.hidden = pos !== 0;
