@@ -112,8 +112,6 @@ ui-toast-action button {font-weight:560;text-decoration:underline;text-underline
  .brand svg+svg {display:block;width:51px}
  #menu {display:inline-flex;gap:6px}
  #menu[aria-expanded=true] svg {transform:rotate(180deg)}
- #navigation[data-open] nav {display:grid;gap:0;min-width:186px;position:absolute;right:0;top:calc(100% - 5px);z-index:3;padding:10px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 36px #0002}
- nav a {justify-content:space-between}
  main {padding:38px 0 58px}
 }
 @media(max-width:640px) {

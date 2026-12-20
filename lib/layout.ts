@@ -11,7 +11,12 @@ function navigation(ctx: PageContext, reading: boolean) {
   return html`<ui-collapsible id="navigation">
     <ui-collapsible-trigger><button id="menu" type="button">Menu ${icon("down")}</button></ui-collapsible-trigger>
     <ui-collapsible-panel as-child keep-mounted><nav id="sections" aria-label="Main">
-      <a href="#writing">Writing</a><a href="#about">About</a>
+      <a href="#writing">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.7-1.1L20 7.6a2.86 2.86 0 0 0-4-4L4.9 15ZM13.5 20H21"/></svg>Writing
+      </a>
+      <a href="#about">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20c0-3.7 3.3-6 7.5-6s7.5 2.3 7.5 6"/></svg>About
+      </a>
     </nav></ui-collapsible-panel>
   </ui-collapsible>`;
 }

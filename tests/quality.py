@@ -31,8 +31,8 @@ async () => {
 """
 
 
-def compare(page, name, update):
-    shot = page.screenshot(full_page=True, animations="disabled", caret="hide")
+def compare(page, name, update, *, full_page=True):
+    shot = page.screenshot(full_page=full_page, animations="disabled", caret="hide")
     full = Image.open(BytesIO(shot)).convert("RGB")
     # Downsample to reduce sensitivity to antialiasing and CPU differences.
     width = 360 if full.width > 600 else 195
@@ -125,6 +125,19 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
+                if route == "/" and width == 390:
+                    page.evaluate("document.getElementById('writing').scrollIntoView({behavior:'instant'})")
+                    menu = page.locator("#menu")
+                    menu.click()
+                    expect(page.locator("nav a[aria-current]")).to_have_attribute("href", "#writing")
+                    page.mouse.move(0, 0)
+                    if check != "accessibility":
+                        errors.extend(compare(page, name + "-menu", update, full_page=False))
+                    if check != "visual":
+                        errors.extend(f"{name}-menu: {issue}" for issue in page.evaluate(AUDIT))
+                    print("Audited", name + "-menu", flush=True)
+                    menu.click()
+                    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
             if route != "/" and check != "accessibility":
                 check_article_fade(page, route)
         page.close()
