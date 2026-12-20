@@ -121,6 +121,15 @@ def audit(browser, origin, check, update):
                     control.click()
                 expect(control).to_have_attribute("aria-pressed", pressed)
                 page.mouse.move(0, 0)
+                if route == "/finding-font/" and width == 390:
+                    expect(page.locator(".yu-tip")).to_have_css("opacity", "1")
+                    if check != "accessibility":
+                        errors.extend(compare(page, name + "-hint", update, full_page=False))
+                    if check != "visual":
+                        errors.extend(f"{name}-hint: {issue}" for issue in page.evaluate(AUDIT))
+                    print("Audited", name + "-hint", flush=True)
+                # Capture the resting view separately from the temporary tap hint.
+                control.blur()
                 page.evaluate("""async () => {
                   await document.fonts.ready;
                   await Promise.all([...document.images].filter(i => i.src).map(i => {

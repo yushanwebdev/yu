@@ -40,33 +40,21 @@
 .yu-nav:is([data-phase=fill],[data-phase=ready]) .yu-ring{opacity:1}
 .yu-nav[data-phase=ready] .yu-mark{opacity:0;transform:scale(.74)}
 .yu-nav[data-phase=ready] .yu-return{opacity:1;transform:none}
-.yu-caption{
- position:absolute;right:calc(100% + 17px);top:50%;transform:translate(10px,-50%) scale(.94);transform-origin:right center;
- display:flex;align-items:center;gap:6px;opacity:0;white-space:nowrap;pointer-events:none;
- background:var(--plate);color:var(--ink);font:600 14px/1 var(--yf-action-family),sans-serif;
- padding:9px 12px;border-radius:30px;box-shadow:var(--lift);letter-spacing:0
-}
-.yu-caption .ico{width:16px;height:16px;color:var(--orange)}
-.yu-nav:is([data-phase=fill],[data-phase=ready]) .yu-caption{opacity:1;transform:translate(0,-50%)}
-.yu-nav[data-phase=ready] .yu-caption{background:#ff6728;color:#170f0a}
-.yu-nav[data-phase=ready] .yu-caption .ico{color:inherit}
 .yu-tip{
  position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);
  font:500 13px/1.4 var(--yf-action-family),sans-serif;white-space:nowrap;color:var(--ink);pointer-events:none;opacity:0;
  padding:7px 13px;background:var(--plate);border-radius:24px;box-shadow:var(--lift)
 }
-.yu-nav[data-phase=short] .yu-tip,.yu-nav[data-phase=rest] ui-toggle:has(:focus-visible)~.yu-tip{opacity:1;transform:translate(-50%,0)}
+.yu-nav:is([data-phase=hint],[data-phase=short]) .yu-tip,
+body:not([data-reading]) .yu-nav[data-phase=rest] ui-toggle:has(:focus-visible)~.yu-tip{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){
- .yu-nav[data-phase=rest] ui-toggle:has(:hover)~.yu-tip{opacity:1;transform:translate(-50%,0);transition-delay:.6s}
+ body:not([data-reading]) .yu-nav[data-phase=rest] ui-toggle:has(:hover)~.yu-tip{opacity:1;transform:translate(-50%,0);transition-delay:.6s}
  .yu-nav[data-phase=rest] .yu-orb:hover{transform:translateY(-1.5px) scale(1.026)}
-}
-@media(max-width:350px){
- .yu-caption{right:calc(100% + 14px);font-size:13px;padding:9px 8px;gap:4px}
 }
 @media(prefers-reduced-motion:no-preference){
  .yu-nav .yu-orb{transition:transform .25s cubic-bezier(.2,1.48,.45,1),box-shadow .22s ease}
  .yu-nav[data-phase=press] .yu-orb{transition-duration:.105s}
- .yu-nav .yu-orb>svg,.yu-mark,.yu-tip,.yu-caption{
+ .yu-nav .yu-orb>svg,.yu-mark,.yu-tip{
   transition:opacity .14s ease,transform .22s var(--yf-ease),background-color .15s ease,color .15s ease
  }
  .yu-nav[data-phase=ready] .yu-orb{animation:yu-detent .32s var(--yf-ease)}

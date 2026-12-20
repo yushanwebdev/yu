@@ -1,5 +1,24 @@
 import { required } from "./dom.js";
 
+// Vibration is optional. Some touch versions of WebKit only provide feedback
+// through a native switch. Keep that temporary switch out of the focus order.
+function pulse(duration: number) {
+  try {
+    if (typeof navigator.vibrate === "function") {
+      navigator.vibrate(duration);
+    } else if (navigator.maxTouchPoints && "switch" in HTMLInputElement.prototype) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("switch", "");
+      label.hidden = true;
+      label.append(input);
+      document.body.append(label);
+      try { label.click(); } finally { label.remove(); }
+    }
+  } catch { /* Device settings or browser policy may block feedback. */ }
+}
+
 // Ordinary clicks, including assistive technology activation, belong to UI SDK.
 // Only a completed article hold navigates, and only on release.
 export function bindFloatingYU(nav: HTMLElement, button: HTMLButtonElement) {
@@ -8,7 +27,6 @@ export function bindFloatingYU(nav: HTMLElement, button: HTMLButtonElement) {
   const tip = required(".yu-tip", nav);
   const hint = tip.textContent;
   const status = nav.querySelector<HTMLElement>('[role="status"]');
-  const caption = nav.querySelector<HTMLElement>(".yu-caption span");
   const ring = nav.querySelector<SVGCircleElement>(".yu-sweep");
   const ringDelay = 145, tapLimit = 270, holdTime = 570;
   let press: { id: number | "space"; x: number; y: number; start: number } | undefined;
@@ -24,20 +42,20 @@ export function bindFloatingYU(nav: HTMLElement, button: HTMLButtonElement) {
   }
 
   function cancel() {
-    if (!press) return;
-    suppressClick = true;
+    if (press) suppressClick = true;
+    else if (nav.dataset.phase !== "hint" && nav.dataset.phase !== "short") return;
     reset();
     if (status) status.textContent = "";
   }
 
   function progress() {
-    if (!press || !ring || !caption || !status) return;
+    if (!press || !ring || !status) return;
     const elapsed = performance.now() - press.start;
     if (elapsed >= holdTime) {
       nav.dataset.phase = "ready";
       ring.style.strokeDashoffset = "0";
-      caption.textContent = "Release";
       status.textContent = "Release to return to Writing";
+      if (press.id !== "space") pulse(18);
       return;
     }
     // Delay the ring so ordinary taps never flash a progress indicator.
@@ -53,7 +71,6 @@ export function bindFloatingYU(nav: HTMLElement, button: HTMLButtonElement) {
     suppressClick = false;
     press = { id, x, y, start: timeStamp };
     nav.dataset.phase = "press";
-    if (caption) caption.textContent = "Writing";
     if (status) status.textContent = "";
     if (destination) progress();
   }
@@ -101,15 +118,22 @@ export function bindFloatingYU(nav: HTMLElement, button: HTMLButtonElement) {
     if (outside(event)) cancel();
     else release(event.timeStamp);
   });
-  for (const event of ["pointercancel", "lostpointercapture", "blur"]) {
-    button.addEventListener(event, cancel);
-  }
+  button.addEventListener("pointercancel", cancel);
+  button.addEventListener("lostpointercapture", () => { if (press) cancel(); });
+  button.addEventListener("blur", cancel);
   if (destination) button.addEventListener("contextmenu", event => event.preventDefault());
   nav.addEventListener("click", event => {
     if (suppressClick && event.detail !== 0) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      return;
     }
+    if (!button.contains(event.target as Node)) return;
+    if (event.detail !== 0) pulse(8);
+    if (!destination) return;
+    reset();
+    nav.dataset.phase = "hint";
+    timeout = window.setTimeout(reset, 2200);
   }, true);
 
   nav.addEventListener("keydown", event => {

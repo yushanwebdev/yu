@@ -84,6 +84,9 @@ def check(browser, origin, js):
         control.press("Enter")
         expect(control).to_have_attribute("aria-pressed", "true")
         expect(find("html")).to_have_attribute("data-theme", "graphite-dark")
+        expect(find(".yu-tip")).to_have_text("Hold to go back")
+        expect(find(".yu-tip")).to_have_css("opacity", "1")
+        expect(find(".yu-tip")).to_have_css("opacity", "0")
         dial = page.get_by_role("slider", name="Monospace amount")
         dial.press("PageUp")
         expect(dial).to_have_attribute("aria-valuenow", "35")
@@ -116,8 +119,16 @@ def check(browser, origin, js):
     expect(find("h1")).to_contain_text("TEDx Colombo 2025")
     if js:
         expect(control).to_have_attribute("aria-pressed", "true")
+        page.evaluate("""() => {
+          window.pulses = [];
+          Object.defineProperty(navigator, 'vibrate', {
+            value: ms => window.pulses.push(ms), configurable: true
+          });
+        }""")
         control.click()
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
+        expect(find(".yu-tip")).to_have_css("opacity", "1")
+        assert page.evaluate("window.pulses") == [8]
         find("button.shot").first.click()
         expect(find(".zoom:visible img")).to_have_attribute("src", find("button.shot img").first.evaluate("img=>img.src"))
         page.keyboard.press("Escape")
@@ -129,8 +140,12 @@ def check(browser, origin, js):
         page.mouse.move(x, y)
         page.mouse.down()
         expect(header).to_have_attribute("data-phase", "ready")
+        expect(find(".yu-caption")).to_have_count(0)
+        expect(find(".yu-tip")).to_have_css("opacity", "0")
+        expect(find(".yu-return")).to_have_css("opacity", "1")
         page.mouse.move(x + 65, y)
         page.mouse.up()
+        assert page.evaluate("window.pulses") == [8, 18]
         expect(page).to_have_url(origin + "/tedx-colombo-2025/")
         expect(control).to_have_attribute("aria-pressed", "false")
         control.focus()
@@ -152,6 +167,8 @@ def check(browser, origin, js):
         page.keyboard.up("Space")
         expect(header).to_have_attribute("data-phase", "rest")
         expect(control).to_have_attribute("aria-pressed", "false")
+        assert page.evaluate("window.pulses") == [8, 18]
+        page.evaluate("Object.defineProperty(navigator, 'vibrate', {value: undefined})")
         page.mouse.move(x, y)
         page.mouse.down()
         expect(header).to_have_attribute("data-phase", "ready")
@@ -159,6 +176,7 @@ def check(browser, origin, js):
         expect(page).to_have_url(origin + "/#writing")
         expect(control).to_have_attribute("aria-pressed", "false")
         control.click()
+        expect(find(".yu-nav")).to_have_attribute("data-phase", "rest")
         expect(control.locator(".yu-mark")).to_have_css("opacity", "1")
         expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
         find('[data-item=font] a.piece').click()

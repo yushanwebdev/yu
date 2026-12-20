@@ -59,10 +59,7 @@ ${icons}
       </svg>` : null}
     </button>
   </ui-toggle>
-  ${reading ? html`<span class="yu-caption" aria-hidden="true">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Writing</span>
-  </span>` : null}
-  <span id="yu-tip" class="yu-tip">${reading ? "Tap for theme · Hold for Writing" : "Tap to switch theme"}</span>
+  <span id="yu-tip" class="yu-tip">${reading ? "Hold to go back" : "Tap to switch theme"}</span>
   ${reading ? html`<span class="sr" role="status"></span>` : null}
 </header>
 ${reading ? html`<span class="progress" aria-hidden="true"></span>` : null}
