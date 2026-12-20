@@ -95,16 +95,19 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 /* The stage is isolated so the rotating cards always pass below YU. */
 .covers{height:max(190px,41cqi);position:relative;isolation:isolate;perspective:960px;touch-action:pan-y pinch-zoom;user-select:none}
 .covers button{
- position:absolute;top:50%;left:50%;width:51%;aspect-ratio:1.55;transform:translate(-50%,-50%);
+ position:absolute;top:50%;left:50%;z-index:0;width:51%;aspect-ratio:1.55;transform:translate(-50%,-50%);
  border-radius:9px;box-shadow:0 15px 24px -9px #1d0a0040,0 3px 6px #11050022;touch-action:inherit
 }
-.covers button[data-pos="0"]{z-index:2}
+/* Interpolate depth with travel. The two moving covers trade places
+   halfway across, while the wrapping cover stays behind both. */
+.covers button[data-pos="0"]{z-index:100}
 .covers button[data-pos="-1"]{transform:translate(-105%,-49%) rotateY(31deg) scale(.81)}
 .covers button[data-pos="1"]{transform:translate(5%,-49%) rotateY(-31deg) scale(.81)}
 .covers .cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;outline:1px solid #fffcf51f;outline-offset:-1px}
 .covers [data-pos="-1"] .glyph{transform:translateX(-18%)}
 .covers [data-pos="1"] .glyph{transform:translateX(18%)}
-.covers [aria-pressed=false] .cover:before{content:"";position:absolute;inset:0;background:#2e211115;z-index:1}
+.covers .cover:before{content:"";position:absolute;inset:0;background:#2e211115;z-index:1}
+.covers [aria-pressed=true] .cover:before{opacity:0}
 .flow .captions{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px;padding-top:18px;border-top:1px solid var(--hair)}
 .flow .captions button{border-radius:50%;background:var(--panel);min-height:44px;width:44px}
 .flow .captions button:hover{color:var(--accent)}
@@ -122,11 +125,10 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 }
 @container (max-width:350px){.flow .stories{min-height:92px}}
 @media(prefers-reduced-motion:no-preference){
- .covers button{transition:transform .48s var(--yf-ease)}
+ .covers button{transition-property:transform,z-index;transition-duration:.48s;transition-timing-function:var(--yf-ease)}
+ .covers .cover:before{transition:opacity .48s var(--yf-ease)}
  .flow .position:after{transition:transform .38s var(--yf-ease)}
- .flow article{animation:caption-in .28s var(--yf-ease)}
 }
-@keyframes caption-in{from{opacity:0;transform:translateY(4px)}}
 
 /* Native radio groups keep the dial usable before scripts load. */
 .career{container-type:inline-size;padding-bottom:58px;--signal:light-dark(var(--accent),#ff672a)}

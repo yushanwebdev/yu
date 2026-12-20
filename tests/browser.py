@@ -43,6 +43,24 @@ def check_cover_flow(browser, origin):
     # Raw CDP input skips Playwright's actionability checks. Wait for the
     # #writing scroll to settle on a tappable cover before measuring it.
     active.tap(trial=True)
+    # Inspect the first frame, before the outgoing cover has moved. At rest
+    # either side of it overlaps another card, so check both edges.
+    for direction in ("next", "previous"):
+        assert page.locator("#writing").evaluate("""(root, direction) => {
+            const front = root.querySelector('.covers [aria-pressed=true]');
+            const {left, top, width, height} = front.getBoundingClientRect();
+            root.querySelector('.captions .' + direction).click();
+            const animations = root.getAnimations({subtree: true});
+            for (const a of animations) a.currentTime = 0;
+            const caption = root.querySelector('article:not([hidden])');
+            const visible = getComputedStyle(caption).opacity === '1' &&
+              [0.1, 0.9].every(x => front.contains(
+                document.elementFromPoint(left + width * x, top + height / 2)));
+            for (const a of animations) a.finish();
+            return visible;
+        }""", direction), direction
+    expect(active).to_have_accessible_name("Finding Font")
+    active.tap(trial=True)
     center = active.bounding_box()
     x, y = center["x"] + center["width"] / 2, center["y"] + center["height"] / 2
     session = page.context.new_cdp_session(page)
