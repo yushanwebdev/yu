@@ -1,0 +1,75 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const base = mkdtempSync(join(tmpdir(), "signal-test-"));
+after(() => rmSync(base, { recursive: true, force: true }));
+const routes = ["/", "/finding-font/", "/tedx-colombo-2025/"];
+const origin = "https://yushanweb.dev";
+
+function build(folder: string, url = "") {
+  const out = join(base, folder);
+  execFileSync(process.execPath, ["vendor/yuweb/src/cli.ts", "build", "--out", out], {
+    env: { ...process.env, SITE_ORIGIN: url },
+  });
+  return out;
+}
+
+const site = build("preview");
+const read = (root: string, path: string) => readFileSync(join(root, path, "index.html"), "utf8");
+const [home, font, tedx] = routes.map(route => read(site, route));
+
+test("writing and essays are present before any script runs", () => {
+  assert.match(home, /href="finding-font\/"/);
+  assert.match(home, /href="tedx-colombo-2025\/"/);
+  assert.match(home, /class="piece fallback" href="https:\/\//);
+  assert.match(font, /class="type-comparison"/);
+  assert.match(font, /href="\.\.\/tedx-colombo-2025\/"/);
+  assert.equal(tedx.match(/class="shot fallback"/g)?.length, 7);
+  assert.match(tedx, /href="\.\.\/finding-font\/"/);
+  for (const page of [home, font, tedx]) {
+    assert.equal(page.match(/<h1\b/g)?.length, 1);
+    assert.match(page, /class="cover"/);
+    assert.doesNotMatch(page, /data:image\/webp/);
+  }
+});
+
+test("every local asset, link and fragment resolves", () => {
+  for (const route of routes) {
+    const page = read(site, route);
+    for (const [, ref] of page.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
+      const dest = new URL(ref, origin + route);
+      if (dest.origin !== origin) continue;
+      const path = dest.pathname + (dest.pathname.endsWith("/") ? "index.html" : "");
+      const file = join(site, path);
+      assert.ok(existsSync(file), route + " links to missing " + ref);
+      if (dest.hash) assert.ok(readFileSync(file, "utf8").includes('id="' + dest.hash.slice(1) + '"'), ref);
+    }
+  }
+});
+
+test("page enhancements load only where needed", () => {
+  assert.match(home, /modules\/wave.js/);
+  assert.doesNotMatch(home, /modules\/reader.js|controls.min.js/);
+  for (const article of [font, tedx]) {
+    assert.match(article, /modules\/reader.js/);
+    assert.doesNotMatch(article, /modules\/wave.js|modules\/home.js/);
+  }
+  assert.match(font, /controls.min.js/);
+  assert.doesNotMatch(tedx, /controls.min.js/);
+});
+
+test("canonical URLs and sitemap require a configured origin", () => {
+  assert.ok(!existsSync(join(site, "sitemap.xml")));
+  assert.doesNotMatch(home, /rel="canonical"/);
+  const production = build("production", origin);
+  const xml = readFileSync(join(production, "sitemap.xml"), "utf8");
+  assert.equal(xml.match(/<loc>/g)?.length, routes.length);
+  for (const route of routes) {
+    assert.ok(xml.includes("<loc>" + origin + route + "</loc>"));
+    assert.ok(read(production, route).includes('rel="canonical" href="' + origin + route + '"'));
+  }
+});

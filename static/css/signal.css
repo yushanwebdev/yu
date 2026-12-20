@@ -1,0 +1,85 @@
+:root {
+  --yf-family: Recursive;
+  --yf-space-1: 4px;
+  --yf-space-2: 8px;
+  --yf-space-3: 12px;
+  --yf-space-4: 16px;
+  --yf-space-5: 24px;
+  --yf-space-6: 32px;
+  --yf-space-7: 48px;
+  --yf-space-8: 64px;
+  --yf-space-9: 96px;
+  --yf-tap: 160ms;
+  --yf-turn: 540ms;
+  --yf-intro: 6000ms;
+  --yf-ease: cubic-bezier(.22,.8,.2,1);
+  --yf-display-family: Chakra Petch;
+  --yf-display-size: 128px;
+  --yf-display-weight: 600;
+  --yf-display-leading: 1.1;
+  --yf-display-tracking: 0em;
+  --yf-title-family: Chakra Petch;
+  --yf-title-size: 42px;
+  --yf-title-weight: 500;
+  --yf-title-leading: 1.16;
+  --yf-title-tracking: 0em;
+  --yf-action-family: Chakra Petch;
+  --yf-action-size: 16px;
+  --yf-action-weight: 500;
+  --yf-action-leading: 1.4;
+  --yf-action-tracking: 0em;
+  --yf-body-family: Recursive;
+  --yf-body-size: 18px;
+  --yf-body-weight: 400;
+  --yf-body-leading: 1.6;
+  --yf-body-tracking: 0em;
+  --yf-label-family: Recursive;
+  --yf-label-size: 12px;
+  --yf-label-weight: 400;
+  --yf-label-leading: 1.4;
+  --yf-label-tracking: 0.055em;
+}
+:root, [data-theme="graphite-metal"] {
+  --yf-canvas: #CFC5BF;
+  --yf-surface: #D5C6B9;
+  --yf-ink: #000000;
+  --yf-secondary: #44423E;
+  --yf-accent: #EB500E;
+  --yf-link: #000000;
+  --yf-onAccent: #000000;
+  --yf-focus: #000000;
+  --yf-surfaceLink: #000000;
+}
+[data-theme="graphite-dark"] {
+  --yf-canvas: #000000;
+  --yf-surface: #000000;
+  --yf-ink: #D5C6B9;
+  --yf-secondary: #CFC5BF;
+  --yf-accent: #EB500E;
+  --yf-link: #EB500E;
+  --yf-onAccent: #000000;
+  --yf-focus: #D5C6B9;
+  --yf-surfaceLink: #EB500E;
+}
+[data-theme="racing-dark"] {
+  --yf-canvas: #042D25;
+  --yf-surface: #145348;
+  --yf-ink: #F5EFDF;
+  --yf-secondary: #F5EFDF;
+  --yf-accent: #D4AF80;
+  --yf-link: #D4AF80;
+  --yf-onAccent: #042D25;
+  --yf-focus: #F5EFDF;
+  --yf-surfaceLink: #F5EFDF;
+}
+[data-theme="racing-light"] {
+  --yf-canvas: #F5EFDF;
+  --yf-surface: #F5EFDF;
+  --yf-ink: #042D25;
+  --yf-secondary: #145348;
+  --yf-accent: #D4AF80;
+  --yf-link: #042D25;
+  --yf-onAccent: #042D25;
+  --yf-focus: #145348;
+  --yf-surfaceLink: #042D25;
+}

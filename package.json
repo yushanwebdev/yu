@@ -1,0 +1,13 @@
+{
+  "name": "yushanweb-signal",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "imports": { "#yuweb": "./vendor/yuweb/src/index.ts" },
+  "scripts": {
+    "dev": "node vendor/yuweb/src/cli.ts dev",
+    "build": "node vendor/yuweb/src/cli.ts build",
+    "serve": "node vendor/yuweb/src/cli.ts serve",
+    "test": "node --test tests/*.test.ts"
+  }
+}

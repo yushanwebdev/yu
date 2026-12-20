@@ -1,0 +1,32 @@
+.yu-adjust{--sz:18px;--d:292px;--canvas:var(--yf-canvas);--ink:var(--yf-ink);--accent:var(--yf-accent);--onAccent:var(--yf-onAccent);--turn:var(--yf-turn);--ease:var(--yf-ease);color:var(--ink);font-family:Recursive,Arial,sans-serif;container-type:inline-size}
+.yu-adjust *{box-sizing:border-box}
+.yu-adjust .dial{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:50%}
+.yu-adjust .dial svg{width:100%;position:absolute;inset:0}
+.yu-adjust .rim,.yu-adjust .face,.yu-adjust .pointer,.yu-adjust .rim:before,.yu-adjust .face:after{position:absolute;border-radius:50%}
+.yu-adjust .rim{inset:15%;background:linear-gradient(90deg,#0006,#000a 18%,#0006 52%,#ffffff26 92%,#0006),var(--accent);box-shadow:0 2px 3px 2px #1d1009a1,-4px 10px 12px #180d07a8,-17px 20px 20px -7px #22160e7a,-33px 34px 33px -12px #22150752}
+.yu-adjust .rim:before{content:"";inset:0;background:repeating-conic-gradient(#18090062 0 1deg,#ffdfac5e 1.8deg 2.6deg,transparent 3.2deg 4deg)}
+.yu-adjust .face{inset:-5% -.5% 7% .5%;background:radial-gradient(circle at 75% 21%,#ffb7614a,transparent 60%),linear-gradient(30deg,#6a200028,transparent 45%),var(--accent);box-shadow:inset -2px 2px 2px #fff8,inset 1px -2px 2px #0005,0 1px 1px #0004}
+.yu-adjust .face:after{content:"";inset:0;background:repeating-radial-gradient(circle,#fff2 0,.25px,transparent .7px,transparent 2px);opacity:.4}
+.yu-adjust .pointer{inset:0;transform:rotate(calc(-120deg + 240deg * var(--axis)));transition:transform var(--turn) var(--ease)}
+.yu-adjust .pointer:before{content:"";position:absolute;top:0;left:49%;width:2.3%;height:23%;background:var(--onAccent);box-shadow:1px 0 2px #fff7;border-radius:0 0 1px 1px}
+.yu-adjust .knob{width:min(var(--d),83cqw);position:relative;touch-action:none;user-select:none}
+.yu-adjust .dial{width:100%;aspect-ratio:1;position:relative;touch-action:none;cursor:ns-resize}
+.yu-adjust .dial:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.yu-adjust .dial[aria-disabled=true]{cursor:default;opacity:.48}
+.yu-adjust .rim,.yu-adjust .dial svg{pointer-events:none}
+.yu-adjust .dial .pointer{transition:transform .16s ease}
+.yu-adjust .dial.drag .pointer{transition:none}
+.yu-adjust output{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:17px;line-height:24px;font-weight:580;font-variation-settings:'MONO' 1;pointer-events:none}
+.yu-adjust .optionRow{display:flex;align-items:center;gap:1em;font-size:var(--sz);min-height:48px;cursor:pointer}
+.yu-adjust .optionRow ui-switch{appearance:none;background:var(--canvas);color:inherit;border:1.5px solid currentColor;border-radius:3em;position:relative;width:3.25em;height:1.8em;font:inherit;cursor:pointer;margin:0}
+.yu-adjust .optionRow ui-switch-thumb{content:'';position:absolute;top:50%;transform:translateY(-50%);width:1.25em;height:1.25em;left:.18em;background:var(--ink);border-radius:50%;transition:left .16s}
+.yu-adjust .optionRow ui-switch[data-checked]{background:var(--accent)}
+.yu-adjust .optionRow ui-switch[data-checked] ui-switch-thumb{left:1.67em;background:var(--onAccent)}
+@media(prefers-reduced-motion:reduce){.yu-adjust *{transition:none!important}}
+.yu-adjust .optionRow{max-width:85%;overflow-wrap:anywhere}
+.yu-adjust .optionRow ui-switch{flex:none}
+.yu-adjust .pointer:before{width:2.7%}
+
+.yu-adjust .optionRow ui-switch:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.yu-adjust .optionRow:has([data-disabled]){opacity:.52}
+.yu-adjust .optionRow:has([data-disabled]),.yu-adjust .optionRow ui-switch[data-disabled]{cursor:default}

@@ -1,0 +1,9 @@
+{
+  "category": "Expo blog",
+  "title": "Why I gave Expo a second chance",
+  "summary": "The first time I tried Expo, I decided against it.",
+  "body": "Spot needed a native SDK that would have forced me to leave Expo’s managed workflow. I chose the React Native CLI instead.",
+  "extra": "Two years later, a hotel app needed native code for both iOS and Android. I built a prototype with Expo Modules and Prebuild to see if I could integrate both SDKs. That experiment changed my mind.",
+  "url": "https://expo.dev/blog/why-i-gave-expo-a-second-chance",
+  "link": "Read on the Expo blog"
+}
