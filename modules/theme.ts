@@ -1,6 +1,7 @@
 import { required } from "./dom.js";
+import { bindFloatingYU } from "./floating-yu.js";
 
-const tools = required(".tools");
+const tools = required(".yu-nav");
 const theme = required("ui-toggle", tools);
 const button = required("button", theme);
 const root = document.documentElement;
@@ -11,7 +12,6 @@ const key = "yu.finish";
 function syncControl() {
   const dark = root.dataset.theme ? root.dataset.theme === "graphite-dark" : system.matches;
   theme.pressed = dark;
-  button.title = dark ? "Switch to Graphite Light" : "Switch to Graphite Dark";
 }
 
 function restore() {
@@ -26,10 +26,35 @@ function restore() {
   syncControl();
 }
 
+let transition: ViewTransition | undefined;
+function reveal(choice: string) {
+  const apply = () => { root.dataset.theme = choice; };
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    apply();
+    return;
+  }
+  transition?.skipTransition();
+  // Center the reveal on YU, which moves to the right on article pages.
+  for (const animation of tools.getAnimations({ subtree: true })) animation.finish();
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty("--yu-origin", `${x}px ${y}px`);
+  root.style.setProperty("--yu-radius", Math.ceil(radius) + "px");
+  root.classList.add("yu-reveal");
+  const current = document.startViewTransition(apply);
+  transition = current;
+  current.finished.then(() => {
+    if (transition === current) {
+      root.classList.remove("yu-reveal");
+      transition = undefined;
+    }
+  });
+}
+
 theme.addEventListener("pressedchange", event => {
   const choice = event.detail.value ? "graphite-dark" : "graphite-light";
-  root.dataset.theme = choice;
-  syncControl();
+  reveal(choice);
   try { localStorage.setItem(key, choice); } catch { /* In-page only. */ }
 });
 system.addEventListener("change", syncControl);
@@ -41,5 +66,6 @@ window.addEventListener("storage", event => {
 });
 customElements.whenDefined("ui-toggle").then(() => {
   restore();
-  tools.hidden = false;
+  bindFloatingYU(tools);
+  theme.inert = false;
 });

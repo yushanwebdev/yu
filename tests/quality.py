@@ -31,8 +31,8 @@ async () => {
 """
 
 
-def compare(page, name, update, *, full_page=True):
-    shot = page.screenshot(full_page=full_page, animations="disabled", caret="hide")
+def compare(page, name, update):
+    shot = page.screenshot(full_page=True, animations="disabled", caret="hide")
     full = Image.open(BytesIO(shot)).convert("RGB")
     # Downsample to reduce sensitivity to antialiasing and CPU differences.
     width = 360 if full.width > 600 else 195
@@ -65,10 +65,54 @@ def compare(page, name, update, *, full_page=True):
 def check_article_fade(page, route):
     """Sample the cover seam during both transitions, independent of machine speed."""
     page.emulate_media(reduced_motion="no-preference")
+    # Check the native circular reveal, then exercise the fallback for older browsers.
+    if page.evaluate("Boolean(document.startViewTransition)"):
+        # Freeze the first part of the reveal before it reaches the article text.
+        page.evaluate("""() => {
+          const start = document.startViewTransition.bind(document);
+          document.startViewTransition = update => {
+            const transition = start(update);
+            window.earlyReveal = transition.ready.then(() => {
+              const reveal = document.getAnimations().find(a => a.animationName === 'yu-reveal');
+              reveal.pause();
+              reveal.currentTime = 80;
+              return reveal.ready.then(() => true);
+            });
+            return transition;
+          };
+        }""")
+        # Sample the artwork to the left of the capsule, clear of its own crossfade.
+        probe = {"x": page.viewport_size["width"] // 2 - 115, "y": 46, "width": 12, "height": 10}
+        if route == "/finding-font/":
+            # The backdrop can change while the A stays frozen. Check inside its right stroke.
+            probe = page.locator(".draft").evaluate("""svg => {
+              const point = new DOMPoint(490, 140).matrixTransform(svg.getScreenCTM());
+              return {x: Math.round(point.x) - 3, y: Math.round(point.y) - 3, width: 6, height: 6};
+            }""")
+        for theme in ("graphite-dark", "graphite-light"):
+            before = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
+            page.locator(".yu-orb").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            page.evaluate("window.earlyReveal")
+            early = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
+            delta = ImageChops.difference(before, early).convert("L").getextrema()
+            assert delta[0] >= 16, (route, theme, "cover unchanged at 80 ms", delta)
+            page.evaluate("document.getAnimations().find(a => a.animationName === 'yu-reveal').finish()")
+            page.wait_for_function("!document.documentElement.classList.contains('yu-reveal')")
+            expect(page.locator(".yu-mark")).to_have_css("opacity", "1")
+            # The theme action is offset to the right inside the capsule.
+            assert page.locator(".yu-orb").evaluate("""button => {
+              const box = button.getBoundingClientRect();
+              const origin = document.documentElement.style.getPropertyValue('--yu-origin');
+              const [x, y] = origin.split(' ').map(parseFloat);
+              return Math.abs(x - box.x - box.width / 2) < 1 &&
+                     Math.abs(y - box.y - box.height / 2) < 1;
+            }"""), (route, theme)
+        page.evaluate("document.startViewTransition = undefined")
     cover = page.locator(".front").bounding_box()
     edge = round(cover["y"] + cover["height"])
     for direction in ("dark", "light"):
-        page.locator(".appearance").evaluate("""button => {
+        page.locator(".yu-orb").evaluate("""button => {
           button.click();
           const transitions = document.getAnimations().filter(a => a instanceof CSSTransition);
           const background = transitions.find(a => a.effect.target === document.body &&
@@ -87,6 +131,7 @@ def check_article_fade(page, route):
         above, below = pixels.getpixel((0, 0)), pixels.getpixel((0, 2))
         assert max(abs(a - b) for a, b in zip(above, below)) <= 8, (route, direction, above, below)
         page.evaluate("document.getAnimations().forEach(a => a.finish())")
+    page.evaluate("delete document.startViewTransition")
     page.emulate_media(reduced_motion="reduce")
 
 
@@ -112,6 +157,7 @@ def audit(browser, origin, check, update):
                     control.click()
                 expect(control).to_have_attribute("aria-pressed", pressed)
                 page.mouse.move(0, 0)
+                control.blur()
                 page.evaluate("""async () => {
                   await document.fonts.ready;
                   await Promise.all([...document.images].filter(i => i.src).map(i => {
@@ -125,19 +171,6 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
-                if route == "/" and width == 390:
-                    page.evaluate("document.getElementById('writing').scrollIntoView({behavior:'instant'})")
-                    menu = page.locator("#menu")
-                    menu.click()
-                    expect(page.locator("nav a[aria-current]")).to_have_attribute("href", "#writing")
-                    page.mouse.move(0, 0)
-                    if check != "accessibility":
-                        errors.extend(compare(page, name + "-menu", update, full_page=False))
-                    if check != "visual":
-                        errors.extend(f"{name}-menu: {issue}" for issue in page.evaluate(AUDIT))
-                    print("Audited", name + "-menu", flush=True)
-                    menu.click()
-                    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
             if route != "/" and check != "accessibility":
                 check_article_fade(page, route)
         page.close()
@@ -157,7 +190,8 @@ if __name__ == "__main__":
     try:
         origin = server.stdout.readline().split()[-1].rstrip("/")
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=which("chromium"))
+            # Keep glyph edges independent of the runner's LCD subpixel layout.
+            browser = pw.chromium.launch(executable_path=which("chromium"), args=["--disable-lcd-text"])
             audit(browser, origin, args.check, args.update)
             browser.close()
     finally:

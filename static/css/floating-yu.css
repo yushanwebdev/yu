@@ -1,0 +1,96 @@
+/* The YU circle and article capsule share a single polished surface. */
+.yu-nav{
+ --size:60px;--extra:50px;--bounce:cubic-bezier(.21,1.22,.31,1);
+ --accent:light-dark(#ec4e06,#ff6423);
+ position:fixed;z-index:5;left:50%;top:max(21px,env(safe-area-inset-top));transform:translateX(-50%);
+ width:var(--size);height:var(--size);color:light-dark(#160f0a,#fff8ef);
+ user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+[data-reading] .yu-nav{width:calc(var(--size) + var(--extra))}
+.yu-carrier{
+ position:absolute;inset:0;border-radius:999px;isolation:isolate;
+ box-shadow:0 11px 22px -6px #2b080065,0 3px 5px #2a0b003d,0 0 0 1px #30110929
+}
+.yu-cap{
+ position:absolute;inset:0;pointer-events:none;border-radius:inherit;isolation:isolate;
+ --lit:light-dark(#fffefa,#585451);--rim:light-dark(#bda690,#151414);
+ background:conic-gradient(from 55deg,var(--rim),var(--lit) 19%,var(--rim) 31%,var(--lit) 47%,var(--rim) 53%,var(--lit) 74%,var(--rim) 94%);
+ box-shadow:inset 0 1px 1px #ffffffa8,inset 0 -1px 1px #37190566
+}
+.yu-cap:before,.yu-cap:after{content:"";position:absolute;inset:1.5px;border-radius:inherit}
+.yu-cap:before{
+ background:radial-gradient(ellipse 96% 80% at 28% -7%,light-dark(#fffcf7b3,#ffffff12),transparent),
+  linear-gradient(155deg,light-dark(#fffdf7,#41403f),light-dark(#f6ece0,#212121) 54%,light-dark(#eedaca,#161514));
+ box-shadow:inset 0 1px 1px #ffffff75,inset 0 -2px 2px #250d001b,inset 0 0 0 1px #ffffff1a
+}
+.yu-cap:after{
+ inset:3.5px;
+ box-shadow:0 -1px 1px #16090025,0 1px 1px #ffffff40,0 0 0 .6px light-dark(#8e684530,#0007),
+  inset 0 1px 1px #fff3,inset 0 -2px 9px light-dark(#e3c0a238,#1609014a);
+ background:linear-gradient(145deg,light-dark(#fffcf8,#383735),light-dark(#f8f3ed,#1c1b1b))
+}
+.yu-nav :is(.yu-back,.yu-orb){
+ position:absolute;top:0;height:100%;display:grid;place-items:center;border-radius:999px;color:inherit
+}
+.yu-orb{width:var(--size);right:0}
+.yu-back{width:var(--extra);left:0}
+span.yu-back{opacity:0;pointer-events:none}
+.yu-back .ico{width:24px;height:24px;stroke-width:2.6;translate:4px 0}
+.yu-mark{width:48%;translate:-1% 1%}
+.yu-mark svg{display:block;width:100%}
+.yu-nav svg{pointer-events:none;filter:drop-shadow(0 .6px 0 light-dark(#fff8,#0006))}
+.yu-nav :focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+@media(scripting:none){
+ .yu-nav,.yu-nav ui-toggle{display:none}
+ [data-reading] .yu-nav{display:block;width:var(--size)}
+ .yu-back{width:100%}
+ .yu-back .ico{translate:none}
+}
+.yu-nav :is(.yu-back,.yu-orb):before{
+ content:"";position:absolute;inset:6px;border-radius:inherit;background:currentColor;opacity:0;
+ transform:scale(.75);pointer-events:none
+}
+.yu-nav .yu-back:before{inset:8px 0 8px 6px}
+.yu-nav :is(a,button):active:before{opacity:.1;transform:none}
+@media(hover:hover){
+ .yu-nav :is(a,button):hover:not(:active):before{opacity:.045;transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ /* The initial HTML owns the shape. Upgrading ui-toggle only enables input. */
+ [data-yu-arrival=expand] .yu-nav{animation:yu-expand .48s var(--yf-ease)}
+ [data-yu-arrival=collapse] .yu-nav{animation:yu-collapse .48s var(--yf-ease)}
+ [data-yu-arrival=expand] .yu-back{animation:yu-unfold .26s .095s ease-out backwards}
+ [data-yu-arrival=collapse] .yu-back{animation:yu-unfold .115s ease-in reverse}
+ @keyframes yu-expand{from{width:var(--size)}}
+ @keyframes yu-collapse{from{width:calc(var(--size) + var(--extra))}}
+ @keyframes yu-unfold{
+  from{opacity:0;transform:translateX(10px) scale(.78)}
+  to{opacity:1;transform:none}
+ }
+ .yu-carrier{transition:transform .32s var(--bounce),box-shadow .28s ease}
+ .yu-nav :is(a,button):before{transition:opacity .16s,transform .24s var(--yf-ease)}
+ .yu-nav svg{transition:transform .26s var(--bounce)}
+ .yu-nav :active>svg,.yu-orb:active svg{transform:scale(.9);transition-duration:80ms}
+ .yu-carrier:has(:is(a,button):active){transform:scale(.965);box-shadow:0 2px 7px #28090055;transition-duration:90ms}
+ @media(hover:hover){
+  .yu-back:hover:not(:active) svg{transform:translateX(-1.6px)}
+  .yu-orb:hover:not(:active) svg{transform:scale(1.035)}
+ }
+ /* Snapshot the capsule separately so it never disappears behind the reveal. */
+ .yu-reveal body{--theme-fade:0s}
+ .yu-reveal .yu-nav{view-transition-name:yu-button}
+ .yu-reveal::view-transition{pointer-events:none}
+ .yu-reveal::view-transition-old(root),.yu-reveal::view-transition-new(root),
+ .yu-reveal::view-transition-group(yu-button){animation:none;mix-blend-mode:normal}
+ .yu-reveal::view-transition-new(root){animation:yu-reveal 510ms cubic-bezier(.35,.02,.18,1)}
+ /* Clear the opaque part of article covers earlier, then ease out over the text. */
+ .yu-reveal:has(body[data-reading])::view-transition-new(root){animation-timing-function:cubic-bezier(.25,.18,.31,1)}
+ .yu-reveal::view-transition-old(yu-button),.yu-reveal::view-transition-new(yu-button){animation-duration:200ms}
+ @keyframes yu-reveal{
+  from{clip-path:circle(0 at var(--yu-origin))}
+  to{clip-path:circle(var(--yu-radius) at var(--yu-origin))}
+ }
+}
+@media(forced-colors:active){
+ .yu-carrier{outline:1px solid ButtonText}
+}

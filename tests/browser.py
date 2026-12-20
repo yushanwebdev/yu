@@ -5,6 +5,35 @@ from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
 
+def check_menu_load(browser, origin):
+    """Hold the SDK until the first paint, then check that upgrading cannot move YU."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="light",
+                            reduced_motion="no-preference", is_mobile=True, has_touch=True)
+    page.add_init_script("localStorage.setItem('yu.finish', 'graphite-dark')")
+    held = []
+    page.route("**/vendor/sdk.min.js", lambda route: held.append(route))
+    nav = page.locator(".yu-nav")
+    mark = nav.locator(".yu-mark")
+    for path, previous, arrival in [
+        ("/", None, None), ("/finding-font/", None, None), ("/tedx-colombo-2025/", None, None),
+        ("/finding-font/", "/", "expand"), ("/tedx-colombo-2025/", "/finding-font/", None),
+        ("/#writing", "/tedx-colombo-2025/", "collapse"),
+    ]:
+        page.goto(origin + path, referer=origin + previous if previous else None, wait_until="commit")
+        expect(mark).to_be_visible()
+        expect(page.locator("html")).to_have_attribute("data-theme", "graphite-dark")
+        assert page.locator("html").get_attribute("data-yu-arrival") == arrival
+        # Any intentional motion must run before the deferred scripts arrive.
+        nav.evaluate("el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))")
+        expect(nav).to_have_css("width", "60px" if path in ("/", "/#writing") else "110px")
+        before = mark.bounding_box()
+        held.pop().continue_()
+        expect(page.get_by_role("button", name="Dark mode")).to_have_attribute("aria-pressed", "true")
+        assert mark.bounding_box() == before, path
+        assert nav.evaluate("el => el.getAnimations({subtree:true}).length") == 0, path
+    page.close()
+
+
 def check(browser, origin, js):
     page = browser.new_page(java_script_enabled=js, reduced_motion="reduce", color_scheme="light",
                             viewport={"width": 1440, "height": 960})
@@ -15,15 +44,28 @@ def check(browser, origin, js):
     page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
     find = page.locator
     control = page.get_by_role("button", name="Dark mode", exact=True)
+    back = page.get_by_role("link", name="Back to Writing")
     for route in ["/", "/finding-font/", "/tedx-colombo-2025/"]:
         page.goto(origin + route)
         page.evaluate("document.fonts.ready")
         expect(find("h1")).to_be_visible()
         if js:
             expect(control).to_have_attribute("aria-pressed", "false")
-            expect(control.locator(".orbit")).to_be_visible()
+            expect(control.locator(".yu-mark")).to_have_css("opacity", "1")
+            expect(find("header button")).to_have_count(1)
+            expect(find("#menu, .return, .yu-tip, .yu-ring")).to_have_count(0)
+            expect(find(".yu-nav")).to_have_css("width", "60px" if route == "/" else "110px")
+            expect(control).to_have_css("width", "60px")
         else:
-            expect(find(".tools")).to_be_hidden()
+            expect(control).to_have_count(0)
+        if route == "/":
+            expect(back).to_have_count(0)
+        else:
+            assert back.evaluate("el => el.href") == origin + "/#writing"
+            expect(back).to_be_visible()
+            if js:
+                expect(back).to_have_css("width", "50px")
+                assert back.bounding_box()["x"] + 50 == control.bounding_box()["x"]
         for width in (320, 390, 480, 481, 740, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
@@ -53,8 +95,8 @@ def check(browser, origin, js):
         control.press("Space")
         expect(control).to_have_attribute("aria-pressed", "false")
         expect(find(".motion")).to_have_text("Play")
-        assert control.locator(".orbit").evaluate(
-            "el => getComputedStyle(el, '::before').transitionDuration") == "0s"
+        assert control.evaluate(
+            "el => getComputedStyle(el).transitionDuration") == "0s"
         page.emulate_media(color_scheme="light")
         page.emulate_media(color_scheme="dark")
         expect(find("body")).to_have_css("background-color", "rgb(248, 247, 243)")
@@ -82,6 +124,7 @@ def check(browser, origin, js):
         control.press("Enter")
         expect(control).to_have_attribute("aria-pressed", "true")
         expect(find("html")).to_have_attribute("data-theme", "graphite-dark")
+        expect(page).to_have_url(origin + "/finding-font/")
         dial = page.get_by_role("slider", name="Monospace amount")
         dial.press("PageUp")
         expect(dial).to_have_attribute("aria-valuenow", "35")
@@ -114,50 +157,42 @@ def check(browser, origin, js):
     expect(find("h1")).to_contain_text("TEDx Colombo 2025")
     if js:
         expect(control).to_have_attribute("aria-pressed", "true")
+        page.evaluate("""() => {
+          window.pulses = [];
+          Object.defineProperty(navigator, 'vibrate', {
+            value: ms => window.pulses.push(ms), configurable: true
+          });
+        }""")
         control.click()
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
+        assert page.evaluate("window.pulses") == [8]
         find("button.shot").first.click()
         expect(find(".zoom:visible img")).to_have_attribute("src", find("button.shot img").first.evaluate("img=>img.src"))
         page.keyboard.press("Escape")
-    find(".return").click()
+        page.set_viewport_size({"width": 390, "height": 844})
+        # The two actions stay independent even when a user holds YU.
+        control.click(delay=680)
+        expect(control).to_have_attribute("aria-pressed", "true")
+        expect(page).to_have_url(origin + "/tedx-colombo-2025/")
+        assert page.evaluate("window.pulses") == [8, 8]
+        control.press("Space")
+        expect(control).to_have_attribute("aria-pressed", "false")
+        assert page.evaluate("window.pulses") == [8, 8]
+        page.evaluate("Object.defineProperty(navigator, 'vibrate', {value: undefined})")
+    back.click()
     expect(page).to_have_url(origin + "/#writing")
-    page.set_viewport_size({"width": 390, "height": 844})
+    expect(find("#writing h2")).to_be_in_viewport()
     if js:
         expect(control).to_have_attribute("aria-pressed", "false")
+        expect(find(".yu-nav")).to_have_css("width", "60px")
         control.click()
         expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
-        menu = find("#menu")
-        current = find("nav a[aria-current=location]")
-        menu.click()
-        expect(current).to_have_attribute("href", "#writing")
-        expect(find("#sections")).to_be_visible()
-        assert page.evaluate("""document.querySelector('#sections').getBoundingClientRect().bottom
-                             <= document.querySelector('header').getBoundingClientRect().bottom""")
-        control.click()
-        expect(control).to_have_attribute("aria-pressed", "false")
-        expect(menu).to_have_attribute("aria-expanded", "true")
-        page.keyboard.press("Escape")
-        expect(menu).to_be_focused()
-        expect(find("#sections")).to_be_hidden()
-        menu.click()
-        page.mouse.click(10, 258)
-        expect(find("#sections")).to_be_hidden()
-        menu.click()
-    find("nav a[href='#about']").click()
-    expect(page).to_have_url(origin + "/#about")
-    if js:
-        expect(find("#sections")).to_be_hidden()
-        menu.click()
-        expect(current).to_have_attribute("href", "#about")
-        menu.click()
-        # A manual scroll changes the active section even with #about in the URL.
-        page.evaluate("document.getElementById('writing').scrollIntoView({behavior:'instant'})")
-        menu.click()
-        expect(current).to_have_attribute("href", "#writing")
-        page.set_viewport_size({"width": 768, "height": 844})
-        expect(menu).to_be_hidden()
-        expect(find("#sections")).to_be_visible()
-        expect(current).to_have_attribute("href", "#about")
+        find('[data-item=font] a.piece').click()
+        back.press("Enter")
+        expect(page).to_have_url(origin + "/#writing")
+        expect(control).to_have_attribute("aria-pressed", "true")
+    page.goto(origin + "/#about")
+    expect(find("#about h2")).to_be_in_viewport()
     assert not errors, errors
     print("Passed with JavaScript", "enabled" if js else "disabled")
     page.close()
@@ -170,6 +205,7 @@ if __name__ == "__main__":
         origin = server.stdout.readline().split()[-1].rstrip("/")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
+            check_menu_load(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()
