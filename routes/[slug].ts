@@ -27,10 +27,11 @@ async function findingFont(ctx: PageContext, story: Story) {
 
 async function colombo(ctx: PageContext, story: Story) {
   const notes = await speakers();
-  const talks = await Promise.all(notes.map(async (speaker, i) => {
-    const src = ctx.href("/assets/" + speaker.photo + ".webp");
-    const photo = html`<img src="${src}" width="1400" height="933" alt="${speaker.name} on stage at TEDx Colombo" loading="lazy">`;
-    return html`<div class="talk">
+  const talks = await Promise.all(
+    notes.map(async (speaker, i) => {
+      const src = ctx.href("/assets/" + speaker.photo + ".webp");
+      const photo = html`<img src="${src}" width="1400" height="933" alt="${speaker.name} on stage at TEDx Colombo" loading="lazy">`;
+      return html`<div class="talk">
       ${await fragment("art/cinema/" + speaker.photo + ".html")}
       <a class="shot fallback" href="${src}">${photo}</a>
       <ui-dialog>
@@ -47,7 +48,8 @@ async function colombo(ctx: PageContext, story: Story) {
       <div><span class="micro">Talk ${String(i + 1).padStart(2, "0")}</span><h3>${speaker.name}</h3>
       <p class="role">${speaker.role}</p><p>${speaker.note}</p></div>
     </div>`;
-  }));
+    }),
+  );
   return html`<div class="front theatre"><img src="${ctx.href("/assets/stage.webp")}" alt="The red TEDxColombo stage before the speakers arrived"></div>
     <div class="column cut">
       <div class="scene">
@@ -66,10 +68,14 @@ async function colombo(ctx: PageContext, story: Story) {
 
 export default dynamicPage<Story>({
   modules: ["theme", "reader", "margins"],
-  entries: () => stories.map(story => ({ params: { slug: story.slug }, data: story })),
+  entries: () => stories.map((story) => ({ params: { slug: story.slug }, data: story })),
   async render(ctx, story) {
     const body = story.cover === "font" ? await findingFont(ctx, story) : await colombo(ctx, story);
-    return layout(ctx, story.title + " · Yushan Fernando", story.description,
-      html`<main class="reader" id="article"><article data-slug="${story.slug}" aria-labelledby="headline">${body}</article></main>`);
-  }
+    return layout(
+      ctx,
+      story.title + " · Yushan Fernando",
+      story.description,
+      html`<main class="reader" id="article"><article data-slug="${story.slug}" aria-labelledby="headline">${body}</article></main>`,
+    );
+  },
 });

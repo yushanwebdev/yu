@@ -24,8 +24,12 @@ const DESCRIPTION = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VALID_REF = /^(?!.*(?:\.\.|\/\/|@\{|\.lock(?:\/|$)|\/\.))[A-Za-z0-9._/-]+(?<![./])$/;
 
 export function lintBranchName(name: string): ReadonlyArray<string> {
-  if (name === "") { return ["branch name is empty"]; }
-  if (EXACT_EXEMPT.includes(name)) { return []; }
+  if (name === "") {
+    return ["branch name is empty"];
+  }
+  if (EXACT_EXEMPT.includes(name)) {
+    return [];
+  }
   if (GENERATED_PREFIXES.some((p) => name.startsWith(p) && name.length > p.length)) {
     return VALID_REF.test(name) ? [] : [`"${name}" is not a valid git branch name`];
   }
@@ -38,15 +42,21 @@ export function lintBranchName(name: string): ReadonlyArray<string> {
   if (slash === -1) {
     problems.push(`must start with "<type>/", where type is one of: ${PREFIXES.join(", ")}`);
   } else if (!PREFIXES.includes(prefix)) {
-    problems.push(PREFIXES.includes(prefix.toLowerCase())
-      ? `prefix "${prefix}" must be lowercase`
-      : `prefix "${prefix}" is not one of: ${PREFIXES.join(", ")}`);
+    problems.push(
+      PREFIXES.includes(prefix.toLowerCase())
+        ? `prefix "${prefix}" must be lowercase`
+        : `prefix "${prefix}" is not one of: ${PREFIXES.join(", ")}`,
+    );
   }
   if (slash !== -1) {
-    if (description === "") { problems.push(`a description must follow "${prefix}/"`); }
-    else if (description.includes("/")) { problems.push(`only one "/" is allowed: use "${prefix}/${description.replaceAll("/", "-")}"`); }
-    else if (!DESCRIPTION.test(description)) {
-      problems.push("the description must be lowercase letters and digits joined by single hyphens (no spaces, \"_\", \".\", or leading/trailing/double \"-\")");
+    if (description === "") {
+      problems.push(`a description must follow "${prefix}/"`);
+    } else if (description.includes("/")) {
+      problems.push(`only one "/" is allowed: use "${prefix}/${description.replaceAll("/", "-")}"`);
+    } else if (!DESCRIPTION.test(description)) {
+      problems.push(
+        'the description must be lowercase letters and digits joined by single hyphens (no spaces, "_", ".", or leading/trailing/double "-")',
+      );
     }
   }
   if (name.length > MAX_BRANCH_LENGTH) {

@@ -17,7 +17,17 @@
 // (local hook), never in CI, so they cannot reach a shared branch.
 
 export const TYPES: ReadonlyArray<string> = [
-  "feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert",
+  "feat",
+  "fix",
+  "docs",
+  "style",
+  "refactor",
+  "perf",
+  "test",
+  "build",
+  "ci",
+  "chore",
+  "revert",
 ];
 export const MAX_HEADER_LENGTH = 100;
 
@@ -33,8 +43,12 @@ export function stripGitComments(raw: string): string {
   const lines = raw.replaceAll(/\r\n?/g, "\n").split("\n");
   const kept: Array<string> = [];
   for (const line of lines) {
-    if (/^# -+ >8 -+$/.test(line)) { break; }
-    if (!line.startsWith("#")) { kept.push(line); }
+    if (/^# -+ >8 -+$/.test(line)) {
+      break;
+    }
+    if (!line.startsWith("#")) {
+      kept.push(line);
+    }
   }
   return kept.join("\n");
 }
@@ -42,9 +56,13 @@ export function stripGitComments(raw: string): string {
 export function lintCommitMessage(message: string, options: LintOptions = {}): ReadonlyArray<string> {
   const lines = message.replaceAll(/\r\n?/g, "\n").replace(/\s+$/, "").split("\n");
   const header = lines[0] ?? "";
-  if (header.trim() === "") { return ["message is empty"]; }
+  if (header.trim() === "") {
+    return ["message is empty"];
+  }
   if (AUTOSQUASH.test(header)) {
-    return options.allowAutosquash === true ? [] : [`"${header.split(" ")[0]}" commits must be squashed before they are pushed`];
+    return options.allowAutosquash === true
+      ? []
+      : [`"${header.split(" ")[0]}" commits must be squashed before they are pushed`];
   }
 
   const problems: Array<string> = [];
@@ -55,24 +73,33 @@ export function lintCommitMessage(message: string, options: LintOptions = {}): R
   } else {
     const type = g["type"] ?? "";
     if (!TYPES.includes(type)) {
-      problems.push(TYPES.includes(type.toLowerCase())
-        ? `type "${type}" must be lowercase`
-        : `type "${type}" is not one of: ${TYPES.join(", ")}`);
+      problems.push(
+        TYPES.includes(type.toLowerCase())
+          ? `type "${type}" must be lowercase`
+          : `type "${type}" is not one of: ${TYPES.join(", ")}`,
+      );
     }
     const scope = g["scope"];
     if (scope !== undefined && !SCOPE.test(scope)) {
       problems.push(`scope "${scope}" must be lowercase letters, digits, ".", "_", "/" or "-" and not empty`);
     }
-    if ((g["desc"] ?? "").trim() === "") { problems.push("description is empty"); }
-    else if (g["space"] !== " " || /^\s/.test(g["desc"] ?? "")) { problems.push('exactly one space must follow ":"'); }
+    if ((g["desc"] ?? "").trim() === "") {
+      problems.push("description is empty");
+    } else if (g["space"] !== " " || /^\s/.test(g["desc"] ?? "")) {
+      problems.push('exactly one space must follow ":"');
+    }
   }
   if (header.length > MAX_HEADER_LENGTH) {
     problems.push(`header is ${header.length} characters; the limit is ${MAX_HEADER_LENGTH}`);
   }
-  if (lines.length > 1 && (lines[1] ?? "") !== "") { problems.push("a blank line must separate the header from the body"); }
+  if (lines.length > 1 && (lines[1] ?? "") !== "") {
+    problems.push("a blank line must separate the header from the body");
+  }
   for (const line of lines.slice(1)) {
     if (BREAKING.test(line) && !/^BREAKING[ -]CHANGE: /.test(line)) {
-      problems.push(`write "${line.split(":")[0]}" as "BREAKING CHANGE: <description>" (upper case, one space after ":")`);
+      problems.push(
+        `write "${line.split(":")[0]}" as "BREAKING CHANGE: <description>" (upper case, one space after ":")`,
+      );
     }
   }
   return problems;

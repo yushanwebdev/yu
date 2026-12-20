@@ -9,9 +9,13 @@ interface HTMLElementEventMap {
 }
 
 declare const YuControls: {
-  bindDrag(element: HTMLElement, event: PointerEvent, options: {
-    cancelOnEscape: boolean;
-    onMove(point: { y: number }): void;
-    onEnd(event: Event, cancelled: boolean): void;
-  }): void;
+  bindDrag(
+    element: HTMLElement,
+    event: PointerEvent,
+    options: {
+      cancelOnEscape: boolean;
+      onMove(point: { y: number }): void;
+      onEnd(event: Event, cancelled: boolean): void;
+    },
+  ): void;
 };

@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 110,
+  "ignorePatterns": ["vendor/**", "static/vendor/**", "dist/**", "test-results/**", ".yu-modules-*/**", "**/node_modules/**"],
+  "embeddedLanguageFormatting": "off"
+}

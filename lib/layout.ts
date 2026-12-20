@@ -10,10 +10,20 @@ export async function layout(ctx: PageContext, title: string, description: strin
   const reading = ctx.route !== "/";
   const chevron = html`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 4.25 7.5 12l7.75 7.75"/></svg>`;
   const [icons, mark, signature] = await Promise.all(
-    ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment)
+    ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment),
   );
-  const sheets = ["signal", "finish", "collection", "adjustments", "site", "style", "floating-yu", "reader",
-    ...(ctx.route === "/tedx-colombo-2025/" ? ["cinema"] : []), "enhance"];
+  const sheets = [
+    "signal",
+    "finish",
+    "collection",
+    "adjustments",
+    "site",
+    "style",
+    "floating-yu",
+    "reader",
+    ...(ctx.route === "/tedx-colombo-2025/" ? ["cinema"] : []),
+    "enhance",
+  ];
   const footer = html`<footer class="bound">
   <a class="byline" href="#top" aria-label="Yushan Fernando, back to top">${signature}</a>
   <div><a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a>
@@ -54,20 +64,22 @@ export async function layout(ctx: PageContext, title: string, description: strin
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="${ctx.href("/fonts/fonts.css")}">
-${sheets.map(name => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
+${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
 <script defer src="${ctx.href("/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}
 ${ctx.assets}
 </head>
-<body id="top"${attrs({"data-reading": reading})}>
+<body id="top"${attrs({ "data-reading": reading })}>
 <a class="skip" href="${reading ? "#article" : "#writing"}">${reading ? "Skip to article" : "Skip to writing"}</a>
 ${icons}
 <header class="yu-nav">
   <div class="yu-carrier">
     <span class="yu-cap" aria-hidden="true"></span>
-    ${reading
-      ? html`<a class="yu-back" href="${ctx.href("/#writing")}" aria-label="Back to Writing">${chevron}</a>`
-      : html`<span class="yu-back" aria-hidden="true">${chevron}</span>`}
+    ${
+      reading
+        ? html`<a class="yu-back" href="${ctx.href("/#writing")}" aria-label="Back to Writing">${chevron}</a>`
+        : html`<span class="yu-back" aria-hidden="true">${chevron}</span>`
+    }
     <ui-toggle inert>
       <button type="button" class="yu-orb" aria-label="Dark mode">
         <span class="yu-mark" aria-hidden="true">${mark}</span>

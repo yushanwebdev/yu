@@ -16,7 +16,7 @@ measure();
 for (const dialog of root.querySelectorAll<HTMLElement>("ui-dialog")) {
   const original = required<HTMLImageElement>(".shot img", dialog);
   const big = required<HTMLImageElement>(".zoom img", dialog);
-  dialog.addEventListener("openchange", event => {
+  dialog.addEventListener("openchange", (event) => {
     if (event.detail.value) {
       big.src = original.src;
       big.alt = original.alt;
