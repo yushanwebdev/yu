@@ -30,7 +30,7 @@ export async function expo(ctx: PageContext) {
   return html`<article data-item="expo" data-type="writing">
     <a class="piece" href="${post.url}" target="_blank" rel="noopener">
       <span class="cover" aria-hidden="true"><span class="collab">
-        <img src="${ctx.href("/assets/yu-expo.webp")}" alt="" width="900" height="500" loading="lazy">
+        <img src="${ctx.href("/assets/yu-expo.webp")}" alt="" width="900" height="600" loading="lazy">
       </span></span>
       <span class="title">${post.title}${icon("arrow")}</span>
       <span class="kind">${post.category}</span>
