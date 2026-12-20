@@ -40,6 +40,11 @@ def check_cover_flow(browser, origin):
     active = page.locator('.covers [aria-pressed=true]')
     expect(active).to_have_accessible_name("Finding Font")
     page.evaluate("document.fonts.ready")
+    expect(page.locator(".flow .position")).to_be_hidden()
+    for direction in ("previous", "next"):
+        arrow = page.locator(".captions ." + direction).bounding_box()
+        assert min(arrow["width"], arrow["height"]) >= 44, direction
+    caption_height = page.locator(".captions").bounding_box()["height"]
     # Raw CDP input skips Playwright's actionability checks. Wait for the
     # #writing scroll to settle on a tappable cover before measuring it.
     active.tap(trial=True)
@@ -91,6 +96,8 @@ def check_cover_flow(browser, origin):
             session.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
         expect(active).to_have_accessible_name(title)
         page.locator(".covers").evaluate("el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))")
+        # Wrapping the longer article titles must not push the career dial down.
+        assert page.locator(".captions").bounding_box()["height"] == caption_height
         expect(page).to_have_url(origin + "/#writing")
 
     swipe(-1, "TEDx Colombo 2025")
@@ -217,6 +224,7 @@ def check(browser, origin, js):
         active = find('.covers [aria-pressed="true"]')
         title = find("#writing a.piece:visible .title")
         expect(cards).to_have_count(3)
+        expect(find(".flow .position")).to_be_visible()
         expect(active).to_be_focused()
         expect(title).to_have_text("Finding Font")
         page.keyboard.press("ArrowRight")
