@@ -40,7 +40,20 @@ SITE_ORIGIN=https://yushanweb.dev npm run build
 
 Publish just the contents of `dist/`. No server runtime, API keys or deployment account is part of the build.
 
-For the browser checks, install Python 3, Playwright (`python3 -m pip install playwright==1.62.0`) and Chromium (`python3 -m playwright install chromium`). After a build run `python3 tests/browser.py`. The script starts its own temporary server and checks both scripted and script-free navigation, responsive layouts, previews, controls and dialogs.
+For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip install playwright==1.62.0 Pillow==13.0.0`) and Chromium (`python3 -m playwright install chromium`). After a build run `python3 tests/browser.py`. The script starts its own temporary server and checks both scripted and script-free navigation, responsive layouts, previews, controls and dialogs.
+
+## Quality checks
+
+- `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
+- The [size budgets](tests/site.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
+- Run `python3 tests/quality.py` after building. axe-core checks 15 page, viewport and theme combinations against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
+- Nine [visual references](tests/visual) cover every page at desktop and mobile widths plus the other three homepage themes on desktop. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
+
+## Deployment monitoring
+
+After deploying the site, set the GitHub Actions repository variable `SIGNAL_ORIGIN` to its public canonical HTTPS origin without a path. The [production smoke test](.github/workflows/monitor.yml) runs from main every six hours or on manual dispatch and skips when unset. A fresh Chromium session checks each page, its expected heading and an interactive control. Failed resources, HTTP errors and uncaught script errors fail the run. The Actions log includes synthetic response and rendering times. These checks load public pages without adding tracking to visitors' browsers.
+
+For a local dry run use `npm run serve` and then `SIGNAL_ORIGIN=http://127.0.0.1:4173 python3 tests/monitor.py` in another terminal.
 
 ## Contributing
 
@@ -50,7 +63,7 @@ The [yuweb conventions](https://github.com/yushanwebdev/yuweb/tree/20e34fc5859a7
 - Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commits and PR titles. Keep the first line within 100 characters, for example `fix(clock): keep the second hand inside the dial`. Squash local fixups before pushing.
 - Run `npm run test:branch` and `npm run test:commits` after fetching `origin/main`. The latter checks the commits unique to your branch.
 
-The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch naming and the site (including Chromium with JavaScript enabled and disabled). Server-side merge requirements are configured separately. To enable the matching policy on a new repo, import [main.json](.github/rulesets/main.json) under **Settings → Rules → Rulesets → New ruleset → Import a ruleset** after checking that the jobs appear on a PR. The policy requires `commits` and `branch`, allows squash merges through PRs, and blocks force pushes and deletion on main. Admin bypass is limited to PRs.
+The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch naming and the site (including Chromium with JavaScript enabled and disabled). Server-side merge requirements are configured separately. To enable the matching policy on a new repo, import [main.json](.github/rulesets/main.json) under **Settings → Rules → Rulesets → New ruleset → Import a ruleset** after checking that the jobs appear on a PR. For an existing ruleset, edit its required status checks in place. The proposed policy requires `commits`, `branch` and `verify`, allows squash merges through PRs, and blocks force pushes and deletion on main. Admin bypass is limited to PRs.
 
 ## Editing
 

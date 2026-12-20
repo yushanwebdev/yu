@@ -1,0 +1,112 @@
+"""Audit the built site and compare its rendering with reviewed thumbnails."""
+import argparse
+from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
+from shutil import which
+import subprocess
+
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+BASELINES = Path("tests/visual")
+REPORT = Path("test-results/visual")
+THEMES = ("graphite-dark", "graphite-metal", "racing-dark", "racing-light")
+ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
+
+# Only decorative margin lettering is exempt from text contrast. Still run all
+# other rules on the entire document, including aria-hidden focusability.
+AUDIT = """
+async () => {
+  const tags = ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
+  const result = await axe.run(document, {
+    runOnly: {type: 'tag', values: tags}, resultTypes: ['violations'],
+    elementRef: true
+  });
+  return result.violations.flatMap(rule => rule.nodes
+    .filter(n => !(rule.id === 'color-contrast' &&
+                   n.element.closest('.syntax[aria-hidden="true"] [data-travel]')))
+    .map(n => [rule.id, n.target.join(' '), n.failureSummary].join(' ')));
+}
+"""
+
+
+def compare(page, name, update):
+    shot = page.screenshot(full_page=True, animations="disabled", caret="hide")
+    full = Image.open(BytesIO(shot)).convert("RGB")
+    # Downsample to reduce sensitivity to antialiasing and CPU differences.
+    width = 360 if full.width > 600 else 195
+    current = full.resize((width, round(full.height * width / full.width)), Image.Resampling.BOX)
+    baseline = BASELINES / (name + ".png")
+    if update:
+        BASELINES.mkdir(parents=True, exist_ok=True)
+        current.save(baseline)
+        return []
+    if not baseline.exists():
+        return [f"Missing baseline {baseline}"]
+    expected = Image.open(baseline).convert("RGB")
+    reason = f"size changed from {expected.size} to {current.size}"
+    if current.size == expected.size:
+        delta = ImageChops.difference(expected, current)
+        red, green, blue = delta.split()
+        largest = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+        changed = sum(largest.histogram()[33:]) / (current.width * current.height)
+        if changed <= 0.005:
+            return []
+        reason = f"{changed:.2%} of pixels changed (limit 0.5%)"
+        REPORT.mkdir(parents=True, exist_ok=True)
+        delta.save(REPORT / (name + "-diff.png"))
+    REPORT.mkdir(parents=True, exist_ok=True)
+    expected.save(REPORT / (name + "-expected.png"))
+    current.save(REPORT / (name + "-actual.png"))
+    return [f"{name}: {reason}, see {REPORT}"]
+
+
+def audit(browser, origin, update):
+    errors = []
+    for route in ROUTES:
+        page = browser.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 960})
+        page.clock.set_fixed_time(datetime(2026, 1, 1, 7, 4, 30, tzinfo=timezone.utc))
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(origin + route)
+        page.locator("#finish").wait_for(state="attached")
+        page.wait_for_selector({"/": ".wave-ready", "/finding-font/": ".type-ready",
+                                "/tedx-colombo-2025/": ".reading-ready"}[route])
+        page.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        for width, height in [(1440, 960), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            for theme in THEMES if width == 1440 else THEMES[:1]:
+                name = f"{route.strip('/') or 'home'}-{width}-{theme}"
+                page.select_option("#finish", theme)
+                page.evaluate("""async () => {
+                  await document.fonts.ready;
+                  await Promise.all([...document.images].filter(i => i.src).map(i => {
+                    i.loading = 'eager';
+                    return i.decode();
+                  }));
+                  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                }""")
+                if route == "/" or theme == THEMES[0]:
+                    errors.extend(compare(page, name, update))
+                errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
+                print("Audited", name, flush=True)
+        page.close()
+    if errors:
+        raise SystemExit("\n".join(errors))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--update", action="store_true", help="replace local visual baselines")
+    args = parser.parse_args()
+    server = subprocess.Popen(["node", "vendor/yuweb/src/cli.ts", "serve", "--port", "0"],
+                              stdout=subprocess.PIPE, text=True)
+    try:
+        origin = server.stdout.readline().split()[-1].rstrip("/")
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=which("chromium"))
+            audit(browser, origin, args.update)
+            browser.close()
+    finally:
+        server.terminate()
+        server.wait()
