@@ -83,6 +83,12 @@ def check_article_fade(page, route):
         }""")
         # Sample the artwork to the left of the capsule, clear of its own crossfade.
         probe = {"x": page.viewport_size["width"] // 2 - 115, "y": 46, "width": 12, "height": 10}
+        if route == "/finding-font/":
+            # The backdrop can change while the A stays frozen. Check inside its right stroke.
+            probe = page.locator(".draft").evaluate("""svg => {
+              const point = new DOMPoint(490, 140).matrixTransform(svg.getScreenCTM());
+              return {x: Math.round(point.x) - 3, y: Math.round(point.y) - 3, width: 6, height: 6};
+            }""")
         for theme in ("graphite-dark", "graphite-light"):
             before = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
             page.locator(".yu-orb").click()

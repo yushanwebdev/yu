@@ -4,7 +4,7 @@
 .reset:hover,.shot:focus-visible{background:var(--hover)}
 [data-reading] .progress{position:fixed;display:block;top:0;height:2px;inset-inline:0;z-index:4;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--accent)}
 [data-reading] footer.bound{width:min(88%,680px)}
-.reader{padding:0;--read:min(88%,680px);--spark:#ffb47a}
+.reader{padding:0;--read:min(88%,680px)}
 .reader article{container-type:normal}
 /* Reveal the page underneath so the cover edge follows the page colour on every frame. */
 .reader .front{
@@ -17,7 +17,6 @@
  color:light-dark(#fff0d62b,#100b0966);
  background:linear-gradient(currentColor 18%,transparent 68%)
 }
-.typesheet:after{z-index:-1}
 @media(prefers-reduced-motion:no-preference){
  .reader .front:after{transition:color var(--theme-fade)}
 }
@@ -27,7 +26,6 @@
 .draft .guides{stroke:currentColor;opacity:.36;stroke-width:.78}
 .draft .handles{stroke-width:1.2;fill:var(--mid)}
 .measure{font:12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px;opacity:.8}
-.letter-study{font:710 296px/1 Recursive,sans-serif;font-variation-settings:'CASL' .34,'slnt' -8,'CRSV' 1;letter-spacing:-.06em}
 .theatre{background:#090606;--fade-start:62%}
 .theatre img{height:100%;width:100%;display:block;object-fit:cover;object-position:50% 52%}
 .theatre:before{position:absolute;content:'';inset:0;background:linear-gradient(to right,#090606b8,transparent 32% 68%,#090606b8)}
