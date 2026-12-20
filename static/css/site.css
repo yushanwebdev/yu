@@ -1,8 +1,5 @@
 /* Extend the YU collection's nav, article, finish, Dialog and Toast parts. */
 :root{--paper:#f8f7f3;--wrap:min(87.5%,1400px);--rule:color-mix(in srgb,currentColor 24%,transparent)}
-[data-theme=racing-light]{--paper:var(--yf-canvas)}
-[data-theme=graphite-dark]{--paper:#131311}
-[data-theme=racing-dark]{--paper:var(--yf-canvas)}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{min-width:280px}
 .bound{width:var(--wrap);margin:auto}
@@ -32,7 +29,6 @@ nav a:hover{text-decoration:underline}
 .lead{position:relative;z-index:1}
 .place{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.5;font-weight:475}
 .place svg{width:19px;height:19px}
-[data-theme=racing-light] #second{color:color-mix(in srgb,var(--accent) 65%,var(--ink))}
 .place time{font-variation-settings:"MONO" 1;font-size:13px}
 .hero h1{margin:24px 0 22px;line-height:1.1;font-weight:540;font-size:clamp(75px,8.85vw,143px)}
 .lead p{font-size:clamp(19px,1.55vw,26px);line-height:1.55;max-width:36ch;text-wrap:pretty}
@@ -45,7 +41,6 @@ nav a:hover{text-decoration:underline}
 .sculpture img{position:absolute;top:-3%;left:0;display:block;width:100%;height:auto;transform:rotate(6deg)}
 .sculpture:after{content:"";position:absolute;left:10%;right:12%;bottom:-5%;height:12%;background:radial-gradient(ellipse closest-side,rgba(30,13,4,.37),transparent);transform:rotate(-3deg);filter:blur(7px);z-index:-1}
 [data-theme$=dark] .sculpture:after{background:radial-gradient(ellipse closest-side,#000a,transparent)}
-[data-theme^=graphite] .bronze,[data-theme^=racing] .signal{display:none}
 main.bound{padding:0}
 .block{padding:clamp(58px,5.9vw,105px) 0;border-bottom:1px solid var(--rule)}
 .block:last-child{border-bottom:none}

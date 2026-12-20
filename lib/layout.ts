@@ -30,9 +30,19 @@ export async function layout(ctx: PageContext, title: string, description: strin
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
 </footer>`;
   return html`<!doctype html>
-<html lang="${ctx.site.lang}" data-theme="graphite-dark" class="signal">
+<html lang="${ctx.site.lang}" class="signal">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Apply a saved choice before the stylesheets paint.
+  try {
+    const saved = localStorage.getItem("yu.finish");
+    if (saved === "graphite-light" || saved === "graphite-dark") {
+      document.documentElement.dataset.theme = saved;
+    }
+  } catch {}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
@@ -55,10 +65,8 @@ ${icons}
     <label class="finish" hidden>
       <span aria-hidden="true"><i></i></span>
       <select id="finish" aria-label="Colour theme" autocomplete="off">
-        <option value="graphite-metal">Graphite Metal</option>
-        <option value="graphite-dark" selected>Graphite Dark</option>
-        <option value="racing-dark">Racing Dark</option>
-        <option value="racing-light">Racing Light</option>
+        <option value="graphite-light">Graphite Light</option>
+        <option value="graphite-dark">Graphite Dark</option>
       </select>${icon("down")}
     </label>
   </div>

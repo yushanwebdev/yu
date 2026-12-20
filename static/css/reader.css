@@ -10,7 +10,6 @@
 [data-reading] header{gap:10px}
 [data-reading] footer.bound{width:min(88%,680px)}
 .reader{padding:0;--read:min(88%,680px);--spark:#ffb47a}
-[data-theme^=racing] .reader{--spark:#f8e3b8}
 .reader article{container-type:normal}
 .reader .front{height:clamp(380px,32vw,515px);position:relative;overflow:hidden;isolation:isolate}
 .typesheet{background:radial-gradient(ellipse 68% 106% at 40% 12%,var(--hot),var(--mid) 42%,transparent 97%)}

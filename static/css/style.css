@@ -6,10 +6,7 @@
  --panel:color-mix(in srgb,var(--paper) 95%,var(--ink));
  --hot:#e24309;--mid:#a3300d;--grid:rgba(255,195,139,.14)
 }
-:root[data-theme=graphite-dark]{--paper:#0e0e0e;--ink:#f6ede2}
-:root[data-theme=graphite-metal]{--paper:#f8f7f3;color-scheme:light}
-:root[data-theme=racing-dark]{--paper:#052620;--hot:#317a63;--mid:#235846;--grid:#d4af8033}
-:root[data-theme=racing-light]{--hot:#efca8b;--mid:#d4d4b7;--grid:#042d2524}
+:root{--paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2)}
 html{scroll-padding-top:110px}
 body{font-size:16px;font-family:var(--yf-body-family),Arial,sans-serif;font-weight:var(--yf-body-weight)}
 nav a,nav a:visited,#menu,.motion,.finish #finish,footer a,ui-dialog-content a{
@@ -168,7 +165,6 @@ header .brand:focus-visible{outline-offset:0;border-radius:10px}
 }
 .syntax b{color:var(--accent);font-weight:inherit}
 .syntax .hex:after{content:"#EB500E"}
-[data-theme^=racing] .syntax .hex:after{content:"#D4AF80"}
 /* Choose by the space available beside the text, even inside a narrow preview. */
 .syntax i{font-style:normal}
 .syntax .short,.syntax .tiny{display:none}

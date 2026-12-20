@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 
 
 def check(browser, origin, js):
-    page = browser.new_page(java_script_enabled=js, reduced_motion="reduce",
+    page = browser.new_page(java_script_enabled=js, reduced_motion="reduce", color_scheme="light",
                             viewport={"width": 1440, "height": 960})
     page.set_default_timeout(15000)
     page.set_default_navigation_timeout(45000)
@@ -30,6 +30,14 @@ def check(browser, origin, js):
             else:
                 expect(find("a.shot:visible")).to_have_count(7)
     page.goto(origin + "/")
+    control = find("#finish")
+    for scheme, background in [("light", "rgb(248, 247, 243)"), ("dark", "rgb(14, 14, 14)")]:
+        page.emulate_media(color_scheme=scheme)
+        expect(find("body")).to_have_css("background-color", background)
+        if js:
+            expect(control).to_have_value("graphite-" + scheme)
+        else:
+            expect(control).to_be_hidden()
     if js:
         expect(find(".place time")).to_have_attribute("datetime", re.compile(r"^\d{2}:\d{2}$"))
         expect(find("#second")).to_have_attribute("transform", re.compile(r"^rotate\("))
@@ -37,9 +45,13 @@ def check(browser, origin, js):
         find(".motion").click()
         expect(find(".motion")).to_have_text("Pause")
         find(".motion").click()
-        for theme in ("graphite-dark", "racing-dark", "racing-light", "graphite-metal"):
-            find("#finish").select_option(theme)
-            expect(find("html")).to_have_attribute("data-theme", theme)
+        expect(control.locator("option")).to_have_text(["Graphite Light", "Graphite Dark"])
+        control.select_option("graphite-light")
+        page.emulate_media(color_scheme="light")
+        page.emulate_media(color_scheme="dark")
+        expect(find("body")).to_have_css("background-color", "rgb(248, 247, 243)")
+        page.reload()
+        expect(control).to_have_value("graphite-light")
         find("#writing h2").focus()
         page.keyboard.press("Tab")
         expect(find("[data-item=expo] a.piece .cover")).to_be_visible()
@@ -57,7 +69,7 @@ def check(browser, origin, js):
     find('[data-item=font] a.piece').click()
     expect(find("h1")).to_contain_text("Finding Font")
     if js:
-        expect(find("html")).to_have_attribute("data-theme", "graphite-metal")
+        expect(find("html")).to_have_attribute("data-theme", "graphite-light")
         dial = page.get_by_role("slider", name="Monospace amount")
         dial.press("PageUp")
         expect(dial).to_have_attribute("aria-valuenow", "35")
@@ -96,6 +108,8 @@ def check(browser, origin, js):
     expect(page).to_have_url(origin + "/#writing")
     page.set_viewport_size({"width": 390, "height": 844})
     if js:
+        control.select_option("graphite-dark")
+        expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
         find("#menu").click()
     find("nav a[href='#about']").click()
     expect(page).to_have_url(origin + "/#about")
