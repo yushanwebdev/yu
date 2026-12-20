@@ -15,8 +15,8 @@ export async function layout(ctx: PageContext, title: string, description: strin
     ...(ctx.route === "/tedx-colombo-2025/" ? ["cinema"] : []), "enhance"];
   const footer = html`<footer class="bound">
   <a class="byline" href="#top" aria-label="Yushan Fernando, back to top">${signature}</a>
-  <div><a href="https://github.com/yushanwebdev" target="_blank" rel="noopener">GitHub ${icon("arrow")}</a>
-  <a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a></div>
+  <div><a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a>
+  <a href="https://github.com/yushanwebdev" target="_blank" rel="noopener">GitHub ${icon("arrow")}</a></div>
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
 </footer>`;
   return html`<!doctype html>
