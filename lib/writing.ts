@@ -1,11 +1,14 @@
-import { html, type PageContext } from "#yuweb";
-import { guestPost, pathFor, type Story } from "./content.ts";
+import { html } from "#yuweb";
+import type { PageContext } from "#yuweb";
+import { guestPost, pathFor } from "./content.ts";
+import type { Story } from "./content.ts";
 import { forward, icon } from "./layout.ts";
 
 function cover(ctx: PageContext, story: Story) {
-  const art = story.cover === "font"
-    ? html`<span class="glyph"><b>Aa</b></span>`
-    : html`<span class="city"><img src="${ctx.href("/assets/city.svg")}" width="900" height="490" alt=""></span>`;
+  const art =
+    story.cover === "font"
+      ? html`<span class="glyph"><b>Aa</b></span>`
+      : html`<span class="city"><img src="${ctx.href("/assets/city.svg")}" width="900" height="490" alt=""></span>`;
   return html`<span class="cover" aria-hidden="true">${art}</span>`;
 }
 

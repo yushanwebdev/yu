@@ -164,6 +164,7 @@ def check(browser, origin, js):
         page.goto(origin + route)
         page.evaluate("document.fonts.ready")
         expect(find("h1")).to_be_visible()
+        expect(find("footer a[target='_blank']")).to_have_text(["LinkedIn", "GitHub"])
         if js:
             expect(control).to_have_attribute("aria-pressed", "false")
             expect(control.locator(".yu-mark")).to_have_css("opacity", "1")

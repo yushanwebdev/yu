@@ -12,13 +12,25 @@ function pulse() {
       label.hidden = true;
       label.append(input);
       document.body.append(label);
-      try { label.click(); } finally { label.remove(); }
+      try {
+        label.click();
+      } finally {
+        label.remove();
+      }
     }
-  } catch { /* Device settings or browser policy may block feedback. */ }
+  } catch {
+    /* Device settings or browser policy may block feedback. */
+  }
 }
 
 export function bindFloatingYU(nav: HTMLElement) {
-  nav.addEventListener("click", event => {
-    if (event.detail && (event.target as Element).closest("a, button")) pulse();
-  }, true);
+  nav.addEventListener(
+    "click",
+    (event) => {
+      if (event.detail && event.target instanceof Element && event.target.closest("a, button")) {
+        pulse();
+      }
+    },
+    true,
+  );
 }

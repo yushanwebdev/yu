@@ -7,7 +7,9 @@ import { expo, row } from "../lib/writing.ts";
 export default page({
   modules: ["theme", "home", "wave", "margins"],
   async render(ctx) {
-    return layout(ctx, "Yushan Fernando · Web & mobile engineer",
+    return layout(
+      ctx,
+      "Yushan Fernando · Web & mobile engineer",
       "Programmer, thinker and builder in Sri Lanka. Notes on web and mobile engineering, design and life.",
       html`${await fragment("art/syntax.html")}
         <main class="bound">
@@ -20,7 +22,7 @@ export default page({
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
               </button>
               <div class="stories" aria-live="polite" aria-atomic="true">
-                ${await Promise.all(stories.map(story => row(ctx, story)))}
+                ${await Promise.all(stories.map((story) => row(ctx, story)))}
                 ${await expo(ctx)}
               </div>
               <button type="button" class="next" aria-label="Next article">
@@ -30,6 +32,8 @@ export default page({
             <div class="position" aria-hidden="true"></div>
           </section>
           ${titleDial(ctx)}
-        </main>`, await fragment("content/intro.html"));
-  }
+        </main>`,
+      await fragment("content/intro.html"),
+    );
+  },
 });

@@ -4,13 +4,24 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as fc from "fast-check";
+import {
+  assert as assertProperty,
+  boolean,
+  constantFrom,
+  option,
+  property,
+  string,
+  stringMatching,
+} from "fast-check";
 import { lintCommitMessage, MAX_HEADER_LENGTH, stripGitComments, TYPES } from "./conventional-commits.ts";
 
 const ok = (m: string): void => assert.deepEqual(lintCommitMessage(m), [], m);
 const bad = (m: string, re: RegExp): void => {
   const p = lintCommitMessage(m);
-  assert.ok(p.some((x) => re.test(x)), `${JSON.stringify(m)} -> ${JSON.stringify(p)}`);
+  assert.ok(
+    p.some((x) => re.test(x)),
+    `${JSON.stringify(m)} -> ${JSON.stringify(p)}`,
+  );
 };
 
 describe("valid messages (examples from the spec)", () => {
@@ -21,13 +32,19 @@ describe("valid messages (examples from the spec)", () => {
     ok("docs: correct spelling of CHANGELOG");
     ok("feat(lang): add Polish language");
     ok("fix(routes/emit): reject paths outside the output directory");
-    for (const t of TYPES) ok(`${t}: something`);
+    for (const t of TYPES) {
+      ok(`${t}: something`);
+    }
   });
   test("body and footers, including our attribution trailers", () => {
     ok("fix: prevent racing of requests\n\nIntroduce a request id.\n\nReviewed-by: Z\nRefs: #123");
-    ok("feat: x\n\nBREAKING CHANGE: `extends` key in config file is now used for extending other config files");
+    ok(
+      "feat: x\n\nBREAKING CHANGE: `extends` key in config file is now used for extending other config files",
+    );
     ok("feat: x\n\nBREAKING-CHANGE: y");
-    ok("ci: x\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_x");
+    ok(
+      "ci: x\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_x",
+    );
     ok("revert: let us never again speak of the noodle incident\n\nRefs: 676104e, a215868");
   });
   test("trailing newlines and CRLF are normalised", () => {
@@ -77,39 +94,59 @@ describe("invalid messages", () => {
 });
 
 describe("properties", () => {
-  const word = fc.stringMatching(/^[a-z][a-z0-9-]{0,10}$/);
+  const word = stringMatching(/^[a-z][a-z0-9-]{0,10}$/);
   test("every well-formed header passes", () => {
-    fc.assert(fc.property(fc.constantFrom(...TYPES), fc.option(word, { nil: undefined }), fc.boolean(),
-      fc.stringMatching(/^[A-Za-z0-9][A-Za-z0-9 ,.()'-]{0,60}[A-Za-z0-9.)]$/), (type, scope, bang, desc) => {
-        const header = `${type}${scope === undefined ? "" : `(${scope})`}${bang ? "!" : ""}: ${desc}`;
-        assert.deepEqual(lintCommitMessage(header), [], header);
-      }));
+    return assertProperty(
+      property(
+        constantFrom(...TYPES),
+        option(word, { nil: undefined }),
+        boolean(),
+        stringMatching(/^[A-Za-z0-9][A-Za-z0-9 ,.()'-]{0,60}[A-Za-z0-9.)]$/),
+        (type, scope, bang, desc) => {
+          const header = `${type}${scope === undefined ? "" : `(${scope})`}${bang ? "!" : ""}: ${desc}`;
+          assert.deepEqual(lintCommitMessage(header), [], header);
+        },
+      ),
+    );
   });
   test("deterministic: same input, same output; never throws", () => {
-    fc.assert(fc.property(fc.string({ maxLength: 300 }), (s) => {
-      assert.deepEqual(lintCommitMessage(s), lintCommitMessage(s));
-    }));
+    return assertProperty(
+      property(string({ maxLength: 300 }), (s) => {
+        assert.deepEqual(lintCommitMessage(s), lintCommitMessage(s));
+      }),
+    );
   });
 });
 
 describe("stripGitComments", () => {
   test("drops comment lines and the verbose diff below the scissors line", () => {
-    const raw = "feat: x\n\nbody\n# Please enter the commit message\n# ------------------------ >8 ------------------------\ndiff --git a b\n";
+    const raw =
+      "feat: x\n\nbody\n# Please enter the commit message\n# ------------------------ >8 ------------------------\ndiff --git a b\n";
     assert.equal(stripGitComments(raw), "feat: x\n\nbody");
   });
 });
 
 describe("check-commits CLI against a real git repository", () => {
   const script = join(import.meta.dirname, "check-commits.ts");
-  const run = (cwd: string, ...args: string[]) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
+  const run = (cwd: string, ...args: Array<string>) =>
+    spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
 
   test("range: flags bad commits, skips merges; message-file honours comments and autosquash", () => {
     const dir = mkdtempSync(join(tmpdir(), "cc-"));
     try {
-      const git = (...a: string[]): string => execFileSync("git", a, {
-        cwd: dir, encoding: "utf8",
-        env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t", GIT_CONFIG_GLOBAL: "/dev/null" },
-      }).trim();
+      const git = (...a: Array<string>): string =>
+        execFileSync("git", a, {
+          cwd: dir,
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: "t",
+            GIT_AUTHOR_EMAIL: "t@t",
+            GIT_COMMITTER_NAME: "t",
+            GIT_COMMITTER_EMAIL: "t@t",
+            GIT_CONFIG_GLOBAL: "/dev/null",
+          },
+        }).trim();
       git("init", "-q", "-b", "main");
       git("commit", "-q", "--allow-empty", "-m", "chore: root");
       const base = git("rev-parse", "HEAD");

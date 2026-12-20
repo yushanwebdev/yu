@@ -15,22 +15,26 @@
 import { TYPES } from "./conventional-commits.ts";
 
 export const MAX_BRANCH_LENGTH = 60;
-export const EXACT_EXEMPT: readonly string[] = ["main"];
-export const GENERATED_PREFIXES: readonly string[] = ["dependabot/", "gh-readonly-queue/"];
-export const PREFIXES: readonly string[] = [...TYPES, "claude"];
+export const EXACT_EXEMPT: ReadonlyArray<string> = ["main"];
+export const GENERATED_PREFIXES: ReadonlyArray<string> = ["dependabot/", "gh-readonly-queue/"];
+export const PREFIXES: ReadonlyArray<string> = [...TYPES, "claude"];
 
 const DESCRIPTION = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // git check-ref-format essentials, so generated names are at least valid refs.
 const VALID_REF = /^(?!.*(?:\.\.|\/\/|@\{|\.lock(?:\/|$)|\/\.))[A-Za-z0-9._/-]+(?<![./])$/;
 
-export function lintBranchName(name: string): readonly string[] {
-  if (name === "") return ["branch name is empty"];
-  if (EXACT_EXEMPT.includes(name)) return [];
+export function lintBranchName(name: string): ReadonlyArray<string> {
+  if (name === "") {
+    return ["branch name is empty"];
+  }
+  if (EXACT_EXEMPT.includes(name)) {
+    return [];
+  }
   if (GENERATED_PREFIXES.some((p) => name.startsWith(p) && name.length > p.length)) {
     return VALID_REF.test(name) ? [] : [`"${name}" is not a valid git branch name`];
   }
 
-  const problems: string[] = [];
+  const problems: Array<string> = [];
   const slash = name.indexOf("/");
   const prefix = slash === -1 ? "" : name.slice(0, slash);
   const description = slash === -1 ? "" : name.slice(slash + 1);
@@ -38,15 +42,21 @@ export function lintBranchName(name: string): readonly string[] {
   if (slash === -1) {
     problems.push(`must start with "<type>/", where type is one of: ${PREFIXES.join(", ")}`);
   } else if (!PREFIXES.includes(prefix)) {
-    problems.push(PREFIXES.includes(prefix.toLowerCase())
-      ? `prefix "${prefix}" must be lowercase`
-      : `prefix "${prefix}" is not one of: ${PREFIXES.join(", ")}`);
+    problems.push(
+      PREFIXES.includes(prefix.toLowerCase())
+        ? `prefix "${prefix}" must be lowercase`
+        : `prefix "${prefix}" is not one of: ${PREFIXES.join(", ")}`,
+    );
   }
   if (slash !== -1) {
-    if (description === "") problems.push(`a description must follow "${prefix}/"`);
-    else if (description.includes("/")) problems.push(`only one "/" is allowed: use "${prefix}/${description.replaceAll("/", "-")}"`);
-    else if (!DESCRIPTION.test(description)) {
-      problems.push("the description must be lowercase letters and digits joined by single hyphens (no spaces, \"_\", \".\", or leading/trailing/double \"-\")");
+    if (description === "") {
+      problems.push(`a description must follow "${prefix}/"`);
+    } else if (description.includes("/")) {
+      problems.push(`only one "/" is allowed: use "${prefix}/${description.replaceAll("/", "-")}"`);
+    } else if (!DESCRIPTION.test(description)) {
+      problems.push(
+        'the description must be lowercase letters and digits joined by single hyphens (no spaces, "_", ".", or leading/trailing/double "-")',
+      );
     }
   }
   if (name.length > MAX_BRANCH_LENGTH) {

@@ -12,7 +12,7 @@ const origin = "https://yushanweb.dev";
 
 function build(folder: string, url = "") {
   const out = join(base, folder);
-  execFileSync(process.execPath, ["vendor/yuweb/src/cli.ts", "build", "--out", out], {
+  execFileSync(process.execPath, ["tools/build.ts", "--out", out], {
     env: { ...process.env, SITE_ORIGIN: url },
   });
   return out;
@@ -20,14 +20,16 @@ function build(folder: string, url = "") {
 
 const site = build("preview");
 const read = (root: string, path: string) => readFileSync(join(root, path, "index.html"), "utf8");
-const [home, font, tedx] = routes.map(route => read(site, route));
+const [home, font, tedx] = routes.map((route) => read(site, route));
 
 test("writing and essays are present before any script runs", () => {
   assert.match(home, /href="finding-font\/"/);
   assert.match(home, /href="tedx-colombo-2025\/"/);
   assert.match(home, /<a class="piece" href="https:\/\/expo\.dev\/blog\/why-i-gave-expo-a-second-chance"/);
-  assert.deepEqual([...home.matchAll(/data-item="([^"]+)" data-type="writing"/g)].map(m => m[1]),
-    ["font", "colombo", "expo"]);
+  assert.deepEqual(
+    [...home.matchAll(/data-item="([^"]+)" data-type="writing"/g)].map((m) => m[1]),
+    ["font", "colombo", "expo"],
+  );
   assert.match(home, /src="assets\/yu-expo\.webp"/);
   assert.doesNotMatch(home, /<ui-dialog\b/);
   assert.match(font, /class="type-comparison"/);
@@ -46,11 +48,15 @@ test("every local asset, link and fragment resolves", () => {
     const page = read(site, route);
     for (const [, ref] of page.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       const dest = new URL(ref, origin + route);
-      if (dest.origin !== origin) continue;
+      if (dest.origin !== origin) {
+        continue;
+      }
       const path = dest.pathname + (dest.pathname.endsWith("/") ? "index.html" : "");
       const file = join(site, path);
       assert.ok(existsSync(file), route + " links to missing " + ref);
-      if (dest.hash) assert.ok(readFileSync(file, "utf8").includes('id="' + dest.hash.slice(1) + '"'), ref);
+      if (dest.hash) {
+        assert.ok(readFileSync(file, "utf8").includes('id="' + dest.hash.slice(1) + '"'), ref);
+      }
     }
   }
 });
@@ -66,6 +72,14 @@ test("page enhancements load only where needed", () => {
   assert.doesNotMatch(tedx, /controls.min.js/);
 });
 
+test("the optimized reader loads the type specimen on demand", () => {
+  const modules = join(site, "assets/modules");
+  const reader = readFileSync(join(modules, "reader.js"), "utf8");
+  assert.match(reader, /import\(["']\.\/specimen\.js["']\)/);
+  assert.ok(existsSync(join(modules, "specimen.js")));
+  assert.doesNotMatch(font, /modules\/specimen\.js/);
+});
+
 test("canonical URLs and sitemap require a configured origin", () => {
   assert.ok(!existsSync(join(site, "sitemap.xml")));
   assert.doesNotMatch(home, /rel="canonical"/);
@@ -78,9 +92,11 @@ test("canonical URLs and sitemap require a configured origin", () => {
   }
 });
 
-const files = (root: string) => readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => relative(root, join(entry.parentPath, entry.name))).sort();
+const files = (root: string) =>
+  readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+    .sort();
 
 test("two clean builds emit the same files and bytes", () => {
   const rebuilt = build("repeat");

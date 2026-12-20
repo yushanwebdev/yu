@@ -2,14 +2,24 @@ import { required } from "./dom.js";
 import { dialKey, percent } from "./dial.js";
 
 function yuDial(initial: number, onChange: (value: number) => void) {
-  let ticks='';
-  for(let k=0;k<=50;k++){
-   const angle=k*4.8-120;
-   ticks+='<path d="M100 3v'+(k%5?5:10)+'" transform="rotate('+angle+' 100 100)" stroke-width="'+(k%5?.58:1.3)+'"/>';
+  let ticks = "";
+  for (let k = 0; k <= 50; k++) {
+    const angle = k * 4.8 - 120;
+    ticks +=
+      '<path d="M100 3v' +
+      (k % 5 ? 5 : 10) +
+      '" transform="rotate(' +
+      angle +
+      ' 100 100)" stroke-width="' +
+      (k % 5 ? 0.58 : 1.3) +
+      '"/>';
   }
-  const content='<div class="knob"><div tabindex="0" class="dial" role="slider" aria-label="Monospace amount" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 200 200" stroke="currentColor">'+ticks+'</svg><span class="rim"><span class="face"><span class="pointer"></span></span></span></div><output></output></div>';
- const template=document.createElement('template');
- template.innerHTML=content;
+  const content =
+    '<div class="knob"><div tabindex="0" class="dial" role="slider" aria-label="Monospace amount" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 200 200" stroke="currentColor">' +
+    ticks +
+    '</svg><span class="rim"><span class="face"><span class="pointer"></span></span></span></div><output></output></div>';
+  const template = document.createElement("template");
+  template.innerHTML = content;
   const knob = required(".knob", template.content);
   const dial = required(".dial", knob);
   const output = required("output", knob);
@@ -25,8 +35,10 @@ function yuDial(initial: number, onChange: (value: number) => void) {
     onChange(value);
   }
 
-  dial.onpointerdown = event => {
-    if (event.button !== 0 || !event.isPrimary || dragging) return;
+  dial.onpointerdown = (event) => {
+    if (event.button !== 0 || !event.isPrimary || dragging) {
+      return;
+    }
     const start = value;
     const origin = event.clientY;
     dial.focus({ preventScroll: true });
@@ -38,13 +50,17 @@ function yuDial(initial: number, onChange: (value: number) => void) {
       onEnd: (_, cancelled) => {
         dragging = false;
         dial.classList.remove("drag");
-        if (cancelled) set(start);
+        if (cancelled) {
+          set(start);
+        }
       },
     });
   };
-  dial.onkeydown = event => {
+  dial.onkeydown = (event) => {
     const next = dialKey(value, event.key);
-    if (next === undefined) return;
+    if (next === undefined) {
+      return;
+    }
     event.preventDefault();
     set(next);
   };
@@ -54,8 +70,9 @@ function yuDial(initial: number, onChange: (value: number) => void) {
 
 export function initType(root: HTMLElement) {
   const specimen = required<HTMLInputElement>(".spec-text", root);
-  const controls = [...root.querySelectorAll(".specimen details label")].map(label => ({
-    input: required("input", label), output: required("output", label),
+  const controls = [...root.querySelectorAll(".specimen details label")].map((label) => ({
+    input: required("input", label),
+    output: required("output", label),
   }));
   const initial = 25;
   let mono = initial;
@@ -68,12 +85,17 @@ export function initType(root: HTMLElement) {
     specimen.style.fontVariationSettings = axes.join(",");
   }
 
-  const dial = yuDial(initial, value => { mono = value; showType(); });
+  const dial = yuDial(initial, (value) => {
+    mono = value;
+    showType();
+  });
   required(".yu-adjust", root).replaceChildren(dial.knob);
   controls.forEach(({ input }) => input.addEventListener("input", showType));
   required(".reset", root).addEventListener("click", () => {
     specimen.value = specimen.defaultValue;
-    controls.forEach(({ input }) => { input.value = input.defaultValue; });
+    controls.forEach(({ input }) => {
+      input.value = input.defaultValue;
+    });
     dial.set(initial);
   });
 }

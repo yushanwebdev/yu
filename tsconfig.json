@@ -14,5 +14,5 @@
     "noFallthroughCasesInSwitch": true,
     "noEmit": true
   },
-  "include": ["site.config.ts", "routes/**/*.ts", "lib/**/*.ts", "tests/**/*.ts", "vendor/yuweb/src/**/*.ts"]
+  "include": ["oxlint.config.ts", "site.config.ts", "routes/**/*.ts", "lib/**/*.ts", "tests/**/*.ts", "tools/**/*.ts", "vendor/yuweb/src/**/*.ts"]
 }
