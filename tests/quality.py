@@ -166,7 +166,8 @@ if __name__ == "__main__":
     try:
         origin = server.stdout.readline().split()[-1].rstrip("/")
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=which("chromium"))
+            # Keep glyph edges independent of the runner's LCD subpixel layout.
+            browser = pw.chromium.launch(executable_path=which("chromium"), args=["--disable-lcd-text"])
             audit(browser, origin, args.check, args.update)
             browser.close()
     finally:
