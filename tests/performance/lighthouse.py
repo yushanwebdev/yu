@@ -34,8 +34,9 @@ def measure(origin, route, profile):
         print(name, message)
     if points < 100:
         print(f"::warning::{name} scored {points}/100. See the Lighthouse reports for recommendations.")
-    return (f"| {route} | {profile} | {points} | {fcp:.0f} | {lcp:.0f} | {tbt:.0f} | "
-            f"{cls:.3f} | {speed:.0f} | {len(warnings)} |")
+    row = (f"| {route} | {profile} | {points} | {fcp:.0f} | {lcp:.0f} | {tbt:.0f} | "
+           f"{cls:.3f} | {speed:.0f} | {len(warnings)} |")
+    return row, {"score": points, "warnings": len(warnings)}
 
 
 def main():
@@ -47,6 +48,7 @@ def main():
         "| Route | Profile | Score | FCP | LCP | TBT | CLS | Speed index | Warnings |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
+    scores = {route: {} for route in ROUTES}
     failures = []
     server = subprocess.Popen(["node", "vendor/yuweb/src/cli.ts", "serve", "--port", "0"],
                               stdout=subprocess.PIPE, text=True)
@@ -55,7 +57,7 @@ def main():
         for profile in ("mobile", "desktop"):
             for route in ROUTES:
                 try:
-                    result = measure(origin, route, profile)
+                    result, scores[route][profile] = measure(origin, route, profile)
                     rows.append(result)
                     print(result, flush=True)
                 except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
@@ -67,6 +69,9 @@ def main():
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             print(*rows, sep="\n", file=summary)
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print("scores=" + json.dumps(scores), file=output)
     if failures:
         raise SystemExit("\n".join(failures))
 

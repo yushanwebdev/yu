@@ -169,6 +169,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      scores: ${{ steps.lighthouse.outputs.scores }}
+      artifact: ${{ steps.reports.outputs.artifact-id }}
     steps:
       - *checkout
       - *node
@@ -177,8 +180,10 @@ jobs:
       - run: npm run test:budgets
       - run: npm ci --prefix tests/performance --ignore-scripts
       - name: Run Lighthouse on mobile and desktop
+        id: lighthouse
         run: python tests/performance/lighthouse.py
       - name: Save Lighthouse HTML and JSON
+        id: reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -186,6 +191,70 @@ jobs:
           path: test-results/lighthouse/
           if-no-files-found: error
           retention-days: 7
+
+  # Only this job can comment. It never checks out or runs the site's code.
+  lighthouse-comment:
+    needs: performance
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency: lighthouse-comment-${{ github.event.pull_request.number }}
+    steps:
+      - name: Update Lighthouse scores on the PR
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SCORES: ${{ needs.performance.outputs.scores }}
+          ARTIFACT: ${{ needs.performance.outputs.artifact }}
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const repo = context.repo;
+            const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
+            if (current.state !== "open" || current.head.sha !== pr.head.sha) return;
+
+            const issue = { ...repo, issue_number: pr.number };
+            const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
+            const marker = /^<!-- yu-lighthouse:(\d+) -->/;
+            const previous = comments.find(c => c.user?.login === "github-actions[bot]" && marker.test(c.body));
+            if (previous && Number(previous.body.match(marker)[1]) > context.runId) return;
+
+            const scores = JSON.parse(process.env.SCORES || "{}");
+            let warned = false;
+            const cell = result => {
+              const score = result?.score;
+              if (!Number.isInteger(score) || score < 0 || score > 100) return "Unavailable";
+              if (!result.warnings) return String(score);
+              warned = true;
+              return score + " ⚠️";
+            };
+            const pages = [["Home", "/"], ["Finding Font", "/finding-font/"], ["TEDx Colombo 2025", "/tedx-colombo-2025/"]];
+            const run = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`;
+            const artifact = process.env.ARTIFACT;
+            const lines = [
+              `<!-- yu-lighthouse:${context.runId} -->`,
+              "### Lighthouse performance",
+              `Scores out of 100 for ${pr.head.sha.slice(0, 7)}. One lab run per device profile.`,
+              "",
+              "| Page | Mobile | Desktop |",
+              "| --- | ---: | ---: |",
+              ...pages.map(([name, route]) =>
+                `| ${name} | ${cell(scores[route]?.mobile)} | ${cell(scores[route]?.desktop)} |`),
+              "",
+            ];
+            if (warned) lines.push("⚠️ Lighthouse reported a warning. The marked results may be incomplete.", "");
+            const reports = /^\d+$/.test(artifact) ? ` · [Download reports](${run}/artifacts/${artifact})` : "";
+            lines.push(`[View run and timings](${run})${reports}`);
+            const body = lines.join("\n");
+            if (previous) {
+              await github.rest.issues.updateComment({ ...repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...issue, body });
+            }
 
   security:
     runs-on: ubuntu-latest

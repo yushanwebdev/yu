@@ -51,7 +51,7 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 ### Pull request checks
 
-[CI](.github/workflows/ci.yml) runs when a PR opens, receives commits, reopens or is edited, and on pushes to `main`. The required `verify` job reads all eleven results. A failure, cancellation or skipped job blocks a successful result. The browser, accessibility, visual and performance jobs download the same build from that run.
+[CI](.github/workflows/ci.yml) runs when a PR opens, receives commits, reopens or is edited, and on pushes to `main`. The required `verify` job reads all eleven validation results. A failure, cancellation or skipped job blocks a successful result. The browser, accessibility, visual and performance jobs download the same build from that run.
 
 | Job | What to run locally |
 | --- | --- |
@@ -75,6 +75,8 @@ python3 tests/performance/lighthouse.py
 ```
 
 Lighthouse measures each route once on mobile and desktop using the local static server and normal motion. The job summary shows scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML and JSON in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
+
+**PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with the latest commit, mobile and desktop scores, warnings and report links. Missing measurements appear as “Unavailable”. The reporting job runs separately from the required checks and has no checkout. Fork and Dependabot PRs use the read-only run summary.
 
 **Security.** Use a Python virtual environment for pip-audit and install Gitleaks 8.30.1. CI verifies the Gitleaks archive checksum and checks out full history. Use a full clone for equivalent coverage.
 
