@@ -90,6 +90,15 @@ gitleaks git --redact --no-banner .
 
 High or critical npm advisories, known vulnerabilities in the resolved Python test dependencies, detected secrets and scanner errors fail the job. Dependency audits cover the manifests listed here. Review changes to vendored code separately.
 
+## Cloudflare Pages releases
+
+The [CI workflow](.github/workflows/ci.yml) builds with `SITE_ORIGIN=https://yushanweb.dev` and uploads the tested `site` artifact to the existing `personal-space` Pages project. The deployment job uses a fresh runner without a checkout. It compares the published HTML and sitemap with the artifact before announcing a URL.
+
+- Opening, reopening or updating a same-repository PR into `main` starts CI. After `verify` and the Lighthouse comment succeed, Pages updates `https://pr-<number>.personal-space-and.pages.dev`. One PR comment links to both the stable preview and the exact deployment. Failed runs leave the last successful preview in place. Fork and Dependabot PRs run validation without deployment credentials.
+- After a merge, the `main` push goes through CI again. Production deploys to [yushanweb.dev](https://yushanweb.dev) only for the current head of `main` associated with a merged PR. Each PR and production have separate deployment queues. A stale run cannot republish an older commit after a newer deployment.
+- Store a Cloudflare token scoped to this account with **Cloudflare Pages → Edit** as the [Actions secret](https://github.com/yushanwebdev/yu/settings/secrets/actions) `CLOUDFLARE_API_TOKEN`. The account ID identifies the Pages account. Keep the token out of source and logs. If the token changes, rerun the failed deployment while the build artifact is available (one day), or rerun all jobs to rebuild it.
+- For a production rollback, open the `personal-space` project in Cloudflare Pages, select the previous successful production deployment and choose **Rollback to this deployment**. Revert the corresponding change through a PR before the next release.
+
 ## Deployment monitoring
 
 After deploying the site, set the GitHub Actions repository variable `SIGNAL_ORIGIN` to its public canonical HTTPS origin without a path. The [production smoke test](.github/workflows/monitor.yml) runs from main every six hours or on manual dispatch and skips when unset. A fresh Chromium session checks each page, its expected heading and an interactive control. Failed resources, HTTP errors and uncaught script errors fail the run. The Actions log includes synthetic response and rendering times. These checks load public pages without adding tracking to visitors' browsers.
