@@ -66,10 +66,13 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 .place{color:var(--muted);font-size:14px}
 .place svg{width:17px}
 .place time{font-size:13px}
-/* Writing and the title dial share the same reading column. */
-.block,.block.split{display:block;border:0;padding:64px 0 0}
-/* Keep the first cover below the floating YU button on article return. */
-#writing{padding-top:64px;scroll-margin-top:calc(44px - var(--anchor-gap))}
+/* One spacing step separates the intro, writing, career and footer. */
+main.bound{
+ --section-gap:var(--yf-space-9);
+ display:grid;grid-template-columns:minmax(0,1fr);
+ gap:var(--section-gap);padding-block:var(--section-gap)
+}
+.block,.block.split{display:block;border:0;padding:0}
 .grid{display:block}
 .block h2,.split h2{font-size:18px;line-height:1.4;margin:0 0 16px}
 /* Writing starts as a list of real links, including the cover artwork. */
@@ -138,7 +141,7 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 }
 
 /* Native radio groups keep the dial usable before scripts load. */
-.career{container-type:inline-size;padding-block:120px 58px;--signal:light-dark(var(--accent),#ff672a)}
+.career{container-type:inline-size;--signal:light-dark(var(--accent),#ff672a)}
 .career label{position:relative;display:flex;align-items:center}
 .career input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:manipulation}
 .career input:disabled{cursor:default}
@@ -224,12 +227,11 @@ ui-dialog-content p{color:var(--soft)}
  .profile{margin-top:24px}
  .profile blockquote{font-size:17px;margin-top:16px}
  .hero p{font-size:16px}
- .block,#writing,.block.split{padding-top:48px}
+ main.bound{--section-gap:var(--yf-space-8)}
  .block h2,.split h2{margin-bottom:8px}
  .byline{grid-column:1/-1}
  .flow .captions button{background:transparent}
  .flow .position{display:none}
- .career{padding-block:92px 36px}
  .career .role-detail h2{font-size:24px}
  .milestone:has(:checked)+.role-detail{min-height:144px;gap:8px}
  .career-roles::before{--tick-spacing:12px;height:10px}

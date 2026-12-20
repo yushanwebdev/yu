@@ -184,6 +184,13 @@ def check(browser, origin, js):
         for width in (320, 390, 480, 481, 740, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
+            if route == "/":
+                gaps = page.evaluate("""() => {
+                    const boxes = ['.hero', '#writing', '.career', 'footer.bound']
+                        .map(selector => document.querySelector(selector).getBoundingClientRect());
+                    return boxes.slice(1).map((box, i) => Math.round(box.top - boxes[i].bottom));
+                }""")
+                assert gaps == [64 if width <= 740 else 96] * 3, (width, gaps)
         if not js:
             if route == "/":
                 expect(find("#writing a.piece:visible")).to_have_count(3)
