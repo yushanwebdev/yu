@@ -82,8 +82,6 @@ ui-dialog-content a svg{width:16px}
 .stage-art{display:grid;place-items:center}
 .stage-art i{width:16%;height:82%;transform:rotate(38deg);background:var(--accent);box-shadow:0 1px .7cqw #0008,2cqw 3cqw 5cqw #0005}
 .stage-art i+i{position:absolute;transform:rotate(-38deg);background:linear-gradient(100deg,#fff2,#0001),var(--accent)}
-.bio>p{font-size:clamp(18px,1.65vw,26px);line-height:1.6;max-width:55ch;text-wrap:pretty}
-.bio>p+p{margin-top:20px}
 dl{margin:36px 0 22px}
 dl div{display:grid;grid-template-columns:1fr 2.5fr max-content;gap:18px;padding:18px 0;border-top:1px solid var(--line);font-size:15px}
 dt{font-weight:575}

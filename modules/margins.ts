@@ -30,6 +30,6 @@ document.querySelector<HTMLElement>('.transport ui-toggle')?.addEventListener('p
    positionFragments();
  }
  const layout=new ResizeObserver(measureFragments);
- for(const area of document.querySelectorAll('.field,.intro-copy,.reading,#writing,#about,.font-body,.scene,.cut .talk'))layout.observe(area);
+ for(const area of document.querySelectorAll('.field,.intro-copy,.reading,#writing,.career,.font-body,.scene,.cut .talk'))layout.observe(area);
  window.addEventListener('scroll',positionFragments,{passive:true});
  window.addEventListener('resize',measureFragments);

@@ -1,4 +1,5 @@
 import { html, page } from "#yuweb";
+import { titleDial } from "../lib/career.ts";
 import { fragment, stories } from "../lib/content.ts";
 import { layout } from "../lib/layout.ts";
 import { expo, row } from "../lib/writing.ts";
@@ -17,7 +18,7 @@ export default page({
               ${await Promise.all(stories.map(story => row(ctx, story)))}
             </div>
           </section>
-          ${await fragment("content/about.html")}
+          ${titleDial(ctx)}
         </main>`, await fragment("content/intro.html"));
   }
 });

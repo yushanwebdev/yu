@@ -22,7 +22,7 @@ import { required } from "./dom.js";
  document.documentElement.classList.add('clock-ready');
  function navigate(){
    const target=location.hash;
-   if(target==='#about'||target==='#writing'){
+   if(target==='#writing'){
      required(target+' h2').focus({preventScroll:true});
    }
    // Keep bookmarks from the portable Signal concept working.

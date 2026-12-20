@@ -34,6 +34,31 @@ def check_menu_load(browser, origin):
     page.close()
 
 
+def check_title_dial(page):
+    dial = page.get_by_role("region", name="Career")
+    dial.scroll_into_view_if_needed()
+    companies = dial.get_by_role("radiogroup", name="Company")
+    expect(companies.get_by_role("radio", name="Blott")).to_be_checked()
+    expect(dial.get_by_role("heading")).to_have_text("Associate Tech Lead.")
+    expect(dial.locator(".role-detail:visible p")).to_have_text("Mar 2025 – Present")
+    assert companies.locator("img").evaluate_all("imgs => imgs.every(i => i.naturalWidth > 0)")
+    # Keyboard and pointer selection must work even with scripting disabled.
+    dial.get_by_role("radio", name=re.compile("Associate Tech Lead")).press("ArrowLeft")
+    expect(dial.get_by_role("heading")).to_have_text("Senior Frontend Engineer.")
+    expect(dial.locator(".role-detail:visible p")).to_have_text("Nov 2022 – Feb 2025")
+    dial.locator(".milestone:visible").first.click()
+    expect(dial.get_by_role("heading")).to_have_text("Frontend Engineer.")
+    companies.get_by_role("radio", name="Blott").press("ArrowRight")
+    expect(dial.get_by_role("heading")).to_have_text("User Interface Engineer.")
+    expect(dial.locator(".milestone:visible")).to_have_count(1)
+    companies.get_by_role("radio", name="eBEYONDS").check()
+    expect(dial.get_by_role("heading")).to_have_text("Web Developer.")
+    dial.locator(".milestone:visible").first.click()
+    expect(dial.get_by_role("heading")).to_have_text("Associate Web Developer.")
+    expect(dial.locator(".role-detail:visible p")).to_have_text("Nov 2016 – Oct 2018")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check(browser, origin, js):
     page = browser.new_page(java_script_enabled=js, reduced_motion="reduce", color_scheme="light",
                             viewport={"width": 1440, "height": 960})
@@ -191,8 +216,7 @@ def check(browser, origin, js):
         back.press("Enter")
         expect(page).to_have_url(origin + "/#writing")
         expect(control).to_have_attribute("aria-pressed", "true")
-    page.goto(origin + "/#about")
-    expect(find("#about h2")).to_be_in_viewport()
+    check_title_dial(page)
     assert not errors, errors
     print("Passed with JavaScript", "enabled" if js else "disabled")
     page.close()
