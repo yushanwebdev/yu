@@ -11,7 +11,11 @@
 [data-reading] footer.bound{width:min(88%,680px)}
 .reader{padding:0;--read:min(88%,680px);--spark:#ffb47a}
 .reader article{container-type:normal}
-.reader .front{height:clamp(380px,32vw,515px);position:relative;overflow:hidden;isolation:isolate}
+/* Reveal the page underneath so the cover edge follows the page colour on every frame. */
+.reader .front{
+ height:clamp(380px,32vw,515px);position:relative;overflow:hidden;isolation:isolate;
+ mask-image:linear-gradient(black var(--fade-start,76%),transparent)
+}
 .typesheet{background:radial-gradient(ellipse 68% 106% at 40% 12%,var(--hot),var(--mid) 42%,transparent 97%)}
 .typesheet:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) center top/34px 34px,linear-gradient(var(--grid) 1px,transparent 1px) center top/34px 34px;mask-image:linear-gradient(#000,transparent)}
 .draft{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);height:78%;width:auto;overflow:visible;color:#fff2d8}
@@ -19,11 +23,9 @@
 .draft .handles{stroke-width:1.2;fill:var(--mid)}
 .measure{font:12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px;opacity:.8}
 .letter-study{font:710 296px/1 Recursive,sans-serif;font-variation-settings:'CASL' .34,'slnt' -8,'CRSV' 1;letter-spacing:-.06em}
-.theatre{background:#090606}
+.theatre{background:#090606;--fade-start:62%}
 .theatre img{height:100%;width:100%;display:block;object-fit:cover;object-position:50% 52%}
 .theatre:before{position:absolute;content:'';inset:0;background:linear-gradient(to right,#090606b8,transparent 32% 68%,#090606b8)}
-.front:after{position:absolute;content:'';inset:0;background:linear-gradient(transparent 76%,var(--paper))}
-.theatre:after{background:linear-gradient(transparent 62%,var(--paper) 100%)}
 .column{width:var(--read);margin:auto;padding-top:clamp(14px,2.2vw,36px)}
 .reader p{max-width:none;margin:0;font:var(--yf-body-weight) 18px/1.75 var(--yf-body-family),sans-serif;color:color-mix(in srgb,var(--ink) 85%,var(--paper));text-wrap:pretty}
 .reader .micro,.eyeline,.specimen output{font:400 12px/1.5 Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:.045em}
@@ -121,7 +123,7 @@ ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;b
 @media(max-width:490px){
  .draft .measure{display:none}
  .theatre img{object-fit:cover;object-position:50% 35%}
- .theatre:after{background:linear-gradient(transparent 70%,var(--paper))}
+ .theatre{--fade-start:70%}
  .stage-type{grid-template-columns:minmax(0,1fr) 32%}
  .specimen .spec-text{font-size:17cqw}
  .specimen .yu-adjust output{bottom:-8px}

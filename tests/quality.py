@@ -62,6 +62,34 @@ def compare(page, name, update):
     return [f"{name}: {reason}, see {REPORT}"]
 
 
+def check_article_fade(page, route):
+    """Sample the cover seam during both transitions, independent of machine speed."""
+    page.emulate_media(reduced_motion="no-preference")
+    cover = page.locator(".front").bounding_box()
+    edge = round(cover["y"] + cover["height"])
+    for direction in ("dark", "light"):
+        page.locator(".appearance").evaluate("""button => {
+          button.click();
+          const transitions = document.getAnimations().filter(a => a instanceof CSSTransition);
+          const background = transitions.find(a => a.effect.target === document.body &&
+                                                 a.transitionProperty === 'background-color');
+          if (!background) throw Error('Missing article background transition');
+          const time = background.effect.getTiming().duration * 0.2;
+          for (const animation of transitions) {
+            animation.pause();
+            animation.currentTime = time;
+          }
+        }""")
+        # The last cover pixel should already blend into the page below it.
+        strip = page.screenshot(clip={"x": page.viewport_size["width"] // 2, "y": edge - 1,
+                                      "width": 1, "height": 3})
+        pixels = Image.open(BytesIO(strip)).convert("RGB")
+        above, below = pixels.getpixel((0, 0)), pixels.getpixel((0, 2))
+        assert max(abs(a - b) for a, b in zip(above, below)) <= 8, (route, direction, above, below)
+        page.evaluate("document.getAnimations().forEach(a => a.finish())")
+    page.emulate_media(reduced_motion="reduce")
+
+
 def audit(browser, origin, check, update):
     errors = []
     for route in ROUTES:
@@ -97,6 +125,8 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
+            if route != "/" and check != "accessibility":
+                check_article_fade(page, route)
         page.close()
     if errors:
         raise SystemExit("\n".join(errors))

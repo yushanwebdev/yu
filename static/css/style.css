@@ -54,10 +54,16 @@ nav a[aria-current]:after{left:14px;right:14px;bottom:5px;width:auto;background:
 .appearance:focus-visible .orbit{outline:2px solid var(--yf-focus);outline-offset:3px}
 @media(hover:hover){.appearance:hover .orbit{background:color-mix(in srgb,var(--ink) 11%,transparent)}}
 @media(prefers-reduced-motion:no-preference){
- .orbit:before{transition:transform 290ms var(--yf-ease)}
- .orbit svg,.orbit,header:before,body,nav a,#menu,.hero p,.place,.profile blockquote,.piece .title,.bio p,.reader p{
-  transition:background-color var(--step),color var(--step),border-color var(--step)
+ body{--toggle-slide:290ms var(--yf-ease);--theme-fade:var(--step)}
+ body[data-reading]{--theme-fade:var(--toggle-slide)}
+ .orbit:before{transition:transform var(--toggle-slide)}
+ .orbit svg,.orbit,header:before,body,nav a,#menu,.hero p,.place,.profile blockquote,.piece .title,.bio p,
+ .reader :is(p,.eyeline,.eyeline span:first-child,.credit,.micro,.geometry,.reel,.closing cite,
+             .specimen,.yu-adjust,.edit-hint,.spec-instruction,details,.talk,.next-story),
+ [data-reading] footer{
+  transition:background-color var(--theme-fade),color var(--theme-fade),border-color var(--theme-fade)
  }
+ .reel .paper{transition:fill var(--theme-fade)}
 }
 @media(forced-colors:active){
  .orbit{outline:1px solid ButtonText}
