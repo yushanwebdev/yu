@@ -12,9 +12,10 @@ The Expo post opens directly in a new tab. The other essays open in the current 
 
 ## Run locally
 
-Use Node.js 22.18 or newer. Node 24 is recommended. No package installation or environment file is required.
+Use Node.js 22.18 or newer. Node 24 is recommended. Install the locked development tools before building. No environment file is required.
 
 ```sh
+npm ci
 npm run dev
 ```
 
@@ -23,10 +24,13 @@ Open [localhost on port 4173](http://127.0.0.1:4173/). Changes trigger a rebuild
 ## Build and check
 
 ```sh
-npm test
-npm run build
+npm run check
 npm run serve
 ```
+
+`npm run build` runs strict TypeScript checks before generating the site. The Node and browser configurations use separate globals. Run `npm run typecheck` for a quick check while editing. The development server still rebuilds on save without waiting for the type checker.
+
+`npm run check` builds the site and runs the Node tests. These check links, canonical URLs, module loading, keyboard and drag behavior, Git conventions and byte-for-byte agreement between two fresh builds. When a generated test fails, fast-check reports the failing input, seed and replay path.
 
 Use HTTP for previews so browser modules and directory links resolve correctly. For a release at the domain root, set the actual origin to generate canonical links and a sitemap.
 
@@ -36,7 +40,17 @@ SITE_ORIGIN=https://yushanweb.dev npm run build
 
 Publish just the contents of `dist/`. No server runtime, API keys or deployment account is part of the build.
 
-The optional browser checks require Python 3, the Python Playwright package and Chromium. After a build run `python3 tests/browser.py`. The script starts its own temporary server and checks both scripted and script-free navigation, responsive layouts, previews, controls and dialogs.
+For the browser checks, install Python 3, Playwright (`python3 -m pip install playwright==1.62.0`) and Chromium (`python3 -m playwright install chromium`). After a build run `python3 tests/browser.py`. The script starts its own temporary server and checks both scripted and script-free navigation, responsive layouts, previews, controls and dialogs.
+
+## Contributing
+
+The [yuweb conventions](https://github.com/yushanwebdev/yuweb/tree/20e34fc5859a7982e31efa9cfee887beae4bf02a/tests/tools) apply here. Run `npm ci` in a checkout to enable the commit-message and pre-push checks in `.githooks`.
+
+- Name branches like `feat/verify-site` or `fix/clock-position`. Use a type and a lowercase, hyphenated description within 60 characters. See [branch names](tests/tools/branch-names.ts) for generated branch exceptions.
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commits and PR titles. Keep the first line within 100 characters, for example `fix(clock): keep the second hand inside the dial`. Squash local fixups before pushing.
+- Run `npm run test:branch` and `npm run test:commits` after fetching `origin/main`. The latter checks the commits unique to your branch.
+
+The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch naming and the site (including Chromium with JavaScript enabled and disabled). Server-side merge requirements are configured separately. To enable the matching policy on a new repo, import [main.json](.github/rulesets/main.json) under **Settings → Rules → Rulesets → New ruleset → Import a ruleset** after checking that the jobs appear on a PR. The policy requires `commits` and `branch`, allows squash merges through PRs, and blocks force pushes and deletion on main. Admin bypass is limited to PRs.
 
 ## Editing
 
@@ -48,7 +62,7 @@ The optional browser checks require Python 3, the Python Playwright package and 
 
 ## Framework and asset sources
 
-`vendor/yuweb/` contains the unmodified `src/` and `package.json` of [@yuweb/framework 0.1.0 at 20e34fc](https://github.com/yushanwebdev/yuweb/tree/20e34fc5859a7982e31efa9cfee887beae4bf02a/packages/framework). The `#yuweb` import points to that snapshot. This lets a fresh checkout build offline, independently of the framework repository. To reproduce the snapshot from a local upstream clone, extract the following archive into an empty directory and compare it with `vendor/yuweb/`.
+`vendor/yuweb/` contains the unmodified `src/` and `package.json` of [@yuweb/framework 0.1.0 at 20e34fc](https://github.com/yushanwebdev/yuweb/tree/20e34fc5859a7982e31efa9cfee887beae4bf02a/packages/framework). The `#yuweb` import points to that snapshot. The framework stays local. After installing the development dependencies, the site builds offline. To reproduce the snapshot from a local upstream clone, extract the following archive into an empty directory and compare it with `vendor/yuweb/`.
 
 ```sh
 git -C /path/to/yuweb archive 20e34fc5859a7982e31efa9cfee887beae4bf02a:packages/framework src package.json > /tmp/yuweb-framework.tar

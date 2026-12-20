@@ -2,12 +2,27 @@
   "name": "yushanweb-signal",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
-  "imports": { "#yuweb": "./vendor/yuweb/src/index.ts" },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "imports": {
+    "#yuweb": "./vendor/yuweb/src/index.ts"
+  },
   "scripts": {
     "dev": "node vendor/yuweb/src/cli.ts dev",
     "build": "node vendor/yuweb/src/cli.ts build",
     "serve": "node vendor/yuweb/src/cli.ts serve",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts tests/tools/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p modules",
+    "prebuild": "npm run typecheck",
+    "check": "npm run build && npm test",
+    "prepare": "test ! -e .git || git config --local core.hooksPath .githooks",
+    "test:commits": "node tests/tools/check-commits.ts --range origin/main..HEAD",
+    "test:branch": "node tests/tools/check-branch.ts --current"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "fast-check": "5.0.1",
+    "typescript": "5.9.3"
   }
 }

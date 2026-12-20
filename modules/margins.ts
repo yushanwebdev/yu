@@ -3,14 +3,14 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches;
 reduced.addEventListener('change', () => { paused = reduced.matches; positionFragments(); });
 document.addEventListener('visibilitychange', positionFragments);
-document.querySelector('.motion')?.parentElement.addEventListener('pressedchange', e => {
+document.querySelector('ui-toggle')?.addEventListener('pressedchange', e => {
   paused = e.detail.value;
   positionFragments();
 });
  // Measure untransformed anchors only when the layout changes. The position
  // depends solely on scroll distance, so reversing a scroll retraces the path.
- const fragments=Array.from(document.querySelectorAll('[data-travel]'),el=>({
-   el,travel:Number(el.dataset.travel),anchor:0
+ const fragments=Array.from(document.querySelectorAll<HTMLElement>('[data-travel]'),el=>({
+   el,travel:Number(el.dataset.travel),anchor:null as number | null
  }));
  function positionFragments(){
    if(paused||document.hidden)return;
