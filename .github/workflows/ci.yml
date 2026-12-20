@@ -210,14 +210,21 @@ jobs:
       - name: Update Lighthouse scores on the PR
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          PR_QUERY: &pr-query >-
+            query($owner: String!, $repo: String!, $number: Int!) {
+              repository(owner: $owner, name: $repo) {
+                pullRequest(number: $number) { state baseRefName headRefName headRefOid }
+              }
+            }
           SCORES: ${{ needs.performance.outputs.scores }}
           ARTIFACT: ${{ needs.performance.outputs.artifact }}
         with:
           script: |
             const pr = context.payload.pull_request;
             const repo = context.repo;
-            const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
-            if (current.state !== "open" || current.head.sha !== pr.head.sha) return;
+            const { repository } = await github.graphql(process.env.PR_QUERY, { ...repo, number: pr.number });
+            const current = repository.pullRequest;
+            if (current.state !== "OPEN" || current.headRefOid !== pr.head.sha) return;
 
             const issue = { ...repo, issue_number: pr.number };
             const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
@@ -323,27 +330,41 @@ jobs:
       - *site
       - name: Select the current PR or merged main commit
         id: target
+        env:
+          PR_QUERY: *pr-query
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const repo = context.repo;
             const pr = context.payload.pull_request;
+            // These values become Wrangler arguments. Never interpolate an unchecked ref.
+            const safeRef = /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
             if (pr) {
-              const { data } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
-              if (data.state !== 'open' || data.base.ref !== 'main' || data.head.sha !== pr.head.sha) {
+              const { repository } = await github.graphql(process.env.PR_QUERY, { ...repo, number: pr.number });
+              const current = repository.pullRequest;
+              if (current.state !== 'OPEN' || current.baseRefName !== 'main' || current.headRefOid !== pr.head.sha ||
+                  current.headRefName !== pr.head.ref) {
                 return core.notice('Skipping a closed, retargeted or superseded pull request.');
               }
-              core.setOutput('branch', 'pr-' + pr.number);
+              const branch = current.headRefName;
+              if (!safeRef.test(branch) || branch.toLowerCase() === 'main') {
+                return core.setFailed('Invalid Pages preview branch.');
+              }
+              core.setOutput('branch', branch);
+              core.setOutput('message', `Preview ${branch} (PR #${pr.number})`);
               core.setOutput('sha', pr.head.sha);
             } else {
               const { data } = await github.rest.repos.getBranch({ ...repo, branch: 'main' });
               if (data.commit.sha !== context.sha) return core.notice('A newer main commit exists.');
               const pulls = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit,
                 { ...repo, commit_sha: context.sha });
-              if (!pulls.some(p => p.merged_at && p.base.ref === 'main' && p.merge_commit_sha === context.sha)) {
-                return core.notice('Skipping a push without a merged PR into main.');
-              }
+              const merged = pulls.find(p => p.merged_at && p.base.ref === 'main' && p.merge_commit_sha === context.sha);
+              if (!merged) return core.notice('Skipping a push without a merged PR into main.');
+              const source = merged.head.ref;
+              const message = source && safeRef.test(source)
+                ? `Merged ${source} (PR #${merged.number})` : `Merged PR #${merged.number}`;
               core.setOutput('branch', 'main');
+              core.setOutput('message', message);
               core.setOutput('sha', context.sha);
             }
 
@@ -375,6 +396,7 @@ jobs:
             pages deploy dist --project-name=personal-space
             --branch=${{ steps.target.outputs.branch }}
             --commit-hash=${{ steps.target.outputs.sha }} --commit-dirty=false
+            --commit-message="${{ steps.target.outputs.message }}"
 
       - name: Verify the published pages
         if: steps.target.outputs.branch != ''
@@ -382,10 +404,16 @@ jobs:
         env:
           DEPLOYMENT: ${{ steps.pages.outputs.deployment-url }}
           BRANCH: ${{ steps.target.outputs.branch }}
+          ALIAS: ${{ steps.pages.outputs.pages-deployment-alias-url }}
         run: |
           [[ "$DEPLOYMENT" =~ ^https://[a-z0-9-]+\.personal-space-and\.pages\.dev/?$ ]]
-          url="https://$BRANCH.personal-space-and.pages.dev"
-          if [[ "$BRANCH" == main ]]; then url=https://yushanweb.dev; fi
+          if [[ "$BRANCH" == main ]]; then
+            url=https://yushanweb.dev
+          else
+            # Pages normalizes Git refs (including slashes) to DNS labels.
+            url=${ALIAS%/}
+            [[ "$url" =~ ^https://[a-z0-9-]+\.personal-space-and\.pages\.dev$ ]]
+          fi
           for path in index.html finding-font/index.html tedx-colombo-2025/index.html sitemap.xml; do
             for attempt in {1..12}; do
               if curl -fsS --max-time 10 "$url/${path%index.html}" -o "$RUNNER_TEMP/live" &&
@@ -401,20 +429,24 @@ jobs:
         if: github.event_name == 'pull_request' && steps.live.outputs.url != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          PR_QUERY: *pr-query
           URL: ${{ steps.live.outputs.url }}
           DEPLOYMENT: ${{ steps.pages.outputs.deployment-url }}
         with:
           script: |
             const pr = context.payload.pull_request;
             const repo = context.repo;
-            const { data } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
-            if (data.state !== 'open' || data.head.sha !== pr.head.sha) return;
+            const { repository } = await github.graphql(process.env.PR_QUERY, { ...repo, number: pr.number });
+            const current = repository.pullRequest;
+            if (current.state !== 'OPEN' || current.headRefOid !== pr.head.sha ||
+                current.headRefName !== pr.head.ref || current.baseRefName !== 'main') return;
             const issue = { ...repo, issue_number: pr.number };
             const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
             const marker = '<!-- yu-cloudflare-preview -->';
             const previous = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body.startsWith(marker));
             const body = [
               marker, '### Cloudflare Pages preview',
+              'Source branch `' + pr.head.ref + '`', '',
               `[Open preview](${process.env.URL}) · [Build ${pr.head.sha.slice(0, 7)}](${process.env.DEPLOYMENT})`,
               '', 'The preview updates after each successful CI run.'
             ].join('\n');
