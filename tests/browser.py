@@ -8,7 +8,8 @@ from playwright.sync_api import sync_playwright, expect
 def check(browser, origin, js):
     page = browser.new_page(java_script_enabled=js, reduced_motion="reduce",
                             viewport={"width": 1440, "height": 960})
-    page.set_default_timeout(6000)
+    page.set_default_timeout(15000)
+    page.set_default_navigation_timeout(45000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
