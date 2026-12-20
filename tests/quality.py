@@ -31,8 +31,8 @@ async () => {
 """
 
 
-def compare(page, name, update, *, full_page=True):
-    shot = page.screenshot(full_page=full_page, animations="disabled", caret="hide")
+def compare(page, name, update):
+    shot = page.screenshot(full_page=True, animations="disabled", caret="hide")
     full = Image.open(BytesIO(shot)).convert("RGB")
     # Downsample to reduce sensitivity to antialiasing and CPU differences.
     width = 360 if full.width > 600 else 195
@@ -72,6 +72,14 @@ def check_article_fade(page, route):
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
             page.wait_for_function("!document.documentElement.classList.contains('yu-reveal')")
             expect(page.locator(".yu-mark")).to_have_css("opacity", "1")
+            # The theme action is offset to the right inside the capsule.
+            assert page.locator(".yu-orb").evaluate("""button => {
+              const box = button.getBoundingClientRect();
+              const origin = document.documentElement.style.getPropertyValue('--yu-origin');
+              const [x, y] = origin.split(' ').map(parseFloat);
+              return Math.abs(x - box.x - box.width / 2) < 1 &&
+                     Math.abs(y - box.y - box.height / 2) < 1;
+            }"""), (route, theme)
         page.evaluate("document.startViewTransition = undefined")
     cover = page.locator(".front").bounding_box()
     edge = round(cover["y"] + cover["height"])
@@ -121,14 +129,6 @@ def audit(browser, origin, check, update):
                     control.click()
                 expect(control).to_have_attribute("aria-pressed", pressed)
                 page.mouse.move(0, 0)
-                if route == "/finding-font/" and width == 390:
-                    expect(page.locator(".yu-tip")).to_have_css("opacity", "1")
-                    if check != "accessibility":
-                        errors.extend(compare(page, name + "-hint", update, full_page=False))
-                    if check != "visual":
-                        errors.extend(f"{name}-hint: {issue}" for issue in page.evaluate(AUDIT))
-                    print("Audited", name + "-hint", flush=True)
-                # Capture the resting view separately from the temporary tap hint.
                 control.blur()
                 page.evaluate("""async () => {
                   await document.fonts.ready;
@@ -143,19 +143,6 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
-                if route == "/finding-font/" and width == 390:
-                    control.focus()
-                    page.keyboard.down("Space")
-                    expect(page.locator(".yu-nav")).to_have_attribute("data-phase", "ready")
-                    if check != "accessibility":
-                        errors.extend(compare(page, name + "-hold", update, full_page=False))
-                    if check != "visual":
-                        errors.extend(f"{name}-hold: {issue}" for issue in page.evaluate(AUDIT))
-                    page.keyboard.press("Escape")
-                    page.keyboard.up("Space")
-                    control.blur()
-                    expect(control).to_have_attribute("aria-pressed", pressed)
-                    print("Audited", name + "-hold", flush=True)
             if route != "/" and check != "accessibility":
                 check_article_fade(page, route)
         page.close()

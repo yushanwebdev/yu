@@ -34,6 +34,13 @@ function reveal(choice: string) {
     return;
   }
   transition?.skipTransition();
+  // Center the reveal on YU, which moves to the right on article pages.
+  for (const animation of tools.getAnimations({ subtree: true })) animation.finish();
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty("--yu-origin", `${x}px ${y}px`);
+  root.style.setProperty("--yu-radius", Math.ceil(radius) + "px");
   root.classList.add("yu-reveal");
   const current = document.startViewTransition(apply);
   transition = current;
@@ -59,6 +66,7 @@ window.addEventListener("storage", event => {
 });
 customElements.whenDefined("ui-toggle").then(() => {
   restore();
-  bindFloatingYU(tools, button);
+  theme.hidden = false;
   tools.hidden = false;
+  bindFloatingYU(tools, button);
 });

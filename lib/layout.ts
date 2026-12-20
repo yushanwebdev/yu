@@ -7,7 +7,7 @@ export const forward = html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="tr
 
 export async function layout(ctx: PageContext, title: string, description: string, body: Html, intro?: Html) {
   const reading = ctx.route !== "/";
-  const hold = reading ? { "data-return": ctx.href("/#writing"), "aria-keyshortcuts": "ArrowLeft" } : {};
+  const chevron = html`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 4.25 7.5 12l7.75 7.75"/></svg>`;
   const [icons, mark, signature] = await Promise.all(
     ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment)
   );
@@ -48,19 +48,18 @@ ${ctx.assets}
 <body id="top"${attrs({"data-reading": reading})}>
 <a class="skip" href="${reading ? "#article" : "#writing"}">${reading ? "Skip to article" : "Skip to writing"}</a>
 ${icons}
-<header class="yu-nav" data-phase="rest" hidden>
-  <ui-toggle>
-    <button type="button" class="yu-orb" aria-label="Dark mode" aria-describedby="yu-tip"${attrs(hold)}>
-      <span class="yu-mark" aria-hidden="true">${mark}</span>
-      ${reading ? html`<svg class="ico yu-return" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
-      <svg class="yu-ring" aria-hidden="true" viewBox="0 0 100 100">
-        <circle class="yu-track" cx="50" cy="50" r="47"/>
-        <circle class="yu-sweep" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="100"/>
-      </svg>` : null}
-    </button>
-  </ui-toggle>
-  <span id="yu-tip" class="yu-tip">${reading ? "Hold to go back" : "Tap to switch theme"}</span>
-  ${reading ? html`<span class="sr" role="status"></span>` : null}
+<header class="yu-nav"${attrs({ hidden: !reading })}>
+  <div class="yu-carrier">
+    <span class="yu-cap" aria-hidden="true"></span>
+    ${reading
+      ? html`<a class="yu-back" href="${ctx.href("/#writing")}" aria-label="Back to Writing">${chevron}</a>`
+      : html`<span class="yu-back" aria-hidden="true">${chevron}</span>`}
+    <ui-toggle hidden>
+      <button type="button" class="yu-orb" aria-label="Dark mode">
+        <span class="yu-mark" aria-hidden="true">${mark}</span>
+      </button>
+    </ui-toggle>
+  </div>
 </header>
 ${reading ? html`<span class="progress" aria-hidden="true"></span>` : null}
 ${intro ? html`${intro}<div class="reading">${body}${footer}</div>` : html`${body}${footer}`}

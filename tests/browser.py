@@ -15,6 +15,7 @@ def check(browser, origin, js):
     page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
     find = page.locator
     control = page.get_by_role("button", name="Dark mode", exact=True)
+    back = page.get_by_role("link", name="Back to Writing")
     for route in ["/", "/finding-font/", "/tedx-colombo-2025/"]:
         page.goto(origin + route)
         page.evaluate("document.fonts.ready")
@@ -23,9 +24,19 @@ def check(browser, origin, js):
             expect(control).to_have_attribute("aria-pressed", "false")
             expect(control.locator(".yu-mark")).to_have_css("opacity", "1")
             expect(find("header button")).to_have_count(1)
-            expect(find("header a, #menu, .return")).to_have_count(0)
+            expect(find("#menu, .return, .yu-tip, .yu-ring")).to_have_count(0)
+            expect(find(".yu-nav")).to_have_css("width", "60px" if route == "/" else "110px")
+            expect(control).to_have_css("width", "60px")
         else:
-            expect(find(".yu-nav")).to_be_hidden()
+            expect(control).to_have_count(0)
+        if route == "/":
+            expect(back).to_have_count(0)
+        else:
+            assert back.evaluate("el => el.href") == origin + "/#writing"
+            expect(back).to_be_visible()
+            if js:
+                expect(back).to_have_css("width", "50px")
+                assert back.bounding_box()["x"] + 50 == control.bounding_box()["x"]
         for width in (320, 390, 480, 481, 740, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
@@ -84,9 +95,7 @@ def check(browser, origin, js):
         control.press("Enter")
         expect(control).to_have_attribute("aria-pressed", "true")
         expect(find("html")).to_have_attribute("data-theme", "graphite-dark")
-        expect(find(".yu-tip")).to_have_text("Hold to go back")
-        expect(find(".yu-tip")).to_have_css("opacity", "1")
-        expect(find(".yu-tip")).to_have_css("opacity", "0")
+        expect(page).to_have_url(origin + "/finding-font/")
         dial = page.get_by_role("slider", name="Monospace amount")
         dial.press("PageUp")
         expect(dial).to_have_attribute("aria-valuenow", "35")
@@ -127,60 +136,30 @@ def check(browser, origin, js):
         }""")
         control.click()
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
-        expect(find(".yu-tip")).to_have_css("opacity", "1")
         assert page.evaluate("window.pulses") == [8]
         find("button.shot").first.click()
         expect(find(".zoom:visible img")).to_have_attribute("src", find("button.shot img").first.evaluate("img=>img.src"))
         page.keyboard.press("Escape")
         page.set_viewport_size({"width": 390, "height": 844})
-        header = find(".yu-nav")
-        # Cancelling a hold must also consume the browser's following click.
-        box = control.bounding_box()
-        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-        page.mouse.move(x, y)
-        page.mouse.down()
-        expect(header).to_have_attribute("data-phase", "ready")
-        expect(find(".yu-caption")).to_have_count(0)
-        expect(find(".yu-tip")).to_have_css("opacity", "0")
-        expect(find(".yu-return")).to_have_css("opacity", "1")
-        page.mouse.move(x + 65, y)
-        page.mouse.up()
-        assert page.evaluate("window.pulses") == [8, 18]
+        # The two actions stay independent even when a user holds YU.
+        control.click(delay=680)
+        expect(control).to_have_attribute("aria-pressed", "true")
         expect(page).to_have_url(origin + "/tedx-colombo-2025/")
+        assert page.evaluate("window.pulses") == [8, 8]
+        control.press("Space")
         expect(control).to_have_attribute("aria-pressed", "false")
-        control.focus()
-        # Deliver an early release after the ready frame, as on a busy main thread.
-        control.evaluate("""button => {
-          const down = new KeyboardEvent('keydown', {key: ' ', bubbles: true});
-          button.dispatchEvent(down);
-          const up = new KeyboardEvent('keyup', {key: ' ', bubbles: true});
-          Object.defineProperty(up, 'timeStamp', {value: down.timeStamp + 380});
-          window.releaseEarly = () => button.dispatchEvent(up);
-        }""")
-        expect(header).to_have_attribute("data-phase", "ready")
-        page.evaluate("window.releaseEarly()")
-        expect(header).to_have_attribute("data-phase", "short")
-        expect(control).to_have_attribute("aria-pressed", "false")
-        page.keyboard.down("Space")
-        expect(header).to_have_attribute("data-phase", "ready")
-        page.keyboard.press("Escape")
-        page.keyboard.up("Space")
-        expect(header).to_have_attribute("data-phase", "rest")
-        expect(control).to_have_attribute("aria-pressed", "false")
-        assert page.evaluate("window.pulses") == [8, 18]
+        assert page.evaluate("window.pulses") == [8, 8]
         page.evaluate("Object.defineProperty(navigator, 'vibrate', {value: undefined})")
-        page.mouse.move(x, y)
-        page.mouse.down()
-        expect(header).to_have_attribute("data-phase", "ready")
-        page.mouse.up()
-        expect(page).to_have_url(origin + "/#writing")
+    back.click()
+    expect(page).to_have_url(origin + "/#writing")
+    expect(find("#writing h2")).to_be_in_viewport()
+    if js:
         expect(control).to_have_attribute("aria-pressed", "false")
+        expect(find(".yu-nav")).to_have_css("width", "60px")
         control.click()
-        expect(find(".yu-nav")).to_have_attribute("data-phase", "rest")
-        expect(control.locator(".yu-mark")).to_have_css("opacity", "1")
         expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
         find('[data-item=font] a.piece').click()
-        control.press("ArrowLeft")
+        back.press("Enter")
         expect(page).to_have_url(origin + "/#writing")
         expect(control).to_have_attribute("aria-pressed", "true")
     page.goto(origin + "/#about")
