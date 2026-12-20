@@ -40,6 +40,9 @@ def check_cover_flow(browser, origin):
     active = page.locator('.covers [aria-pressed=true]')
     expect(active).to_have_accessible_name("Finding Font")
     page.evaluate("document.fonts.ready")
+    # Raw CDP input skips Playwright's actionability checks. Wait for the
+    # #writing scroll to settle on a tappable cover before measuring it.
+    active.tap(trial=True)
     center = active.bounding_box()
     x, y = center["x"] + center["width"] / 2, center["y"] + center["height"] / 2
     session = page.context.new_cdp_session(page)
