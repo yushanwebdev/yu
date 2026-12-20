@@ -24,7 +24,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<script>
+<script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
   try {
     const saved = localStorage.getItem("yu.finish");
@@ -32,6 +32,19 @@ export async function layout(ctx: PageContext, title: string, description: strin
       document.documentElement.dataset.theme = saved;
     }
   } catch {}
+
+  // Select the arrival motion before first paint. Reloads, history restores
+  // and links between articles already have the right shape.
+  if (document.referrer && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+    const from = new URL(document.referrer);
+    const home = new URL(document.currentScript.dataset.home, location.href);
+    if (from.origin === location.origin && from.pathname !== location.pathname) {
+      if (from.pathname === home.pathname) document.documentElement.dataset.yuArrival = "expand";
+      else if (location.pathname === home.pathname && location.hash === "#writing") {
+        document.documentElement.dataset.yuArrival = "collapse";
+      }
+    }
+  }
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
@@ -48,13 +61,13 @@ ${ctx.assets}
 <body id="top"${attrs({"data-reading": reading})}>
 <a class="skip" href="${reading ? "#article" : "#writing"}">${reading ? "Skip to article" : "Skip to writing"}</a>
 ${icons}
-<header class="yu-nav"${attrs({ hidden: !reading })}>
+<header class="yu-nav">
   <div class="yu-carrier">
     <span class="yu-cap" aria-hidden="true"></span>
     ${reading
       ? html`<a class="yu-back" href="${ctx.href("/#writing")}" aria-label="Back to Writing">${chevron}</a>`
       : html`<span class="yu-back" aria-hidden="true">${chevron}</span>`}
-    <ui-toggle hidden>
+    <ui-toggle inert>
       <button type="button" class="yu-orb" aria-label="Dark mode">
         <span class="yu-mark" aria-hidden="true">${mark}</span>
       </button>

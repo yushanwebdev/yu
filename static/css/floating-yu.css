@@ -6,7 +6,7 @@
  width:var(--size);height:var(--size);color:light-dark(#160f0a,#fff8ef);
  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
 }
-[data-reading] .yu-nav:has(ui-toggle:not([hidden])){width:calc(var(--size) + var(--extra))}
+[data-reading] .yu-nav{width:calc(var(--size) + var(--extra))}
 .yu-carrier{
  position:absolute;inset:0;border-radius:999px;isolation:isolate;
  box-shadow:0 11px 22px -6px #2b080065,0 3px 5px #2a0b003d,0 0 0 1px #30110929
@@ -40,8 +40,12 @@ span.yu-back{opacity:0;pointer-events:none}
 .yu-mark svg{display:block;width:100%}
 .yu-nav svg{pointer-events:none;filter:drop-shadow(0 .6px 0 light-dark(#fff8,#0006))}
 .yu-nav :focus-visible{outline:2px solid currentColor;outline-offset:-4px}
-.yu-nav:has(ui-toggle[hidden]) .yu-back{width:100%}
-.yu-nav:has(ui-toggle[hidden]) .ico{translate:none}
+@media(scripting:none){
+ .yu-nav,.yu-nav ui-toggle{display:none}
+ [data-reading] .yu-nav{display:block;width:var(--size)}
+ .yu-back{width:100%}
+ .yu-back .ico{translate:none}
+}
 .yu-nav :is(.yu-back,.yu-orb):before{
  content:"";position:absolute;inset:6px;border-radius:inherit;background:currentColor;opacity:0;
  transform:scale(.75);pointer-events:none
@@ -52,6 +56,17 @@ span.yu-back{opacity:0;pointer-events:none}
  .yu-nav :is(a,button):hover:not(:active):before{opacity:.045;transform:none}
 }
 @media(prefers-reduced-motion:no-preference){
+ /* The initial HTML owns the shape. Upgrading ui-toggle only enables input. */
+ [data-yu-arrival=expand] .yu-nav{animation:yu-expand .48s var(--yf-ease)}
+ [data-yu-arrival=collapse] .yu-nav{animation:yu-collapse .48s var(--yf-ease)}
+ [data-yu-arrival=expand] .yu-back{animation:yu-unfold .26s .095s ease-out backwards}
+ [data-yu-arrival=collapse] .yu-back{animation:yu-unfold .115s ease-in reverse}
+ @keyframes yu-expand{from{width:var(--size)}}
+ @keyframes yu-collapse{from{width:calc(var(--size) + var(--extra))}}
+ @keyframes yu-unfold{
+  from{opacity:0;transform:translateX(10px) scale(.78)}
+  to{opacity:1;transform:none}
+ }
  .yu-carrier{transition:transform .32s var(--bounce),box-shadow .28s ease}
  .yu-nav :is(a,button):before{transition:opacity .16s,transform .24s var(--yf-ease)}
  .yu-nav svg{transition:transform .26s var(--bounce)}

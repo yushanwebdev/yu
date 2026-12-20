@@ -66,7 +66,6 @@ window.addEventListener("storage", event => {
 });
 customElements.whenDefined("ui-toggle").then(() => {
   restore();
-  theme.hidden = false;
-  tools.hidden = false;
-  bindFloatingYU(tools, button);
+  bindFloatingYU(tools);
+  theme.inert = false;
 });

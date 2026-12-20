@@ -5,6 +5,35 @@ from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
 
+def check_menu_load(browser, origin):
+    """Hold the SDK until the first paint, then check that upgrading cannot move YU."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="light",
+                            reduced_motion="no-preference", is_mobile=True, has_touch=True)
+    page.add_init_script("localStorage.setItem('yu.finish', 'graphite-dark')")
+    held = []
+    page.route("**/vendor/sdk.min.js", lambda route: held.append(route))
+    nav = page.locator(".yu-nav")
+    mark = nav.locator(".yu-mark")
+    for path, previous, arrival in [
+        ("/", None, None), ("/finding-font/", None, None), ("/tedx-colombo-2025/", None, None),
+        ("/finding-font/", "/", "expand"), ("/tedx-colombo-2025/", "/finding-font/", None),
+        ("/#writing", "/tedx-colombo-2025/", "collapse"),
+    ]:
+        page.goto(origin + path, referer=origin + previous if previous else None, wait_until="commit")
+        expect(mark).to_be_visible()
+        expect(page.locator("html")).to_have_attribute("data-theme", "graphite-dark")
+        assert page.locator("html").get_attribute("data-yu-arrival") == arrival
+        # Any intentional motion must run before the deferred scripts arrive.
+        nav.evaluate("el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))")
+        expect(nav).to_have_css("width", "60px" if path in ("/", "/#writing") else "110px")
+        before = mark.bounding_box()
+        held.pop().continue_()
+        expect(page.get_by_role("button", name="Dark mode")).to_have_attribute("aria-pressed", "true")
+        assert mark.bounding_box() == before, path
+        assert nav.evaluate("el => el.getAnimations({subtree:true}).length") == 0, path
+    page.close()
+
+
 def check(browser, origin, js):
     page = browser.new_page(java_script_enabled=js, reduced_motion="reduce", color_scheme="light",
                             viewport={"width": 1440, "height": 960})
@@ -176,6 +205,7 @@ if __name__ == "__main__":
         origin = server.stdout.readline().split()[-1].rstrip("/")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
+            check_menu_load(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()
