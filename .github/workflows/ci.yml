@@ -328,22 +328,33 @@ jobs:
           script: |
             const repo = context.repo;
             const pr = context.payload.pull_request;
+            // These values become Wrangler arguments. Never interpolate an unchecked ref.
+            const safeRef = /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
             if (pr) {
               const { data } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
-              if (data.state !== 'open' || data.base.ref !== 'main' || data.head.sha !== pr.head.sha) {
+              if (data.state !== 'open' || data.base.ref !== 'main' || data.head.sha !== pr.head.sha ||
+                  data.head.ref !== pr.head.ref) {
                 return core.notice('Skipping a closed, retargeted or superseded pull request.');
               }
-              core.setOutput('branch', 'pr-' + pr.number);
+              const branch = data.head.ref;
+              if (!safeRef.test(branch) || branch.toLowerCase() === 'main') {
+                return core.setFailed('Invalid Pages preview branch.');
+              }
+              core.setOutput('branch', branch);
+              core.setOutput('message', `Preview ${branch} (PR #${pr.number})`);
               core.setOutput('sha', pr.head.sha);
             } else {
               const { data } = await github.rest.repos.getBranch({ ...repo, branch: 'main' });
               if (data.commit.sha !== context.sha) return core.notice('A newer main commit exists.');
               const pulls = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit,
                 { ...repo, commit_sha: context.sha });
-              if (!pulls.some(p => p.merged_at && p.base.ref === 'main' && p.merge_commit_sha === context.sha)) {
-                return core.notice('Skipping a push without a merged PR into main.');
-              }
+              const merged = pulls.find(p => p.merged_at && p.base.ref === 'main' && p.merge_commit_sha === context.sha);
+              if (!merged) return core.notice('Skipping a push without a merged PR into main.');
+              const source = merged.head.ref;
+              const message = source && safeRef.test(source)
+                ? `Merged ${source} (PR #${merged.number})` : `Merged PR #${merged.number}`;
               core.setOutput('branch', 'main');
+              core.setOutput('message', message);
               core.setOutput('sha', context.sha);
             }
 
@@ -375,6 +386,7 @@ jobs:
             pages deploy dist --project-name=personal-space
             --branch=${{ steps.target.outputs.branch }}
             --commit-hash=${{ steps.target.outputs.sha }} --commit-dirty=false
+            --commit-message="${{ steps.target.outputs.message }}"
 
       - name: Verify the published pages
         if: steps.target.outputs.branch != ''
@@ -382,10 +394,16 @@ jobs:
         env:
           DEPLOYMENT: ${{ steps.pages.outputs.deployment-url }}
           BRANCH: ${{ steps.target.outputs.branch }}
+          ALIAS: ${{ steps.pages.outputs.pages-deployment-alias-url }}
         run: |
           [[ "$DEPLOYMENT" =~ ^https://[a-z0-9-]+\.personal-space-and\.pages\.dev/?$ ]]
-          url="https://$BRANCH.personal-space-and.pages.dev"
-          if [[ "$BRANCH" == main ]]; then url=https://yushanweb.dev; fi
+          if [[ "$BRANCH" == main ]]; then
+            url=https://yushanweb.dev
+          else
+            # Pages normalizes Git refs (including slashes) to DNS labels.
+            url=${ALIAS%/}
+            [[ "$url" =~ ^https://[a-z0-9-]+\.personal-space-and\.pages\.dev$ ]]
+          fi
           for path in index.html finding-font/index.html tedx-colombo-2025/index.html sitemap.xml; do
             for attempt in {1..12}; do
               if curl -fsS --max-time 10 "$url/${path%index.html}" -o "$RUNNER_TEMP/live" &&
@@ -415,6 +433,7 @@ jobs:
             const previous = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body.startsWith(marker));
             const body = [
               marker, '### Cloudflare Pages preview',
+              'Source branch `' + pr.head.ref + '`', '',
               `[Open preview](${process.env.URL}) · [Build ${pr.head.sha.slice(0, 7)}](${process.env.DEPLOYMENT})`,
               '', 'The preview updates after each successful CI run.'
             ].join('\n');
