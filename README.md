@@ -40,14 +40,53 @@ SITE_ORIGIN=https://yushanweb.dev npm run build
 
 Publish just the contents of `dist/`. No server runtime, API keys or deployment account is part of the build.
 
-For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip install playwright==1.62.0 Pillow==13.0.0`) and Chromium (`python3 -m playwright install chromium`). After a build run `python3 tests/browser.py`. The script starts its own temporary server and checks both scripted and script-free navigation, responsive layouts, previews, controls and dialogs.
+For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip install -r tests/requirements.txt`) and Chromium (`python3 -m playwright install chromium`). After a build run `python3 tests/browser.py`. The script starts its own temporary server and checks both scripted and script-free navigation, responsive layouts, previews, controls and dialogs.
 
 ## Quality checks
 
 - `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
-- The [size budgets](tests/site.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
+- The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
 - Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
 - Twelve [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
+
+### Pull request checks
+
+[CI](.github/workflows/ci.yml) runs when a PR opens, receives commits, reopens or is edited, and on pushes to `main`. The required `verify` job reads all eleven results. A failure, cancellation or skipped job blocks a successful result. The browser, accessibility, visual and performance jobs download the same build from that run.
+
+| Job | What to run locally |
+| --- | --- |
+| `branch` | `npm run test:branch` |
+| `commits` | `npm run test:commits` after fetching main. CI also checks the PR title. |
+| `typecheck` | `npm run typecheck` |
+| `build` | `npm run build` includes the local type check. CI runs that step separately. |
+| `tests` | `npm run test:unit` covers the site build, dial and Git conventions. |
+| `architecture` | `npm run test:architecture` |
+| `browser` | `python3 tests/browser.py` |
+| `accessibility` | `python3 tests/quality.py --check accessibility` |
+| `visual-regression` | `python3 tests/quality.py --check visual` |
+| `performance` | `npm run test:budgets` and the Lighthouse commands below |
+| `security` | Run the dependency and secret scans below. |
+
+**Performance.** Build first. Use Node 24, Python 3.12 and Chrome or Chromium. Set `CHROME_PATH` if Chrome is outside the usual locations. Lighthouse has its own lockfile so it stays out of ordinary installs.
+
+```sh
+npm ci --prefix tests/performance --ignore-scripts
+python3 tests/performance/lighthouse.py
+```
+
+Lighthouse measures each route once on mobile and desktop using the local static server and normal motion. The job summary shows scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML and JSON in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
+
+**Security.** Use a Python virtual environment for pip-audit and install Gitleaks 8.30.1. CI verifies the Gitleaks archive checksum and checks out full history. Use a full clone for equivalent coverage.
+
+```sh
+npm audit --audit-level=high
+npm audit --prefix tests/performance --audit-level=high
+python3 -m pip install pip-audit==2.10.1
+pip-audit --strict -r tests/requirements.txt
+gitleaks git --redact --no-banner .
+```
+
+High or critical npm advisories, known vulnerabilities in the resolved Python test dependencies, detected secrets and scanner errors fail the job. Dependency audits cover the manifests listed here. Review changes to vendored code separately.
 
 ## Deployment monitoring
 

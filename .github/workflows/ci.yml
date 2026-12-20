@@ -16,11 +16,13 @@ jobs:
     # can be skipped with --no-verify; this job cannot.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       # No `npm ci`: the checker has no dependencies.
@@ -55,40 +57,105 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref_type == 'branch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
+      - *node
       # Branch names are untrusted input: pass them through env, never inline.
       - name: Check branch name
         env:
           BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
         run: node tests/tools/check-branch.ts --name "$BRANCH"
 
-  verify:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - &install
+        run: npm ci --ignore-scripts
+      - run: npm run typecheck
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - *install
+      # Run build itself. The prebuild type check runs in its own parallel job.
+      - run: npm --ignore-scripts run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npm run test:unit
+
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npm run test:architecture
+
+  browser:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *checkout
+      - *node
+      - &site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+          name: site
+          path: dist/
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.62.0 Pillow==13.0.0
-      - run: python -m playwright install --with-deps chromium
+      - &browser-deps
+        run: python -m pip install -r tests/requirements.txt
+      - &chromium
+        run: python -m playwright install --with-deps chromium
       - run: python tests/browser.py
-      - name: Check accessibility and compare visual baselines
-        run: python tests/quality.py
+
+  accessibility:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - *site
+      - *python
+      - *browser-deps
+      - *chromium
+      - run: python tests/quality.py --check accessibility
+
+  visual-regression:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *site
+      - *python
+      - *browser-deps
+      - *chromium
+      - run: python tests/quality.py --check visual
       - name: Save visual differences for review
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -97,3 +164,65 @@ jobs:
           path: test-results/visual/
           if-no-files-found: ignore
           retention-days: 7
+
+  performance:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - *site
+      - *python
+      - run: npm run test:budgets
+      - run: npm ci --prefix tests/performance --ignore-scripts
+      - name: Run Lighthouse on mobile and desktop
+        run: python tests/performance/lighthouse.py
+      - name: Save Lighthouse HTML and JSON
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: test-results/lighthouse/
+          if-no-files-found: error
+          retention-days: 7
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *history
+      - *node
+      - *python
+      - name: Audit site dependencies
+        run: npm audit --audit-level=high
+      - name: Audit Lighthouse dependencies
+        if: ${{ !cancelled() }}
+        run: npm audit --prefix tests/performance --audit-level=high
+      - name: Audit browser test dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit --strict -r tests/requirements.txt
+      - name: Scan Git history for secrets with Gitleaks
+        if: ${{ !cancelled() }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+
+  # Preserve the required status on main. Skipped dependencies must also block merging.
+  verify:
+    if: always()
+    needs: [branch, commits, typecheck, build, tests, architecture, browser, accessibility, visual-regression, performance, security]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key)  \(.value.result)"' <<< "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

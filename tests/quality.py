@@ -62,7 +62,7 @@ def compare(page, name, update):
     return [f"{name}: {reason}, see {REPORT}"]
 
 
-def audit(browser, origin, update):
+def audit(browser, origin, check, update):
     errors = []
     for route in ROUTES:
         page = browser.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 960})
@@ -72,7 +72,8 @@ def audit(browser, origin, update):
         page.locator("#finish").wait_for(state="attached")
         page.wait_for_selector({"/": ".wave-ready", "/finding-font/": ".type-ready",
                                 "/tedx-colombo-2025/": ".reading-ready"}[route])
-        page.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        if check != "visual":
+            page.add_script_tag(path="node_modules/axe-core/axe.min.js")
         for width, height in [(1440, 960), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
             for theme in THEMES:
@@ -86,8 +87,10 @@ def audit(browser, origin, update):
                   }));
                   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 }""")
-                errors.extend(compare(page, name, update))
-                errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
+                if check != "accessibility":
+                    errors.extend(compare(page, name, update))
+                if check != "visual":
+                    errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
         page.close()
     if errors:
@@ -97,14 +100,17 @@ def audit(browser, origin, update):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--update", action="store_true", help="replace local visual baselines")
+    parser.add_argument("--check", choices=["all", "accessibility", "visual"], default="all")
     args = parser.parse_args()
+    if args.update and args.check == "accessibility":
+        parser.error("--update requires visual comparisons")
     server = subprocess.Popen(["node", "vendor/yuweb/src/cli.ts", "serve", "--port", "0"],
                               stdout=subprocess.PIPE, text=True)
     try:
         origin = server.stdout.readline().split()[-1].rstrip("/")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
-            audit(browser, origin, args.update)
+            audit(browser, origin, args.check, args.update)
             browser.close()
     finally:
         server.terminate()
