@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible,select:focus-visible { outline:2px solid va
 .ico { width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none }
 h1,h2,p { margin:0 }
 .shell { width:min(88%,1320px);margin:0 auto;min-height:100svh;display:flex;flex-direction:column }
-header,nav,.finish,.finish span,.intro,footer,.modal-head {display:flex;align-items:center}
+header,nav,.intro,footer,.modal-head {display:flex;align-items:center}
 #navigation,ui-collapsible-trigger,ui-collapsible-panel,ui-toggle {display:contents}
 header { gap:clamp(22px,4vw,60px);min-height:96px;border-bottom:1px solid var(--line);position:relative;font-size:15px }
 .brand { margin-right:auto;min-height:48px }
@@ -30,14 +30,6 @@ nav a[aria-current],nav a:hover {color:var(--ink)}
 nav a[aria-current] {font-weight:575}
 nav a[aria-current]::after {content:'';position:absolute;bottom:6px;left:0;width:100%;height:1px;background:currentColor}
 #count {font-size:13px;font-variation-settings:"MONO" 1}
-.finish {position:relative;font-size:14px}
-.finish span {gap:0;position:absolute;pointer-events:none;left:1px}
-.finish i {width:13px;height:13px;background:var(--ink);border-radius:50%;box-shadow:0 0 0 1.5px var(--paper)}
-.finish i+i {background:var(--yf-surface);margin-left:-3px}
-.finish i:last-child {background:var(--accent)}
-.finish select {appearance:none;padding:0 22px 0 43px;width:181px}
-.finish option {background:var(--paper)}
-.finish svg {width:16px;position:absolute;right:0;pointer-events:none}
 main {padding:clamp(48px,6vw,94px) 0 clamp(62px,8vw,112px)}
 .intro {justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:clamp(28px,3.3vw,56px)}
 h1 {font-size:clamp(42px,5.75vw,86px);font-weight:530;line-height:1.13;outline:none;text-wrap:balance}
@@ -113,9 +105,6 @@ ui-toast button:focus-visible {outline-color:currentColor;outline-offset:-1px}
 ui-toast-action button {font-weight:560;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:940px) {
  .shell {width:91%} .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
- .finish select {width:48px;padding:0;color:transparent}
- .finish option {color:var(--ink)}
- .finish svg {right:-5px}
 }
 @media(max-width:740px) {
  header {min-height:76px;gap:22px}

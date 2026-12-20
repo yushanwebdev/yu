@@ -1,19 +1,23 @@
 import { required } from "./dom.js";
 
-const theme = required<HTMLSelectElement>("#finish");
+const tools = required(".tools");
+const theme = required("ui-toggle", tools);
+const button = required("button", theme);
 const root = document.documentElement;
 const system = matchMedia("(prefers-color-scheme: dark)");
 const key = "yu.finish";
 
 // Without an override CSS follows the device, even when scripts are disabled.
 function syncControl() {
-  theme.value = root.dataset.theme ?? (system.matches ? "graphite-dark" : "graphite-light");
+  const dark = root.dataset.theme ? root.dataset.theme === "graphite-dark" : system.matches;
+  theme.pressed = dark;
+  button.title = dark ? "Switch to Graphite Light" : "Switch to Graphite Dark";
 }
 
 function restore() {
   try {
     const saved = localStorage.getItem(key);
-    if (saved && [...theme.options].some(option => option.value === saved)) {
+    if (saved === "graphite-light" || saved === "graphite-dark") {
       root.dataset.theme = saved;
     } else {
       delete root.dataset.theme;
@@ -22,9 +26,11 @@ function restore() {
   syncControl();
 }
 
-theme.addEventListener("change", () => {
-  root.dataset.theme = theme.value;
-  try { localStorage.setItem(key, theme.value); } catch { /* In-page only. */ }
+theme.addEventListener("pressedchange", event => {
+  const choice = event.detail.value ? "graphite-dark" : "graphite-light";
+  root.dataset.theme = choice;
+  syncControl();
+  try { localStorage.setItem(key, choice); } catch { /* In-page only. */ }
 });
 system.addEventListener("change", syncControl);
 window.addEventListener("pageshow", event => {
@@ -33,5 +39,7 @@ window.addEventListener("pageshow", event => {
 window.addEventListener("storage", event => {
   if (event.key === key || event.key === null) restore();
 });
-restore();
-theme.closest("label")!.hidden = false;
+customElements.whenDefined("ui-toggle").then(() => {
+  restore();
+  tools.hidden = false;
+});

@@ -9,7 +9,7 @@
 :root{--paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2)}
 html{scroll-padding-top:110px}
 body{font-size:16px;font-family:var(--yf-body-family),Arial,sans-serif;font-weight:var(--yf-body-weight)}
-nav a,nav a:visited,#menu,.motion,.finish #finish,footer a,ui-dialog-content a{
+nav a,nav a:visited,#menu,.motion,footer a,ui-dialog-content a{
  font-family:var(--yf-action-family),sans-serif;font-weight:var(--yf-action-weight)
 }
 ui-dialog-title,.block h2,.split h2,.block article .piece .title{
@@ -31,10 +31,38 @@ nav a:hover,#menu:hover{background:color-mix(in srgb,currentColor 7%,transparent
 nav a[aria-current]:after{left:14px;right:14px;bottom:5px;width:auto;background:var(--accent);height:2px}
 .tools{gap:0;margin:0}
 .tools:before,nav:before{content:"";height:21px;border-left:1px solid var(--rule);margin-right:4px}
-.finish #finish{width:48px;padding:0;color:transparent}
-.finish span{left:5px}
-.finish span i{width:14px;height:14px;box-shadow:0 0 0 3px var(--dock),0 0 0 4px var(--hair)}
-.finish .ico{right:5px}
+/* Graphite. The YU dot sits behind the selected glyph. */
+.appearance{padding:0 8px;border-radius:14px}
+.orbit{
+ display:grid;grid-template:24px / 24px 24px;gap:3px;place-items:center;
+ padding:3px;position:relative;isolation:isolate;border-radius:100px;
+ background:color-mix(in srgb,var(--ink) 7%,transparent);
+ box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 2px #0001,0 1px #ffffff14;
+}
+.orbit:before{
+ content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;
+ background:var(--accent);border-radius:50%;z-index:-1;
+ box-shadow:inset 0 1px 1px #ffffff47,inset 0 -1px 1px #6a1d002b,0 1px 3px #47160035;
+}
+.orbit svg{
+ width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;
+ stroke-linejoin:round;color:var(--muted)
+}
+.appearance[aria-pressed=true] .orbit:before{transform:translateX(27px)}
+.appearance[aria-pressed=true] .night,.appearance[aria-pressed=false] .day{color:var(--yf-onAccent)}
+.appearance:focus-visible{outline:none}
+.appearance:focus-visible .orbit{outline:2px solid var(--yf-focus);outline-offset:3px}
+@media(hover:hover){.appearance:hover .orbit{background:color-mix(in srgb,var(--ink) 11%,transparent)}}
+@media(prefers-reduced-motion:no-preference){
+ .orbit:before{transition:transform 290ms var(--yf-ease)}
+ .orbit svg,.orbit,header:before,body,nav a,#menu,.hero p,.place,.profile blockquote,.piece .title,.bio p,.reader p{
+  transition:background-color var(--step),color var(--step),border-color var(--step)
+ }
+}
+@media(forced-colors:active){
+ .orbit{outline:1px solid ButtonText}
+ .orbit:before{outline:2px solid Highlight}
+}
 /* Full-bleed signal, transitioning into a narrow editorial column. */
 .hero{display:block;min-height:0;padding:0;isolation:isolate}
 .field{position:relative;height:clamp(360px,min(34vw,54svh),570px);isolation:isolate}

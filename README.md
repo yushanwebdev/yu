@@ -8,7 +8,7 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
 
-The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion starts the wave paused and disables the initial parallax.
+The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. The sun and moon button in every header switches between the two themes. The orange dot marks the active theme. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion disables the slide and initial parallax and starts the wave paused.
 
 ## Run locally
 

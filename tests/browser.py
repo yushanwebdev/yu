@@ -14,10 +14,16 @@ def check(browser, origin, js):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
     find = page.locator
+    control = page.get_by_role("button", name="Dark mode", exact=True)
     for route in ["/", "/finding-font/", "/tedx-colombo-2025/"]:
         page.goto(origin + route)
         page.evaluate("document.fonts.ready")
         expect(find("h1")).to_be_visible()
+        if js:
+            expect(control).to_have_attribute("aria-pressed", "false")
+            expect(control.locator(".orbit")).to_be_visible()
+        else:
+            expect(find(".tools")).to_be_hidden()
         for width in (320, 390, 480, 481, 740, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
@@ -30,14 +36,12 @@ def check(browser, origin, js):
             else:
                 expect(find("a.shot:visible")).to_have_count(7)
     page.goto(origin + "/")
-    control = find("#finish")
     for scheme, background in [("light", "rgb(248, 247, 243)"), ("dark", "rgb(14, 14, 14)")]:
         page.emulate_media(color_scheme=scheme)
         expect(find("body")).to_have_css("background-color", background)
         if js:
-            expect(control).to_have_value("graphite-" + scheme)
-        else:
-            expect(control).to_be_hidden()
+            expect(control).to_have_attribute("aria-pressed", str(scheme == "dark").lower())
+            assert page.evaluate("localStorage.getItem('yu.finish')") is None
     if js:
         expect(find(".place time")).to_have_attribute("datetime", re.compile(r"^\d{2}:\d{2}$"))
         expect(find("#second")).to_have_attribute("transform", re.compile(r"^rotate\("))
@@ -45,13 +49,18 @@ def check(browser, origin, js):
         find(".motion").click()
         expect(find(".motion")).to_have_text("Pause")
         find(".motion").click()
-        expect(control.locator("option")).to_have_text(["Graphite Light", "Graphite Dark"])
-        control.select_option("graphite-light")
+        expect(control).to_have_attribute("aria-pressed", "true")
+        control.press("Space")
+        expect(control).to_have_attribute("aria-pressed", "false")
+        expect(find(".motion")).to_have_text("Play")
+        assert control.locator(".orbit").evaluate(
+            "el => getComputedStyle(el, '::before').transitionDuration") == "0s"
         page.emulate_media(color_scheme="light")
         page.emulate_media(color_scheme="dark")
         expect(find("body")).to_have_css("background-color", "rgb(248, 247, 243)")
         page.reload()
-        expect(control).to_have_value("graphite-light")
+        expect(control).to_have_attribute("aria-pressed", "false")
+        expect(find("html")).to_have_attribute("data-theme", "graphite-light")
         find("#writing h2").focus()
         page.keyboard.press("Tab")
         expect(find("[data-item=expo] a.piece .cover")).to_be_visible()
@@ -70,6 +79,9 @@ def check(browser, origin, js):
     expect(find("h1")).to_contain_text("Finding Font")
     if js:
         expect(find("html")).to_have_attribute("data-theme", "graphite-light")
+        control.press("Enter")
+        expect(control).to_have_attribute("aria-pressed", "true")
+        expect(find("html")).to_have_attribute("data-theme", "graphite-dark")
         dial = page.get_by_role("slider", name="Monospace amount")
         dial.press("PageUp")
         expect(dial).to_have_attribute("aria-valuenow", "35")
@@ -101,6 +113,9 @@ def check(browser, origin, js):
     find(".next-story").click()
     expect(find("h1")).to_contain_text("TEDx Colombo 2025")
     if js:
+        expect(control).to_have_attribute("aria-pressed", "true")
+        control.click()
+        expect(find("html")).to_have_attribute("data-theme", "graphite-light")
         find("button.shot").first.click()
         expect(find(".zoom:visible img")).to_have_attribute("src", find("button.shot img").first.evaluate("img=>img.src"))
         page.keyboard.press("Escape")
@@ -108,7 +123,8 @@ def check(browser, origin, js):
     expect(page).to_have_url(origin + "/#writing")
     page.set_viewport_size({"width": 390, "height": 844})
     if js:
-        control.select_option("graphite-dark")
+        expect(control).to_have_attribute("aria-pressed", "false")
+        control.click()
         expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
         find("#menu").click()
     find("nav a[href='#about']").click()

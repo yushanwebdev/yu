@@ -61,14 +61,21 @@ ${icons}
 <header>
   <a class="brand" href="${reading ? ctx.href("/") : "#top"}" aria-label="Yushan Fernando, home">${mark}</a>
   ${navigation(ctx, reading)}
-  <div class="tools">
-    <label class="finish" hidden>
-      <span aria-hidden="true"><i></i></span>
-      <select id="finish" aria-label="Colour theme" autocomplete="off">
-        <option value="graphite-light">Graphite Light</option>
-        <option value="graphite-dark">Graphite Dark</option>
-      </select>${icon("down")}
-    </label>
+  <div class="tools" hidden>
+    <ui-toggle>
+      <button type="button" class="appearance" aria-label="Dark mode">
+        <span class="orbit" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="day">
+            <circle cx="12" cy="12" r="4.25"/>
+            <path d="M12 2v2.3M12 19.7V22M2 12h2.3M19.7 12H22M4.93 4.93l1.62 1.62m10.9 10.9 1.62 1.62M4.93 19.07l1.62-1.62m10.9-10.9 1.62-1.62"/>
+          </svg>
+          <svg viewBox="0 0 24 24" class="night">
+            <path d="M20.8 14.36A9.06 9.06 0 0 1 9.64 3.2 9 9 0 1 0 20.8 14.36Z"/>
+            <path stroke="none" fill="currentColor" d="M17 2.3C17.65 5.6 18.2 6.15 21.5 6.8 18.2 7.45 17.65 8 17 11.3 16.35 8 15.8 7.45 12.5 6.8 15.8 6.15 16.35 5.6 17 2.3Z"/>
+          </svg>
+        </span>
+      </button>
+    </ui-toggle>
   </div>
   ${reading ? html`<span class="progress" aria-hidden="true"></span>` : null}
 </header>
