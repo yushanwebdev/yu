@@ -1,4 +1,4 @@
-/* Extend the YU collection's nav, article, finish, Dialog and Toast parts. */
+/* Extend the YU collection's nav, article, Dialog and Toast parts. */
 :root{--paper:#f8f7f3;--wrap:min(87.5%,1400px);--rule:color-mix(in srgb,currentColor 24%,transparent)}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{min-width:280px}
@@ -21,10 +21,7 @@ nav a:hover{text-decoration:underline}
 #savedLink .ico{width:22px;height:22px}
 #savedLink:has(span:not([hidden])) .ico{fill:currentColor}
 #count{position:absolute;right:0;top:0;display:grid;place-items:center;border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:600;background:var(--accent);color:var(--yf-onAccent)}
-.finish #finish{padding:0 24px 0 21px;color:var(--ink);font-weight:490;min-height:48px;min-width:48px;width:153px}
-.finish .ico,#menu .ico{width:16px;height:16px;right:0}
-.finish span i{width:11px;height:11px;box-shadow:inset 0 0 0 1px #0001}
-.finish option{color:var(--ink)}
+#menu .ico{width:16px;height:16px;right:0}
 .hero{display:grid;grid-template-columns:53% 47%;align-items:center;position:relative;min-height:clamp(570px,48vw,790px);padding:clamp(58px,5.8vw,105px) 0}
 .lead{position:relative;z-index:1}
 .place{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.5;font-weight:475}
@@ -162,7 +159,6 @@ body.saved footer{margin-top:64px}
  .mini-type b{font-size:21px}
 }
 @media(max-width:505px){
- .finish #finish{padding:0 18px 0 17px;width:129px;font-size:12px}
  .tools{gap:2px}
  header{gap:9px}
  .essays article{--thumb:62px}
@@ -177,7 +173,6 @@ body.saved footer{margin-top:64px}
  .byline{flex:1 0 100%;justify-content:start}
 }
 @media(max-width:379px){
- .finish #finish{width:48px;padding:0;color:transparent}
  .mini-type{grid-template-columns:1fr 90px}
  .mini-type b{font-size:17px}
  .lead p{font-size:16px}

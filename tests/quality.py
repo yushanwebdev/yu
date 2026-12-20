@@ -7,7 +7,7 @@ from shutil import which
 import subprocess
 
 from PIL import Image, ImageChops
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASELINES = Path("tests/visual")
 REPORT = Path("test-results/visual")
@@ -31,8 +31,8 @@ async () => {
 """
 
 
-def compare(page, name, update):
-    shot = page.screenshot(full_page=True, animations="disabled", caret="hide")
+def compare(page, name, update, *, full_page=True):
+    shot = page.screenshot(full_page=full_page, animations="disabled", caret="hide")
     full = Image.open(BytesIO(shot)).convert("RGB")
     # Downsample to reduce sensitivity to antialiasing and CPU differences.
     width = 360 if full.width > 600 else 195
@@ -62,6 +62,34 @@ def compare(page, name, update):
     return [f"{name}: {reason}, see {REPORT}"]
 
 
+def check_article_fade(page, route):
+    """Sample the cover seam during both transitions, independent of machine speed."""
+    page.emulate_media(reduced_motion="no-preference")
+    cover = page.locator(".front").bounding_box()
+    edge = round(cover["y"] + cover["height"])
+    for direction in ("dark", "light"):
+        page.locator(".appearance").evaluate("""button => {
+          button.click();
+          const transitions = document.getAnimations().filter(a => a instanceof CSSTransition);
+          const background = transitions.find(a => a.effect.target === document.body &&
+                                                 a.transitionProperty === 'background-color');
+          if (!background) throw Error('Missing article background transition');
+          const time = background.effect.getTiming().duration * 0.2;
+          for (const animation of transitions) {
+            animation.pause();
+            animation.currentTime = time;
+          }
+        }""")
+        # The last cover pixel should already blend into the page below it.
+        strip = page.screenshot(clip={"x": page.viewport_size["width"] // 2, "y": edge - 1,
+                                      "width": 1, "height": 3})
+        pixels = Image.open(BytesIO(strip)).convert("RGB")
+        above, below = pixels.getpixel((0, 0)), pixels.getpixel((0, 2))
+        assert max(abs(a - b) for a, b in zip(above, below)) <= 8, (route, direction, above, below)
+        page.evaluate("document.getAnimations().forEach(a => a.finish())")
+    page.emulate_media(reduced_motion="reduce")
+
+
 def audit(browser, origin, check, update):
     errors = []
     for route in ROUTES:
@@ -69,7 +97,8 @@ def audit(browser, origin, check, update):
         page.clock.set_fixed_time(datetime(2026, 1, 1, 7, 4, 30, tzinfo=timezone.utc))
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(origin + route)
-        page.locator("#finish").wait_for(state="attached")
+        control = page.get_by_role("button", name="Dark mode", exact=True)
+        expect(control).to_be_visible()
         page.wait_for_selector({"/": ".wave-ready", "/finding-font/": ".type-ready",
                                 "/tedx-colombo-2025/": ".reading-ready"}[route])
         if check != "visual":
@@ -78,7 +107,11 @@ def audit(browser, origin, check, update):
             page.set_viewport_size({"width": width, "height": height})
             for theme in THEMES:
                 name = f"{route.strip('/') or 'home'}-{width}-{theme}"
-                page.select_option("#finish", theme)
+                pressed = str(theme == "graphite-dark").lower()
+                if control.get_attribute("aria-pressed") != pressed:
+                    control.click()
+                expect(control).to_have_attribute("aria-pressed", pressed)
+                page.mouse.move(0, 0)
                 page.evaluate("""async () => {
                   await document.fonts.ready;
                   await Promise.all([...document.images].filter(i => i.src).map(i => {
@@ -92,6 +125,21 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
+                if route == "/" and width == 390:
+                    page.evaluate("document.getElementById('writing').scrollIntoView({behavior:'instant'})")
+                    menu = page.locator("#menu")
+                    menu.click()
+                    expect(page.locator("nav a[aria-current]")).to_have_attribute("href", "#writing")
+                    page.mouse.move(0, 0)
+                    if check != "accessibility":
+                        errors.extend(compare(page, name + "-menu", update, full_page=False))
+                    if check != "visual":
+                        errors.extend(f"{name}-menu: {issue}" for issue in page.evaluate(AUDIT))
+                    print("Audited", name + "-menu", flush=True)
+                    menu.click()
+                    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+            if route != "/" and check != "accessibility":
+                check_article_fade(page, route)
         page.close()
     if errors:
         raise SystemExit("\n".join(errors))

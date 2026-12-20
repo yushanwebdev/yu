@@ -8,7 +8,7 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
 
-The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion starts the wave paused and disables the initial parallax.
+The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. The sun and moon button in every header switches between the two themes. The orange dot marks the active theme. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion disables the slide and initial parallax and starts the wave paused.
 
 ## Run locally
 
@@ -46,8 +46,8 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 - `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
 - The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
-- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
-- Twelve [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
+- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations plus the expanded mobile menu in both themes against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
+- Fourteen [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the expanded homepage menu at Writing. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
 
 ### Pull request checks
 

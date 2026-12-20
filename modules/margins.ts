@@ -3,7 +3,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches;
 reduced.addEventListener('change', () => { paused = reduced.matches; positionFragments(); });
 document.addEventListener('visibilitychange', positionFragments);
-document.querySelector('ui-toggle')?.addEventListener('pressedchange', e => {
+document.querySelector<HTMLElement>('.transport ui-toggle')?.addEventListener('pressedchange', e => {
   paused = e.detail.value;
   positionFragments();
 });

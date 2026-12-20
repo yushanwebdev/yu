@@ -7,7 +7,7 @@ import { required } from "./dom.js";
  const context=canvas.getContext('2d');
  if(!context)return;
  const g=context;
- const toggle=required('ui-toggle');
+ const toggle=required('ui-toggle',required('.transport'));
  const button=required<HTMLButtonElement>('.motion',toggle);
  const label=required('b',button);
  document.documentElement.classList.add('wave-ready');
