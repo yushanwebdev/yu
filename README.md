@@ -8,7 +8,7 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
 
-The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. The sun and moon button in every header switches between the two themes. The orange dot marks the active theme. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion disables the slide and initial parallax and starts the wave paused.
+The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. Tap the floating YU button to change themes. On an article, hold until the orange ring fills and release to return to Writing. Move away or press Escape to cancel. With YU focused, press Left Arrow to return immediately or hold Space for the same gesture. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion disables the circular reveal and initial parallax and starts the wave paused.
 
 ## Run locally
 
@@ -46,8 +46,8 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 - `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
 - The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
-- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations plus the expanded mobile menu in both themes against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
-- Fourteen [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the expanded homepage menu at Writing. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
+- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations plus the mobile article hold state in both themes against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
+- Fourteen [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the hold feedback on Finding Font. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
 
 ### Pull request checks
 
@@ -121,7 +121,7 @@ The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch
 - `lib/content.ts` defines the article metadata. `routes/[slug].ts` builds the two essays. `routes/index.ts` assembles the homepage.
 - `lib/layout.ts` and `lib/writing.ts` share the shell, footer, article links and previews. Use `ctx.href` for internal links.
 - `art/` contains the inline artwork. `static/` contains local fonts, CSS, images and UI SDK browser bundles. `modules/` contains optional client enhancements.
-- The framework generates the HTML and emits page modules. The YU styles define the visual design. UI SDK supplies dialog, collapsible menu, toggle and drag behaviour.
+- The framework generates the HTML and emits page modules. The YU styles define the visual design. UI SDK supplies dialog, toggle and drag behaviour.
 
 ## Framework and asset sources
 

@@ -9,11 +9,6 @@ html:not(.wave-ready) .field{
 }
 .scene{position:relative}
 .talk a.shot{display:block}
-@media(max-width:740px){
- #navigation:not(:defined) #menu{display:none}
- #navigation:not(:defined) nav{display:flex;background:transparent}
- #navigation:not(:defined) nav a{padding-inline:8px;font-size:14px}
-}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html:not(.type-ready) .dial-hint, .type-ready .type-comparison{display:none}
 .type-comparison{margin:2rem 0;font:550 clamp(28px,6vw,48px)/1.4 Recursive,sans-serif}

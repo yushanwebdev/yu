@@ -21,9 +21,11 @@ def check(browser, origin, js):
         expect(find("h1")).to_be_visible()
         if js:
             expect(control).to_have_attribute("aria-pressed", "false")
-            expect(control.locator(".orbit")).to_be_visible()
+            expect(control.locator(".yu-mark")).to_have_css("opacity", "1")
+            expect(find("header button")).to_have_count(1)
+            expect(find("header a, #menu, .return")).to_have_count(0)
         else:
-            expect(find(".tools")).to_be_hidden()
+            expect(find(".yu-nav")).to_be_hidden()
         for width in (320, 390, 480, 481, 740, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
@@ -53,8 +55,8 @@ def check(browser, origin, js):
         control.press("Space")
         expect(control).to_have_attribute("aria-pressed", "false")
         expect(find(".motion")).to_have_text("Play")
-        assert control.locator(".orbit").evaluate(
-            "el => getComputedStyle(el, '::before').transitionDuration") == "0s"
+        assert control.evaluate(
+            "el => getComputedStyle(el).transitionDuration") == "0s"
         page.emulate_media(color_scheme="light")
         page.emulate_media(color_scheme="dark")
         expect(find("body")).to_have_css("background-color", "rgb(248, 247, 243)")
@@ -119,45 +121,52 @@ def check(browser, origin, js):
         find("button.shot").first.click()
         expect(find(".zoom:visible img")).to_have_attribute("src", find("button.shot img").first.evaluate("img=>img.src"))
         page.keyboard.press("Escape")
-    find(".return").click()
-    expect(page).to_have_url(origin + "/#writing")
-    page.set_viewport_size({"width": 390, "height": 844})
-    if js:
+        page.set_viewport_size({"width": 390, "height": 844})
+        header = find(".yu-nav")
+        # Cancelling a hold must also consume the browser's following click.
+        box = control.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        expect(header).to_have_attribute("data-phase", "ready")
+        page.mouse.move(x + 65, y)
+        page.mouse.up()
+        expect(page).to_have_url(origin + "/tedx-colombo-2025/")
         expect(control).to_have_attribute("aria-pressed", "false")
-        control.click()
-        expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
-        menu = find("#menu")
-        current = find("nav a[aria-current=location]")
-        menu.click()
-        expect(current).to_have_attribute("href", "#writing")
-        expect(find("#sections")).to_be_visible()
-        assert page.evaluate("""document.querySelector('#sections').getBoundingClientRect().bottom
-                             <= document.querySelector('header').getBoundingClientRect().bottom""")
-        control.click()
+        control.focus()
+        # Deliver an early release after the ready frame, as on a busy main thread.
+        control.evaluate("""button => {
+          const down = new KeyboardEvent('keydown', {key: ' ', bubbles: true});
+          button.dispatchEvent(down);
+          const up = new KeyboardEvent('keyup', {key: ' ', bubbles: true});
+          Object.defineProperty(up, 'timeStamp', {value: down.timeStamp + 380});
+          window.releaseEarly = () => button.dispatchEvent(up);
+        }""")
+        expect(header).to_have_attribute("data-phase", "ready")
+        page.evaluate("window.releaseEarly()")
+        expect(header).to_have_attribute("data-phase", "short")
         expect(control).to_have_attribute("aria-pressed", "false")
-        expect(menu).to_have_attribute("aria-expanded", "true")
+        page.keyboard.down("Space")
+        expect(header).to_have_attribute("data-phase", "ready")
         page.keyboard.press("Escape")
-        expect(menu).to_be_focused()
-        expect(find("#sections")).to_be_hidden()
-        menu.click()
-        page.mouse.click(10, 258)
-        expect(find("#sections")).to_be_hidden()
-        menu.click()
-    find("nav a[href='#about']").click()
-    expect(page).to_have_url(origin + "/#about")
-    if js:
-        expect(find("#sections")).to_be_hidden()
-        menu.click()
-        expect(current).to_have_attribute("href", "#about")
-        menu.click()
-        # A manual scroll changes the active section even with #about in the URL.
-        page.evaluate("document.getElementById('writing').scrollIntoView({behavior:'instant'})")
-        menu.click()
-        expect(current).to_have_attribute("href", "#writing")
-        page.set_viewport_size({"width": 768, "height": 844})
-        expect(menu).to_be_hidden()
-        expect(find("#sections")).to_be_visible()
-        expect(current).to_have_attribute("href", "#about")
+        page.keyboard.up("Space")
+        expect(header).to_have_attribute("data-phase", "rest")
+        expect(control).to_have_attribute("aria-pressed", "false")
+        page.mouse.move(x, y)
+        page.mouse.down()
+        expect(header).to_have_attribute("data-phase", "ready")
+        page.mouse.up()
+        expect(page).to_have_url(origin + "/#writing")
+        expect(control).to_have_attribute("aria-pressed", "false")
+        control.click()
+        expect(control.locator(".yu-mark")).to_have_css("opacity", "1")
+        expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
+        find('[data-item=font] a.piece').click()
+        control.press("ArrowLeft")
+        expect(page).to_have_url(origin + "/#writing")
+        expect(control).to_have_attribute("aria-pressed", "true")
+    page.goto(origin + "/#about")
+    expect(find("#about h2")).to_be_in_viewport()
     assert not errors, errors
     print("Passed with JavaScript", "enabled" if js else "disabled")
     page.close()

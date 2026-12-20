@@ -65,10 +65,18 @@ def compare(page, name, update, *, full_page=True):
 def check_article_fade(page, route):
     """Sample the cover seam during both transitions, independent of machine speed."""
     page.emulate_media(reduced_motion="no-preference")
+    # Check the native circular reveal, then exercise the fallback for older browsers.
+    if page.evaluate("Boolean(document.startViewTransition)"):
+        for theme in ("graphite-dark", "graphite-light"):
+            page.locator(".yu-orb").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            page.wait_for_function("!document.documentElement.classList.contains('yu-reveal')")
+            expect(page.locator(".yu-mark")).to_have_css("opacity", "1")
+        page.evaluate("document.startViewTransition = undefined")
     cover = page.locator(".front").bounding_box()
     edge = round(cover["y"] + cover["height"])
     for direction in ("dark", "light"):
-        page.locator(".appearance").evaluate("""button => {
+        page.locator(".yu-orb").evaluate("""button => {
           button.click();
           const transitions = document.getAnimations().filter(a => a instanceof CSSTransition);
           const background = transitions.find(a => a.effect.target === document.body &&
@@ -87,6 +95,7 @@ def check_article_fade(page, route):
         above, below = pixels.getpixel((0, 0)), pixels.getpixel((0, 2))
         assert max(abs(a - b) for a, b in zip(above, below)) <= 8, (route, direction, above, below)
         page.evaluate("document.getAnimations().forEach(a => a.finish())")
+    page.evaluate("delete document.startViewTransition")
     page.emulate_media(reduced_motion="reduce")
 
 
@@ -125,19 +134,19 @@ def audit(browser, origin, check, update):
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
-                if route == "/" and width == 390:
-                    page.evaluate("document.getElementById('writing').scrollIntoView({behavior:'instant'})")
-                    menu = page.locator("#menu")
-                    menu.click()
-                    expect(page.locator("nav a[aria-current]")).to_have_attribute("href", "#writing")
-                    page.mouse.move(0, 0)
+                if route == "/finding-font/" and width == 390:
+                    control.focus()
+                    page.keyboard.down("Space")
+                    expect(page.locator(".yu-nav")).to_have_attribute("data-phase", "ready")
                     if check != "accessibility":
-                        errors.extend(compare(page, name + "-menu", update, full_page=False))
+                        errors.extend(compare(page, name + "-hold", update, full_page=False))
                     if check != "visual":
-                        errors.extend(f"{name}-menu: {issue}" for issue in page.evaluate(AUDIT))
-                    print("Audited", name + "-menu", flush=True)
-                    menu.click()
-                    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+                        errors.extend(f"{name}-hold: {issue}" for issue in page.evaluate(AUDIT))
+                    page.keyboard.press("Escape")
+                    page.keyboard.up("Space")
+                    control.blur()
+                    expect(control).to_have_attribute("aria-pressed", pressed)
+                    print("Audited", name + "-hold", flush=True)
             if route != "/" and check != "accessibility":
                 check_article_fade(page, route)
         page.close()

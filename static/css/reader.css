@@ -1,13 +1,8 @@
 /* Keep a single finish control and footer across routes. */
 #writing a.piece{text-decoration:none}
-.return,.progress,[data-reading] :is(.hero,.reading main,.syntax,#navigation){display:none}
-[data-reading] .return{display:inline-flex;min-height:48px;text-decoration:none;padding:0 14px;border-radius:10px;font:500 15px/1.3 var(--yf-action-family),sans-serif}
-.return:hover,.reset:hover,.shot:focus-visible{background:var(--hover)}
-.return .ico{width:17px}
-[data-reading] .progress{position:absolute;display:block;bottom:0;height:2px;left:16px;right:16px;transform-origin:0 50%;transform:scaleX(0);background:var(--accent)}
-[data-reading] .return:before{content:'';height:21px;width:1px;background:var(--rule);position:absolute;left:72px}
-[data-reading] .brand{margin:0}
-[data-reading] header{gap:10px}
+.progress,[data-reading] :is(.hero,.reading main,.syntax){display:none}
+.reset:hover,.shot:focus-visible{background:var(--hover)}
+[data-reading] .progress{position:fixed;display:block;top:0;height:2px;inset-inline:0;z-index:4;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--accent)}
 [data-reading] footer.bound{width:min(88%,680px)}
 .reader{padding:0;--read:min(88%,680px);--spark:#ffb47a}
 .reader article{container-type:normal}
@@ -111,8 +106,6 @@ ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;b
  .specimen .yu-adjust output{font-size:11px}
  .stage-type{grid-template-columns:minmax(0,1fr) 31%}
  .edit-hint{font-size:12px}
- [data-reading] .return:before{left:62px}
- [data-reading] .tools:before{display:block}
 }
 @media(max-width:620px){
  .talk{grid-template-columns:1fr;gap:19px;padding:28px 0;border-top:none}

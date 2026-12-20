@@ -1,0 +1,98 @@
+/* Shared Graphite button and article hold feedback. */
+.yu-nav{
+ position:fixed;z-index:5;left:50%;top:max(21px,env(safe-area-inset-top));transform:translateX(-50%);
+ width:64px;height:64px;isolation:isolate;
+ -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+ --plate:light-dark(#fcfbf7,#211f1c);--lift:0 1px 2px #34100322,0 6px 19px #2409002e;
+ --lit:light-dark(#fffefa,#585451);--rim:light-dark(#bda690,#151414);
+ --yu-mark-ink:light-dark(#160f0a,#fff8ef);
+ --shine:light-dark(#fffcf7b3,#ffffff12);--orange:light-dark(#ec4e06,#ff6423)
+}
+.yu-orb{
+ position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;
+ isolation:isolate;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;color:var(--yu-mark-ink);--accent:var(--orange);
+ background:conic-gradient(from 55deg,var(--rim),var(--lit) 19%,var(--rim) 31%,var(--lit) 47%,var(--rim) 53%,var(--lit) 74%,var(--rim) 94%);
+ box-shadow:0 10px 23px -4px #2a0b005c,0 3px 5px #2a0b0038,0 0 0 1px #2b180e30,inset 0 1.1px #ffffffaa,inset 0 -1px #1609044f;
+ transform-origin:50% 55%;will-change:transform;
+}
+.yu-orb *{pointer-events:none}
+.yu-orb:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.yu-orb:before,.yu-orb:after{content:"";position:absolute;inset:1.5px;border-radius:inherit;z-index:-1}
+.yu-orb:before{
+ background:radial-gradient(ellipse 96% 80% at var(--x,28%) var(--y,-7%),var(--shine),transparent),
+  linear-gradient(155deg,light-dark(#fffdf7,#41403f),light-dark(#f6ece0,#212121) 54%,light-dark(#eedaca,#161514));
+ box-shadow:inset 0 1px 1px #ffffff75,inset 0 -2px 2px #250d001b,inset 0 0 0 1px #ffffff1a
+}
+.yu-orb:after{
+ inset:5px;
+ box-shadow:0 -1px 1px #16090025,0 1px 1px #ffffff40,0 0 0 .6px light-dark(#8e684530,#0007),
+  inset 0 1px 1px #fff3,inset 0 -2px 9px light-dark(#e3c0a238,#1609014a);
+ background:linear-gradient(145deg,light-dark(#fffcf8,#383735),light-dark(#f8f3ed,#1c1b1b))
+}
+.yu-orb>svg,.yu-mark{display:block;position:absolute}
+.yu-mark svg{display:block;width:100%}
+.yu-orb .yu-mark{width:48%;height:auto;translate:-1% 1%;filter:drop-shadow(0 .7px 0 light-dark(#fff9,#0009))}
+.yu-orb .yu-return{width:41%;height:41%;opacity:0;transform:translateX(5px) scale(.72);stroke-width:2.1}
+.yu-orb .yu-ring{width:123%;height:123%;max-width:none;overflow:visible;transform:rotate(-36deg);opacity:0;fill:none}
+.yu-ring .yu-track{stroke:light-dark(#fff9,#ffefe459);stroke-width:3}
+.yu-ring .yu-sweep{stroke:var(--orange);stroke-linecap:round;stroke-width:3.8;filter:drop-shadow(0 0 1.4px #7426007d)}
+[data-phase=press] .yu-orb,[data-phase=fill] .yu-orb{transform:scale(.934);box-shadow:0 2px 6px #36130064,0 0 0 1px #24150833,inset 0 1px #fff7}
+.yu-nav:is([data-phase=fill],[data-phase=ready]) .yu-ring{opacity:1}
+.yu-nav[data-phase=ready] .yu-mark{opacity:0;transform:scale(.74)}
+.yu-nav[data-phase=ready] .yu-return{opacity:1;transform:none}
+.yu-caption{
+ position:absolute;right:calc(100% + 17px);top:50%;transform:translate(10px,-50%) scale(.94);transform-origin:right center;
+ display:flex;align-items:center;gap:6px;opacity:0;white-space:nowrap;pointer-events:none;
+ background:var(--plate);color:var(--ink);font:600 14px/1 var(--yf-action-family),sans-serif;
+ padding:9px 12px;border-radius:30px;box-shadow:var(--lift);letter-spacing:0
+}
+.yu-caption .ico{width:16px;height:16px;color:var(--orange)}
+.yu-nav:is([data-phase=fill],[data-phase=ready]) .yu-caption{opacity:1;transform:translate(0,-50%)}
+.yu-nav[data-phase=ready] .yu-caption{background:#ff6728;color:#170f0a}
+.yu-nav[data-phase=ready] .yu-caption .ico{color:inherit}
+.yu-tip{
+ position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);
+ font:500 13px/1.4 var(--yf-action-family),sans-serif;white-space:nowrap;color:var(--ink);pointer-events:none;opacity:0;
+ padding:7px 13px;background:var(--plate);border-radius:24px;box-shadow:var(--lift)
+}
+.yu-nav[data-phase=short] .yu-tip,.yu-nav[data-phase=rest] ui-toggle:has(:focus-visible)~.yu-tip{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover){
+ .yu-nav[data-phase=rest] ui-toggle:has(:hover)~.yu-tip{opacity:1;transform:translate(-50%,0);transition-delay:.6s}
+ .yu-nav[data-phase=rest] .yu-orb:hover{transform:translateY(-1.5px) scale(1.026)}
+}
+@media(max-width:350px){
+ .yu-caption{right:calc(100% + 14px);font-size:13px;padding:9px 8px;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .yu-nav .yu-orb{transition:transform .25s cubic-bezier(.2,1.48,.45,1),box-shadow .22s ease}
+ .yu-nav[data-phase=press] .yu-orb{transition-duration:.105s}
+ .yu-nav .yu-orb>svg,.yu-mark,.yu-tip,.yu-caption{
+  transition:opacity .14s ease,transform .22s var(--yf-ease),background-color .15s ease,color .15s ease
+ }
+ .yu-nav[data-phase=ready] .yu-orb{animation:yu-detent .32s var(--yf-ease)}
+ @keyframes yu-detent{0%{transform:scale(.935)}48%{transform:scale(1.06)}100%{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+ .yu-nav[data-phase] .yu-orb{transform:none}
+ .yu-nav[data-phase=fill] .yu-sweep{opacity:0}
+}
+@media(forced-colors:active){
+ .yu-orb{border:1px solid ButtonText}
+ .yu-sweep{stroke:Highlight}
+}
+/* Keep YU above the reveal. Other theme changes use the ordinary page fade. */
+@media(prefers-reduced-motion:no-preference){
+ .yu-reveal body{--theme-fade:0s}
+ .yu-reveal .yu-nav{view-transition-name:yu-button}
+ .yu-reveal::view-transition{pointer-events:none}
+ .yu-reveal::view-transition-old(root),.yu-reveal::view-transition-new(root),
+ .yu-reveal::view-transition-group(yu-button),.yu-reveal::view-transition-new(yu-button){
+  animation:none;mix-blend-mode:normal
+ }
+ .yu-reveal::view-transition-old(yu-button){display:none}
+ .yu-reveal::view-transition-new(root){animation:yu-reveal 460ms cubic-bezier(.35,.02,.18,1)}
+ @keyframes yu-reveal{
+  from{clip-path:circle(0 at 50% max(53px,calc(env(safe-area-inset-top) + 32px)))}
+  to{clip-path:circle(115vmax at 50% max(53px,calc(env(safe-area-inset-top) + 32px)))}
+ }
+}

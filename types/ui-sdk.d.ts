@@ -1,6 +1,5 @@
 // Public surface used from the locally bundled UI SDK scripts.
 interface HTMLElementTagNameMap {
-  "ui-collapsible": HTMLElement & { open: boolean };
   "ui-toggle": HTMLElement & { pressed: boolean };
 }
 
