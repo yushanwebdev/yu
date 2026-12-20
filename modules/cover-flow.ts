@@ -11,7 +11,7 @@ export function coverFlow(root: HTMLElement) {
   const meter = required(".position", root);
   const count = links.length;
   let current = 0;
-  let swiped = false;
+  let handled = false;
 
   const cards = links.map((link, index) => {
     const card = document.createElement("button");
@@ -19,7 +19,8 @@ export function coverFlow(root: HTMLElement) {
     card.setAttribute("aria-label", required(".title", link).textContent.trim());
     card.append(required(".cover", link));
     card.onclick = event => {
-      if (swiped && event.detail) return;
+      // Ignore a synthesized click after a gesture, preserving keyboard activation.
+      if (handled && event.detail) return;
       if (current === index) link.click();
       else select(index);
     };
@@ -53,12 +54,12 @@ export function coverFlow(root: HTMLElement) {
     if (onTitle) links[current].focus({ preventScroll: true });
   });
 
-  // Capture on the pressed cover to preserve native taps. Vertical gestures
+  // Capture on the pressed cover so a swipe may leave its bounds. Vertical gestures
   // stay with the page and cancel the pointer instead of advancing the deck.
   let start: PointerEvent | undefined;
   stage.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0) return;
-    swiped = false;
+    handled = false;
     start = event;
     (event.target as Element).setPointerCapture(event.pointerId);
   };
@@ -67,9 +68,19 @@ export function coverFlow(root: HTMLElement) {
     if (!start || start.pointerId !== event.pointerId) return;
     const x = event.clientX - start.clientX;
     const y = event.clientY - start.clientY;
+    const duration = event.timeStamp - start.timeStamp;
     start = undefined;
-    swiped = Math.abs(x) > 35 && Math.abs(x) > Math.abs(y);
-    if (swiped) select(current + (x < 0 ? 1 : -1));
+    if (Math.abs(x) > 35 && Math.abs(x) > Math.abs(y)) {
+      handled = true;
+      select(current + (x < 0 ? 1 : -1));
+    } else if (event.pointerType === "touch") {
+      // Chromium can suppress the click immediately after a swipe. Complete
+      // short stationary taps here, without opening on a drag or long press.
+      handled = true;
+      if (duration < 500 && Math.hypot(x, y) < 10 && event.target instanceof HTMLButtonElement) {
+        event.target.click();
+      }
+    }
   };
 
   meter.style.setProperty("--count", String(count));

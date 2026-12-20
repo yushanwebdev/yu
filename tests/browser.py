@@ -171,7 +171,9 @@ def check(browser, origin, js):
         find(".captions .next").click()
         expect(title).to_have_text("TEDx Colombo 2025")
         side = find('.covers [data-pos="1"]')
-        side.click(position={"x": side.evaluate("el => el.offsetWidth * .8"), "y": 50})
+        # Use the visible, transformed width of the tilted card.
+        bounds = side.bounding_box()
+        side.click(position={"x": bounds["width"] * .75, "y": bounds["height"] / 2})
         expect(title).to_have_text("Why I gave Expo a second chance")
         expect(active.locator("img")).to_have_attribute("src", "assets/yu-expo.webp")
         expect(active).to_have_css("transition-duration", "0s")
