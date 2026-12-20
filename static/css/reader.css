@@ -11,6 +11,16 @@
  height:clamp(380px,32vw,515px);position:relative;overflow:hidden;isolation:isolate;
  mask-image:linear-gradient(black var(--fade-start,76%),transparent)
 }
+/* Give the reveal contrast near YU while leaving the lower cover fade intact. */
+.reader .front:after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ color:light-dark(#fff0d62b,#100b0966);
+ background:linear-gradient(currentColor 18%,transparent 68%)
+}
+.typesheet:after{z-index:-1}
+@media(prefers-reduced-motion:no-preference){
+ .reader .front:after{transition:color var(--theme-fade)}
+}
 .typesheet{background:radial-gradient(ellipse 68% 106% at 40% 12%,var(--hot),var(--mid) 42%,transparent 97%)}
 .typesheet:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) center top/34px 34px,linear-gradient(var(--grid) 1px,transparent 1px) center top/34px 34px;mask-image:linear-gradient(#000,transparent)}
 .draft{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);height:78%;width:auto;overflow:visible;color:#fff2d8}

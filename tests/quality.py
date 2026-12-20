@@ -67,9 +67,31 @@ def check_article_fade(page, route):
     page.emulate_media(reduced_motion="no-preference")
     # Check the native circular reveal, then exercise the fallback for older browsers.
     if page.evaluate("Boolean(document.startViewTransition)"):
+        # Freeze the first part of the reveal before it reaches the article text.
+        page.evaluate("""() => {
+          const start = document.startViewTransition.bind(document);
+          document.startViewTransition = update => {
+            const transition = start(update);
+            window.earlyReveal = transition.ready.then(() => {
+              const reveal = document.getAnimations().find(a => a.animationName === 'yu-reveal');
+              reveal.pause();
+              reveal.currentTime = 80;
+              return reveal.ready.then(() => true);
+            });
+            return transition;
+          };
+        }""")
+        # Sample the artwork to the left of the capsule, clear of its own crossfade.
+        probe = {"x": page.viewport_size["width"] // 2 - 115, "y": 46, "width": 12, "height": 10}
         for theme in ("graphite-dark", "graphite-light"):
+            before = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
             page.locator(".yu-orb").click()
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            page.evaluate("window.earlyReveal")
+            early = Image.open(BytesIO(page.screenshot(clip=probe))).convert("RGB")
+            delta = ImageChops.difference(before, early).convert("L").getextrema()
+            assert delta[0] >= 16, (route, theme, "cover unchanged at 80 ms", delta)
+            page.evaluate("document.getAnimations().find(a => a.animationName === 'yu-reveal').finish()")
             page.wait_for_function("!document.documentElement.classList.contains('yu-reveal')")
             expect(page.locator(".yu-mark")).to_have_css("opacity", "1")
             # The theme action is offset to the right inside the capsule.

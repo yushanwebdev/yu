@@ -68,6 +68,8 @@ span.yu-back{opacity:0;pointer-events:none}
  .yu-reveal::view-transition-old(root),.yu-reveal::view-transition-new(root),
  .yu-reveal::view-transition-group(yu-button){animation:none;mix-blend-mode:normal}
  .yu-reveal::view-transition-new(root){animation:yu-reveal 510ms cubic-bezier(.35,.02,.18,1)}
+ /* Clear the opaque part of article covers earlier, then ease out over the text. */
+ .yu-reveal:has(body[data-reading])::view-transition-new(root){animation-timing-function:cubic-bezier(.25,.18,.31,1)}
  .yu-reveal::view-transition-old(yu-button),.yu-reveal::view-transition-new(yu-button){animation-duration:200ms}
  @keyframes yu-reveal{
   from{clip-path:circle(0 at var(--yu-origin))}
