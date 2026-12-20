@@ -85,6 +85,8 @@ jobs:
       - *install
       # Run build itself. The prebuild type check runs in its own parallel job.
       - run: npm --ignore-scripts run build
+        env:
+          SITE_ORIGIN: https://yushanweb.dev
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -192,7 +194,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Only this job can comment. It never checks out or runs the site's code.
+  # Report measurements without checking out the site.
   lighthouse-comment:
     needs: performance
     if: >-
@@ -295,3 +297,129 @@ jobs:
         run: |
           jq -r 'to_entries[] | "\(.key)  \(.value.result)"' <<< "$RESULTS"
           jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+
+  cloudflare:
+    name: Cloudflare ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    needs: [verify, lighthouse-comment]
+    # On main the comment job is skipped. Never give fork or Dependabot runs the deploy token.
+    if: >-
+      !cancelled() && needs.verify.result == 'success' &&
+      github.repository == 'yushanwebdev/yu' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' && github.base_ref == 'main' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        needs.lighthouse-comment.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: pages-${{ github.event.pull_request.number || 'production' }}
+      cancel-in-progress: false
+    steps:
+      # No checkout or build here. Upload only the files tested earlier in this run.
+      - *node
+      - *site
+      - name: Select the current PR or merged main commit
+        id: target
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const repo = context.repo;
+            const pr = context.payload.pull_request;
+            if (pr) {
+              const { data } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
+              if (data.state !== 'open' || data.base.ref !== 'main' || data.head.sha !== pr.head.sha) {
+                return core.notice('Skipping a closed, retargeted or superseded pull request.');
+              }
+              core.setOutput('branch', 'pr-' + pr.number);
+              core.setOutput('sha', pr.head.sha);
+            } else {
+              const { data } = await github.rest.repos.getBranch({ ...repo, branch: 'main' });
+              if (data.commit.sha !== context.sha) return core.notice('A newer main commit exists.');
+              const pulls = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit,
+                { ...repo, commit_sha: context.sha });
+              if (!pulls.some(p => p.merged_at && p.base.ref === 'main' && p.merge_commit_sha === context.sha)) {
+                return core.notice('Skipping a push without a merged PR into main.');
+              }
+              core.setOutput('branch', 'main');
+              core.setOutput('sha', context.sha);
+            }
+
+      - name: Check static release and credentials
+        if: steps.target.outputs.branch != ''
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          test -s dist/index.html && test -s dist/sitemap.xml || exit 1
+          if [[ -e dist/_worker.js || -e dist/_worker.bundle || -e dist/functions ]]; then
+            echo "::error::Only static Pages releases are supported."
+            exit 1
+          fi
+          if [[ "$HAS_TOKEN" != true ]]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN to Actions secrets with Cloudflare Pages Edit permission, then rerun the failed job."
+            exit 1
+          fi
+
+      - name: Deploy verified site to Pages
+        id: pages
+        if: steps.target.outputs.branch != ''
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: '2b64345ed2c250069b97b77a3914efdc'
+          wranglerVersion: '4.176.0'
+          packageManager: npm
+          command: >-
+            pages deploy dist --project-name=personal-space
+            --branch=${{ steps.target.outputs.branch }}
+            --commit-hash=${{ steps.target.outputs.sha }} --commit-dirty=false
+
+      - name: Verify the published pages
+        if: steps.target.outputs.branch != ''
+        id: live
+        env:
+          DEPLOYMENT: ${{ steps.pages.outputs.deployment-url }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+        run: |
+          [[ "$DEPLOYMENT" =~ ^https://[a-z0-9-]+\.personal-space-and\.pages\.dev/?$ ]]
+          url="https://$BRANCH.personal-space-and.pages.dev"
+          if [[ "$BRANCH" == main ]]; then url=https://yushanweb.dev; fi
+          for path in index.html finding-font/index.html tedx-colombo-2025/index.html sitemap.xml; do
+            for attempt in {1..12}; do
+              if curl -fsS --max-time 10 "$url/${path%index.html}" -o "$RUNNER_TEMP/live" &&
+                 cmp -s "$RUNNER_TEMP/live" "dist/$path"; then break; fi
+              if [[ "$attempt" == 12 ]]; then echo "::error::Failed to verify $url/$path"; exit 1; fi
+              sleep 5
+            done
+          done
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "[Visit website]($url) · [Exact deployment]($DEPLOYMENT)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the PR preview link
+        if: github.event_name == 'pull_request' && steps.live.outputs.url != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          URL: ${{ steps.live.outputs.url }}
+          DEPLOYMENT: ${{ steps.pages.outputs.deployment-url }}
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const repo = context.repo;
+            const { data } = await github.rest.pulls.get({ ...repo, pull_number: pr.number });
+            if (data.state !== 'open' || data.head.sha !== pr.head.sha) return;
+            const issue = { ...repo, issue_number: pr.number };
+            const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
+            const marker = '<!-- yu-cloudflare-preview -->';
+            const previous = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body.startsWith(marker));
+            const body = [
+              marker, '### Cloudflare Pages preview',
+              `[Open preview](${process.env.URL}) · [Build ${pr.head.sha.slice(0, 7)}](${process.env.DEPLOYMENT})`,
+              '', 'The preview updates after each successful CI run.'
+            ].join('\n');
+            if (previous) {
+              await github.rest.issues.updateComment({ ...repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...issue, body });
+            }
