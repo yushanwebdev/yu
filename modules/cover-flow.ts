@@ -3,8 +3,9 @@ import { required } from "./dom.js";
 // Enhance the existing article links. Keep the same artwork and destinations
 // in both layouts, including the new-tab behaviour of the guest post.
 export function coverFlow(root: HTMLElement) {
-  const links = [...root.querySelectorAll<HTMLAnchorElement>("a.piece")];
-  if (links.length < 3) return;
+  const articles = [...root.querySelectorAll<HTMLElement>("article[data-type=writing]")];
+  const links = articles.map(article => required<HTMLAnchorElement>("a.piece", article));
+  if (links.length < 3) { return; }
   const stage = required(".covers", root);
   const previous = required<HTMLButtonElement>(".previous", root);
   const next = required<HTMLButtonElement>(".next", root);
@@ -21,9 +22,9 @@ export function coverFlow(root: HTMLElement) {
     card.append(required(".cover", link));
     card.onclick = event => {
       // Ignore a synthesized click after a gesture, preserving keyboard activation.
-      if (handled && event.detail) return;
-      if (current === index) link.click();
-      else select(index);
+      if (handled && event.detail) { return; }
+      if (current === index) { link.click(); }
+      else { select(index); }
     };
     stage.append(card);
     return card;
@@ -42,7 +43,7 @@ export function coverFlow(root: HTMLElement) {
       card.style.setProperty("--orbit", ((count === 3 ? i - steps : pos) * 120) + "deg");
       card.dataset.pos = String(pos);
       card.setAttribute("aria-pressed", String(pos === 0));
-      links[i].parentElement!.hidden = pos !== 0;
+      articles[i].hidden = pos !== 0;
     });
     meter.style.setProperty("--position", String(current));
   }
@@ -50,28 +51,28 @@ export function coverFlow(root: HTMLElement) {
   previous.onclick = () => select(current - 1);
   next.onclick = () => select(current + 1);
   root.addEventListener("keydown", event => {
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.altKey || event.metaKey || event.ctrlKey) { return; }
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") { return; }
     event.preventDefault();
     const onCover = stage.contains(document.activeElement);
     const onTitle = document.activeElement === links[current];
     select(current + (event.key === "ArrowRight" ? 1 : -1));
-    if (onCover) cards[current].focus({ preventScroll: true });
-    if (onTitle) links[current].focus({ preventScroll: true });
+    if (onCover) { cards[current].focus({ preventScroll: true }); }
+    if (onTitle) { links[current].focus({ preventScroll: true }); }
   });
 
   // Capture on the pressed cover so a swipe may leave its bounds. Vertical gestures
   // stay with the page and cancel the pointer instead of advancing the deck.
   let start: PointerEvent | undefined;
   stage.onpointerdown = event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) { return; }
     handled = false;
     start = event;
-    (event.target as Element).setPointerCapture(event.pointerId);
+    event.target.setPointerCapture(event.pointerId);
   };
   stage.onpointercancel = () => { start = undefined; };
   stage.onpointerup = event => {
-    if (!start || start.pointerId !== event.pointerId) return;
+    if (!start || start.pointerId !== event.pointerId) { return; }
     const x = event.clientX - start.clientX;
     const y = event.clientY - start.clientY;
     const duration = event.timeStamp - start.timeStamp;

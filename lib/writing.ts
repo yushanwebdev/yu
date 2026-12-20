@@ -1,5 +1,7 @@
-import { html, type PageContext } from "#yuweb";
-import { guestPost, pathFor, type Story } from "./content.ts";
+import { html } from "#yuweb";
+import type { PageContext } from "#yuweb";
+import { guestPost, pathFor } from "./content.ts";
+import type { Story } from "./content.ts";
 import { forward, icon } from "./layout.ts";
 
 function cover(ctx: PageContext, story: Story) {

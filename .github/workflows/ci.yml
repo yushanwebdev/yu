@@ -77,6 +77,14 @@ jobs:
         run: npm ci --ignore-scripts
       - run: npm run typecheck
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npm run lint
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -295,7 +303,7 @@ jobs:
   # Preserve the required status on main. Skipped dependencies must also block merging.
   verify:
     if: always()
-    needs: [branch, commits, typecheck, build, tests, architecture, browser, accessibility, visual-regression, performance, security]
+    needs: [branch, commits, typecheck, lint, build, tests, architecture, browser, accessibility, visual-regression, performance, security]
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed

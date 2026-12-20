@@ -5,7 +5,7 @@ import { required } from "./dom.js";
 (()=>{
  const canvas=required<HTMLCanvasElement>('.field canvas');
  const context=canvas.getContext('2d');
- if(!context)return;
+ if(!context) { return; }
  const g=context;
  const toggle=required('ui-toggle',required('.transport'));
  const button=required<HTMLButtonElement>('.motion',toggle);
@@ -14,8 +14,8 @@ import { required } from "./dom.js";
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const rows=87,steps=220,stride=steps+1,ys=new Float32Array(rows*stride);
  let seed=9774;
- const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
- const dust=Array.from({length:11200},(_,i)=>{
+ const random=()=>((seed=(Math.imul(1_664_525,seed)+1_013_904_223)>>>0)/4_294_967_296);
+ const dust=Array.from({length:11_200},(_,i)=>{
    const u=random(),row=Math.floor(random()*rows);
    return {u,row,offset:(random()+random()+random()-1.5)*(.006+.117*random()**4),
      size:.45+random()**3*1.38,bright:i%6===0};
@@ -30,28 +30,28 @@ import { required } from "./dom.js";
    Math.exp(-.5*((i/steps-j/(weights.length-1))*14)**2)));
  function predict(f: Float32Array){
    let sum=0;
-   for(let j=0;j<weights.length;j++)sum+=weights[j]*f[j];
+   for(let j=0;j<weights.length;j++) { sum+=weights[j]*f[j]; }
    return sum;
  }
  function learn(u: number,target: number){
    const f=features[Math.round(u*steps)];
    let norm=0;
-   for(const v of f)norm+=v*v;
+   for(const v of f) { norm+=v*v; }
    // One normalized gradient step, without retaining the pointer path.
    const correction=.32*(target-predict(f))/norm;
-   for(let j=0;j<weights.length;j++)weights[j]+=correction*f[j];
+   for(let j=0;j<weights.length;j++) { weights[j]+=correction*f[j]; }
  }
  function relax(dt: number){
    const decay=Math.exp(-dt*1.8),ease=1-Math.exp(-dt*12);
-   for(let j=0;j<weights.length;j++)weights[j]*=decay;
-   for(let i=0;i<stride;i++)bend[i]+=(.16*Math.tanh(predict(features[i]))-bend[i])*ease;
+   for(let j=0;j<weights.length;j++) { weights[j]*=decay; }
+   for(let i=0;i<stride;i++) { bend[i]+=(.16*Math.tanh(predict(features[i]))-bend[i])*ease; }
  }
  function midline(u: number){
    const a=(u-.5)*(w<680?5.4:7.7),sway=t*.38;
    return .55+.142*sin(a+.53*sin(sway+.7)+.39*x)+.058*sin(a*1.81-sway*.72+.16)+.055*y;
  }
  function draw(){
-   if(!w||!h)return;
+   if(!w||!h) { return; }
    const colors=['#ff5717','#ffbe75','#fff1d9','#ff6319','#ff4300'];
    g.clearRect(0,0,w,h);
    const grad=g.createLinearGradient(0,0,w,0);
@@ -78,7 +78,7 @@ import { required } from "./dom.js";
    }
    function strand(j: number){
      g.beginPath();
-     for(let i=0;i<=steps;i++)g.lineTo(start+waveWidth*i/steps,ys[j*stride+i]);
+     for(let i=0;i<=steps;i++) { g.lineTo(start+waveWidth*i/steps,ys[j*stride+i]); }
      g.stroke();
    }
    g.globalCompositeOperation='lighter';
@@ -110,9 +110,9 @@ import { required } from "./dom.js";
  const moving = new Set<HTMLButtonElement>();
  const covers = document.querySelector<HTMLElement>('.covers');
  function trackCover(event: TransitionEvent){
-   if(event.propertyName !== 'transform' || !(event.target instanceof HTMLButtonElement))return;
-   if(event.type === 'transitionrun')moving.add(event.target);
-   else moving.delete(event.target);
+   if(event.propertyName !== 'transform' || !(event.target instanceof HTMLButtonElement)) { return; }
+   if(event.type === 'transitionrun') { moving.add(event.target); }
+   else { moving.delete(event.target); }
  }
  covers?.addEventListener('transitionrun',trackCover);
  covers?.addEventListener('transitionend',trackCover);
@@ -134,7 +134,7 @@ import { required } from "./dom.js";
    label.textContent=stopped?'Play':'Pause';
    button.setAttribute('aria-label',stopped?'Play animation':'Pause animation');
    draw();
-   if(!stopped&&visible&&!document.hidden&&w&&h)raf=requestAnimationFrame(loop);
+   if(!stopped&&visible&&!document.hidden&&w&&h) { raf=requestAnimationFrame(loop); }
  }
  toggle.addEventListener('pressedchange',e=>{stopped=e.detail.value;sync()});
  reduce.addEventListener('change',()=>{stopped=reduce.matches;sync()});
@@ -142,10 +142,10 @@ import { required } from "./dom.js";
  // Mouse movement is incidental. Keep deliberate touch and pen gestures at full strength.
  const mouseInfluence=.07;
  function trace(e: PointerEvent){
-   if(stopped||!visible||!w||!h||!e.isPrimary)return;
+   if(stopped||!visible||!w||!h||!e.isPrimary) { return; }
    const r=canvas.getBoundingClientRect(),width=Math.min(w,1780);
    const u=(e.clientX-r.left-(w-width)/2)/width,v=(e.clientY-r.top)/h;
-   if(u<0||u>1||v<0||v>1)return;
+   if(u<0||u>1||v<0||v>1) { return; }
    const gain=e.pointerType==='mouse'?mouseInfluence:1;
    tx=gain*(u*2-1);ty=gain*(v*2-1);
    learn(u,gain*Math.max(-2,Math.min(2,(v-midline(u))/.16)));
@@ -157,10 +157,10 @@ import { required } from "./dom.js";
  const minimumVisible = .25;
  new IntersectionObserver(([entry])=>{
    const inView = entry.intersectionRatio >= minimumVisible;
-   if (visible === inView) return;
+   if (visible === inView) { return; }
    visible = inView;
-   if (visible) sync();
-   else cancelAnimationFrame(raf);
+   if (visible) { sync(); }
+   else { cancelAnimationFrame(raf); }
  }, {threshold: minimumVisible}).observe(canvas);
  new ResizeObserver(()=>{
    const d=Math.min(2,devicePixelRatio);

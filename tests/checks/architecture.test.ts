@@ -28,7 +28,7 @@ test("browser modules stay local and server code uses the public framework API",
   const files = ["site.config.ts"];
   for (const root of ["lib", "modules", "routes"]) {
     for (const path of readdirSync(root, { recursive: true, encoding: "utf8" })) {
-      if (path.endsWith(".ts")) files.push(root + "/" + path.replaceAll("\\", "/"));
+      if (path.endsWith(".ts")) { files.push(root + "/" + path.replaceAll("\\", "/")); }
     }
   }
   assert.deepEqual(files.flatMap(file => check(file, readFileSync(file, "utf8"))), []);

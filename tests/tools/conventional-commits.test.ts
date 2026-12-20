@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as fc from "fast-check";
+import { assert as assertProperty, boolean, constantFrom, option, property, string, stringMatching } from "fast-check";
 import { lintCommitMessage, MAX_HEADER_LENGTH, stripGitComments, TYPES } from "./conventional-commits.ts";
 
 const ok = (m: string): void => assert.deepEqual(lintCommitMessage(m), [], m);
@@ -21,7 +21,7 @@ describe("valid messages (examples from the spec)", () => {
     ok("docs: correct spelling of CHANGELOG");
     ok("feat(lang): add Polish language");
     ok("fix(routes/emit): reject paths outside the output directory");
-    for (const t of TYPES) ok(`${t}: something`);
+    for (const t of TYPES) { ok(`${t}: something`); }
   });
   test("body and footers, including our attribution trailers", () => {
     ok("fix: prevent racing of requests\n\nIntroduce a request id.\n\nReviewed-by: Z\nRefs: #123");
@@ -77,16 +77,16 @@ describe("invalid messages", () => {
 });
 
 describe("properties", () => {
-  const word = fc.stringMatching(/^[a-z][a-z0-9-]{0,10}$/);
+  const word = stringMatching(/^[a-z][a-z0-9-]{0,10}$/);
   test("every well-formed header passes", () => {
-    fc.assert(fc.property(fc.constantFrom(...TYPES), fc.option(word, { nil: undefined }), fc.boolean(),
-      fc.stringMatching(/^[A-Za-z0-9][A-Za-z0-9 ,.()'-]{0,60}[A-Za-z0-9.)]$/), (type, scope, bang, desc) => {
+    return assertProperty(property(constantFrom(...TYPES), option(word, { nil: undefined }), boolean(),
+      stringMatching(/^[A-Za-z0-9][A-Za-z0-9 ,.()'-]{0,60}[A-Za-z0-9.)]$/), (type, scope, bang, desc) => {
         const header = `${type}${scope === undefined ? "" : `(${scope})`}${bang ? "!" : ""}: ${desc}`;
         assert.deepEqual(lintCommitMessage(header), [], header);
       }));
   });
   test("deterministic: same input, same output; never throws", () => {
-    fc.assert(fc.property(fc.string({ maxLength: 300 }), (s) => {
+    return assertProperty(property(string({ maxLength: 300 }), (s) => {
       assert.deepEqual(lintCommitMessage(s), lintCommitMessage(s));
     }));
   });
@@ -101,12 +101,12 @@ describe("stripGitComments", () => {
 
 describe("check-commits CLI against a real git repository", () => {
   const script = join(import.meta.dirname, "check-commits.ts");
-  const run = (cwd: string, ...args: string[]) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
+  const run = (cwd: string, ...args: Array<string>) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
 
   test("range: flags bad commits, skips merges; message-file honours comments and autosquash", () => {
     const dir = mkdtempSync(join(tmpdir(), "cc-"));
     try {
-      const git = (...a: string[]): string => execFileSync("git", a, {
+      const git = (...a: Array<string>): string => execFileSync("git", a, {
         cwd: dir, encoding: "utf8",
         env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t", GIT_CONFIG_GLOBAL: "/dev/null" },
       }).trim();

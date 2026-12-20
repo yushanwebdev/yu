@@ -13,10 +13,10 @@ document.querySelector<HTMLElement>('.transport ui-toggle')?.addEventListener('p
    el,travel:Number(el.dataset.travel),anchor:null as number | null
  }));
  function positionFragments(){
-   if(paused||document.hidden)return;
+   if(paused||document.hidden) { return; }
    const middle=window.scrollY+window.innerHeight/2;
    for(const f of fragments){
-     if(f.anchor===null)continue;
+     if(f.anchor===null) { continue; }
      // Limit travel near the ends of the page and keep neighbouring lines apart.
      const offset=f.travel*Math.tanh((middle-f.anchor)/390);
      f.el.style.translate='0 '+offset.toFixed(2)+'px';
@@ -30,6 +30,6 @@ document.querySelector<HTMLElement>('.transport ui-toggle')?.addEventListener('p
    positionFragments();
  }
  const layout=new ResizeObserver(measureFragments);
- for(const area of document.querySelectorAll('.field,.intro-copy,.reading,#writing,.career,.font-body,.scene,.cut .talk'))layout.observe(area);
+ for(const area of document.querySelectorAll('.field,.intro-copy,.reading,#writing,.career,.font-body,.scene,.cut .talk')) { layout.observe(area); }
  window.addEventListener('scroll',positionFragments,{passive:true});
  window.addEventListener('resize',measureFragments);

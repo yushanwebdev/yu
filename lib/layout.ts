@@ -1,4 +1,5 @@
-import { attrs, html, type Html, type PageContext } from "#yuweb";
+import { attrs, html } from "#yuweb";
+import type { Html, PageContext } from "#yuweb";
 import { fragment } from "./content.ts";
 
 export const icon = (name: "arrow" | "down" | "close") =>

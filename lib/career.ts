@@ -1,4 +1,5 @@
-import { attrs, html, type PageContext } from "#yuweb";
+import { attrs, html } from "#yuweb";
+import type { PageContext } from "#yuweb";
 
 // Roles run from left to right. The latest at each company starts selected.
 const employers = [

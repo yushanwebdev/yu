@@ -1,5 +1,7 @@
-import { dynamicPage, html, type PageContext } from "#yuweb";
-import { fragment, speakers, stories, type Story } from "../lib/content.ts";
+import { dynamicPage, html } from "#yuweb";
+import type { PageContext } from "#yuweb";
+import { fragment, speakers, stories } from "../lib/content.ts";
+import type { Story } from "../lib/content.ts";
 import { icon, layout } from "../lib/layout.ts";
 import { readNext } from "../lib/writing.ts";
 

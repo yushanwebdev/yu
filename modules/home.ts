@@ -5,7 +5,7 @@ import { required } from "./dom.js";
  let clockTimer: number | undefined;
  function tick(){
    clearTimeout(clockTimer);
-   if(document.hidden)return;
+   if(document.hidden) { return; }
    const now=new Date(),local=clock.format(now);
    const [hour,minute]=local.split(':').map(Number);
    const seconds=now.getSeconds(),minutes=minute+seconds/60;
@@ -28,7 +28,7 @@ import { required } from "./dom.js";
    }
    // Keep bookmarks from the portable Signal concept working.
    for(const link of document.querySelectorAll<HTMLAnchorElement>('#writing a.piece:not([target])')){
-     if(target==='#'+link.getAttribute('href')?.slice(0,-1))location.replace(link.href);
+     if(target==='#'+link.getAttribute('href')?.slice(0,-1)) { location.replace(link.href); }
    }
  }
  addEventListener('hashchange',navigate);

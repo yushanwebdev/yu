@@ -19,6 +19,6 @@ function pulse() {
 
 export function bindFloatingYU(nav: HTMLElement) {
   nav.addEventListener("click", event => {
-    if (event.detail && (event.target as Element).closest("a, button")) pulse();
+    if (event.detail && event.target instanceof Element && event.target.closest("a, button")) { pulse(); }
   }, true);
 }

@@ -46,11 +46,11 @@ test("every local asset, link and fragment resolves", () => {
     const page = read(site, route);
     for (const [, ref] of page.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       const dest = new URL(ref, origin + route);
-      if (dest.origin !== origin) continue;
+      if (dest.origin !== origin) { continue; }
       const path = dest.pathname + (dest.pathname.endsWith("/") ? "index.html" : "");
       const file = join(site, path);
       assert.ok(existsSync(file), route + " links to missing " + ref);
-      if (dest.hash) assert.ok(readFileSync(file, "utf8").includes('id="' + dest.hash.slice(1) + '"'), ref);
+      if (dest.hash) { assert.ok(readFileSync(file, "utf8").includes('id="' + dest.hash.slice(1) + '"'), ref); }
     }
   }
 });

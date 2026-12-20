@@ -35,7 +35,7 @@ function reveal(choice: string) {
   }
   transition?.skipTransition();
   // Center the reveal on YU, which moves to the right on article pages.
-  for (const animation of tools.getAnimations({ subtree: true })) animation.finish();
+  for (const animation of tools.getAnimations({ subtree: true })) { animation.finish(); }
   const rect = button.getBoundingClientRect();
   const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -44,12 +44,12 @@ function reveal(choice: string) {
   root.classList.add("yu-reveal");
   const current = document.startViewTransition(apply);
   transition = current;
-  current.finished.then(() => {
+  current.finished.finally(() => {
     if (transition === current) {
       root.classList.remove("yu-reveal");
       transition = undefined;
     }
-  });
+  }).catch(reportError);
 }
 
 theme.addEventListener("pressedchange", event => {
@@ -59,13 +59,12 @@ theme.addEventListener("pressedchange", event => {
 });
 system.addEventListener("change", syncControl);
 window.addEventListener("pageshow", event => {
-  if (event.persisted) restore();
+  if (event.persisted) { restore(); }
 });
 window.addEventListener("storage", event => {
-  if (event.key === key || event.key === null) restore();
+  if (event.key === key || event.key === null) { restore(); }
 });
-customElements.whenDefined("ui-toggle").then(() => {
-  restore();
-  bindFloatingYU(tools);
-  theme.inert = false;
-});
+await customElements.whenDefined("ui-toggle");
+restore();
+bindFloatingYU(tools);
+theme.inert = false;

@@ -26,7 +26,7 @@ function yuDial(initial: number, onChange: (value: number) => void) {
   }
 
   dial.onpointerdown = event => {
-    if (event.button !== 0 || !event.isPrimary || dragging) return;
+    if (event.button !== 0 || !event.isPrimary || dragging) { return; }
     const start = value;
     const origin = event.clientY;
     dial.focus({ preventScroll: true });
@@ -38,13 +38,13 @@ function yuDial(initial: number, onChange: (value: number) => void) {
       onEnd: (_, cancelled) => {
         dragging = false;
         dial.classList.remove("drag");
-        if (cancelled) set(start);
+        if (cancelled) { set(start); }
       },
     });
   };
   dial.onkeydown = event => {
     const next = dialKey(value, event.key);
-    if (next === undefined) return;
+    if (next === undefined) { return; }
     event.preventDefault();
     set(next);
   };

@@ -12,7 +12,7 @@ The Expo post opens directly in a new tab. The other essays open in the current 
 
 ## Run locally
 
-Use Node.js 22.18 or newer. Node 24 is recommended. Install the locked development tools before building. No environment file is required.
+Use Node.js 22.18 or later on the 22.x line, or Node.js 24 or newer. Node 24 is recommended. Install the locked development tools before building. No environment file is required.
 
 ```sh
 npm ci
@@ -30,7 +30,9 @@ npm run serve
 
 `npm run build` runs strict TypeScript checks before generating the site. The Node and browser configurations use separate globals. Run `npm run typecheck` for a quick check while editing. The development server still rebuilds on save without waiting for the type checker.
 
-`npm run check` builds the site and runs the Node tests. These check links, canonical URLs, module loading, keyboard and drag behavior, Git conventions and byte-for-byte agreement between two fresh builds. When a generated test fails, fast-check reports the failing input, seed and replay path.
+`npm run lint` runs [Cloudflare’s type-aware Oxlint preset](https://github.com/cloudflare/oxlint-config) on first-party source, tests and tooling. The [configuration](oxlint.config.ts) excludes generated output and vendored code. It allows native DOM type guards in event handlers, Node test registration and console output in the Git check scripts. TypeScript compilation checks run separately.
+
+`npm run check` lints and builds the site and runs the Node tests. These check links, canonical URLs, module loading, keyboard and drag behavior, Git conventions and byte-for-byte agreement between two fresh builds. When a generated test fails, fast-check reports the failing input, seed and replay path.
 
 Use HTTP for previews so browser modules and directory links resolve correctly. For a release at the domain root, set the actual origin to generate canonical links and a sitemap.
 
@@ -51,13 +53,14 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 ### Pull request checks
 
-[CI](.github/workflows/ci.yml) runs when a PR opens, receives commits, reopens or is edited, and on pushes to `main`. The required `verify` job reads all eleven validation results. A failure, cancellation or skipped job blocks a successful result. The browser, accessibility, visual and performance jobs download the same build from that run.
+[CI](.github/workflows/ci.yml) runs when a PR opens, receives commits, reopens or is edited, and on pushes to `main`. The required `verify` job reads all twelve validation results. A failure, cancellation or skipped job blocks a successful result. The browser, accessibility, visual and performance jobs download the same build from that run.
 
 | Job | What to run locally |
 | --- | --- |
 | `branch` | `npm run test:branch` |
 | `commits` | `npm run test:commits` after fetching main. CI also checks the PR title. |
 | `typecheck` | `npm run typecheck` |
+| `lint` | `npm run lint` |
 | `build` | `npm run build` includes the local type check. CI runs that step separately. |
 | `tests` | `npm run test:unit` covers the site build, dial and Git conventions. |
 | `architecture` | `npm run test:architecture` |

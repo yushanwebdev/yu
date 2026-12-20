@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import * as fc from "fast-check";
+import { array, assert as assertProperty, constantFrom, property, string, stringMatching } from "fast-check";
 import { lintBranchName, MAX_BRANCH_LENGTH } from "./branch-names.ts";
 import { branchesFromPrePush } from "./check-branch.ts";
 import { TYPES } from "./conventional-commits.ts";
@@ -18,7 +18,7 @@ describe("valid names", () => {
     ok("feat/contact-form");
     ok("fix/12-dark-mode-contrast");
     ok("docs/readme");
-    for (const t of TYPES) ok(`${t}/x`);
+    for (const t of TYPES) { ok(`${t}/x`); }
   });
   test("exemptions", () => {
     ok("main");
@@ -63,17 +63,17 @@ describe("invalid names", () => {
 
 describe("properties", () => {
   test("every generated well-formed name passes", () => {
-    fc.assert(fc.property(fc.constantFrom(...TYPES, "claude"), fc.array(fc.stringMatching(/^[a-z0-9]{1,6}$/), { minLength: 1, maxLength: 5 }),
+    return assertProperty(property(constantFrom(...TYPES, "claude"), array(stringMatching(/^[a-z0-9]{1,6}$/), { minLength: 1, maxLength: 5 }),
       (type, words) => {
         const name = `${type}/${words.join("-")}`;
-        if (name.length <= MAX_BRANCH_LENGTH) assert.deepEqual(lintBranchName(name), [], name);
+        if (name.length <= MAX_BRANCH_LENGTH) { assert.deepEqual(lintBranchName(name), [], name); }
       }));
   });
   test("deterministic and total: never throws, same answer twice", () => {
-    fc.assert(fc.property(fc.string({ maxLength: 120 }), (s) => assert.deepEqual(lintBranchName(s), lintBranchName(s))));
+    return assertProperty(property(string({ maxLength: 120 }), (s) => assert.deepEqual(lintBranchName(s), lintBranchName(s))));
   });
   test("any name with an uppercase letter, space or underscore outside exempt prefixes fails", () => {
-    fc.assert(fc.property(fc.constantFrom(...TYPES), fc.stringMatching(/^[a-z]{1,8}[A-Z _][a-z]{1,8}$/),
+    return assertProperty(property(constantFrom(...TYPES), stringMatching(/^[a-z]{1,8}[A-Z _][a-z]{1,8}$/),
       (type, desc) => assert.notDeepEqual(lintBranchName(`${type}/${desc}`), [])));
   });
 });
@@ -94,7 +94,7 @@ describe("pre-push input", () => {
 
   test("CLI: exit codes and the hook path", () => {
     const script = join(import.meta.dirname, "check-branch.ts");
-    const run = (args: readonly string[], input = "") => spawnSync(process.execPath, [script, ...args], { input, encoding: "utf8" });
+    const run = (args: ReadonlyArray<string>, input = "") => spawnSync(process.execPath, [script, ...args], { input, encoding: "utf8" });
     assert.equal(run(["--name", "feat/ok"]).status, 0);
     const r = run(["--name", "My Branch"]);
     assert.equal(r.status, 1);
