@@ -43,7 +43,7 @@ const find = selector => document.querySelector(selector);
      document.querySelector(target+' h2').focus({preventScroll:true});
    }
    // Keep bookmarks from the portable Signal concept working.
-   for(const link of document.querySelectorAll('#writing a.piece:not(.fallback)')){
+   for(const link of document.querySelectorAll('#writing a.piece:not([target])')){
      if(target==='#'+link.getAttribute('href').slice(0,-1))location.replace(link.href);
    }
  }

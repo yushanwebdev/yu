@@ -94,7 +94,7 @@ nav a[aria-current]:after{left:14px;right:14px;bottom:5px;width:auto;background:
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  #writing a.piece:not(:hover,:focus-visible) .title .ico{transform:translateX(-3px)}
- #writing button.piece:not(:hover,:focus-visible) .title .ico{transform:translate(-2px,2px)}
+ #writing a.piece[target="_blank"]:not(:hover,:focus-visible) .title .ico{transform:translate(-2px,2px)}
 }
 #about{padding-bottom:58px}
 .bio p{max-width:100%}
@@ -215,8 +215,7 @@ header .brand:focus-visible{outline-offset:0;border-radius:10px}
  #writing .knot{display:grid;place-items:center;background:linear-gradient(125deg,#fff3,transparent 60%,#0001),var(--stock)}
  #writing .knot img{width:48%;height:auto;transform:rotate(7deg);filter:drop-shadow(0 2cqw 2cqw #18090036)}
  :is(#writing .piece,.next-story):is(:hover,:focus-visible) .cover{opacity:1;visibility:visible;transform:none;transition-delay:0s}
- #writing:has(.piece:hover) .piece:not(:hover) .cover,
- #writing:has(ui-dialog[open]) .cover{visibility:hidden;opacity:0}
+ #writing:has(.piece:hover) .piece:not(:hover) .cover{visibility:hidden;opacity:0}
 }
 @media(min-width:741px){
  #writing .piece{--preview-width:210px;grid-template-columns:minmax(295px,max-content) minmax(0,1fr) minmax(98px,max-content)}

@@ -8,7 +8,7 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
 
-The Expo post links to the original publication. With scripting enabled, a dialog shows a short introduction first. Article artwork appears on hover and keyboard focus where space permits. The theme choice lasts for the browser tab. Reduced motion starts the wave paused and disables the initial parallax.
+The Expo post opens directly in a new tab. The other essays open in the current tab. Article artwork appears on hover and keyboard focus where space permits. The theme choice lasts for the browser tab. Reduced motion starts the wave paused and disables the initial parallax.
 
 ## Run locally
 

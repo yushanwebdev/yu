@@ -42,14 +42,18 @@ def check(browser, origin, js):
             expect(find("html")).to_have_attribute("data-theme", theme)
         find("#writing h2").focus()
         page.keyboard.press("Tab")
-        expect(find("button.piece .cover")).to_be_visible()
+        expect(find("[data-item=expo] a.piece .cover")).to_be_visible()
         for row in find("#writing .piece:visible").all():
             row.hover()
             expect(row.locator(".cover")).to_have_css("opacity", "1")
-        find("button.piece").click()
-        expect(page.get_by_role("dialog")).to_be_visible()
-        page.keyboard.press("Escape")
-        expect(page.get_by_role("dialog")).to_have_count(0)
+    expo_url = "https://expo.dev/blog/why-i-gave-expo-a-second-chance"
+    # Check the browser's navigation without contacting the external site.
+    page.context.route(expo_url, lambda route: route.fulfill(content_type="text/html", body="Expo"))
+    with page.expect_popup() as article:
+        find("[data-item=expo] a.piece").click()
+    expect(article.value).to_have_url(expo_url)
+    article.value.close()
+    expect(page.get_by_role("dialog")).to_have_count(0)
     find('[data-item=font] a.piece').click()
     expect(find("h1")).to_contain_text("Finding Font")
     if js:

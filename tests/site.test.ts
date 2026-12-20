@@ -25,7 +25,8 @@ const [home, font, tedx] = routes.map(route => read(site, route));
 test("writing and essays are present before any script runs", () => {
   assert.match(home, /href="finding-font\/"/);
   assert.match(home, /href="tedx-colombo-2025\/"/);
-  assert.match(home, /class="piece fallback" href="https:\/\//);
+  assert.match(home, /<a class="piece" href="https:\/\/expo\.dev\/blog\/why-i-gave-expo-a-second-chance"/);
+  assert.doesNotMatch(home, /<ui-dialog\b/);
   assert.match(font, /class="type-comparison"/);
   assert.match(font, /href="\.\.\/tedx-colombo-2025\/"/);
   assert.equal(tedx.match(/class="shot fallback"/g)?.length, 7);

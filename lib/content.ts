@@ -13,7 +13,7 @@ export const speakers = () => loadJson(local("content/speakers.json"), array(
   object({ photo: slug(), name: field, role: field, note: field }), { minLength: 1 },
 ));
 export const guestPost = () => loadJson(local("content/expo.json"), object({
-  title: field, category: field, summary: field, body: field, extra: field, url: url(), link: field,
+  title: field, category: field, url: url(),
 }));
 
 export const stories = [

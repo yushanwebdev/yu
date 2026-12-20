@@ -27,22 +27,13 @@ export async function readNext(ctx: PageContext, story: Story) {
 
 export async function expo(ctx: PageContext) {
   const post = await guestPost();
-  const label = html`<span class="cover" aria-hidden="true"><span class="knot">
-    ${["signal", "bronze"].map(name => html`<img class="${name}" src="${ctx.href("/assets/" + name + ".webp")}" alt="" loading="lazy">`)}
-  </span></span><span class="kind">${post.category}</span><span class="title">${post.title}${icon("arrow")}</span>`;
   return html`<article data-item="expo" data-type="writing">
-    <a class="piece fallback" href="${post.url}">${label}</a>
-    <ui-dialog>
-      <ui-dialog-trigger><button class="piece" aria-label="Open ${post.title}" type="button">${label}</button></ui-dialog-trigger>
-      <ui-dialog-backdrop hidden></ui-dialog-backdrop>
-      <ui-dialog-content hidden>
-        <div class="modal-head"><span class="kind">${post.category}</span>
-        <ui-dialog-close><button type="button" aria-label="Close details">${icon("close")}</button></ui-dialog-close></div>
-        <ui-dialog-title>${post.title}</ui-dialog-title>
-        <ui-dialog-description>${post.summary}</ui-dialog-description>
-        <p>${post.body}</p><p>${post.extra}</p>
-        <a href="${post.url}" target="_blank" rel="noopener">${post.link} ${icon("arrow")}</a>
-      </ui-dialog-content>
-    </ui-dialog>
+    <a class="piece" href="${post.url}" target="_blank" rel="noopener">
+      <span class="cover" aria-hidden="true"><span class="knot">
+        ${["signal", "bronze"].map(name => html`<img class="${name}" src="${ctx.href("/assets/" + name + ".webp")}" alt="" loading="lazy">`)}
+      </span></span>
+      <span class="title">${post.title}${icon("arrow")}</span>
+      <span class="kind">${post.category}</span>
+    </a>
   </article>`;
 }
