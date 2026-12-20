@@ -4,7 +4,7 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 
 | Path | Content |
 | --- | --- |
-| `/` | Signal wave, Sri Lanka clock, writing, background and experience |
+| `/` | Signal wave, Sri Lanka clock, writing and the career title dial |
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
 
@@ -119,6 +119,7 @@ The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch
 
 - `content/` contains trusted, hand-authored HTML fragments and the validated JSON for the speakers and Expo post. Keep untrusted input out of HTML and SVG fragments.
 - `lib/content.ts` defines the article metadata. `routes/[slug].ts` builds the two essays. `routes/index.ts` assembles the homepage.
+- `lib/career.ts` renders the company logos, job titles and dates at build time. The title dial uses native radio groups for keyboard, touch and script-free browsing.
 - `lib/layout.ts` and `lib/writing.ts` share the shell, footer, article links and previews. Use `ctx.href` for internal links.
 - `art/` contains the inline artwork. `static/` contains local fonts, CSS, images and UI SDK browser bundles. `modules/` contains optional client enhancements.
 - The framework generates the HTML and emits page modules. The YU styles define the visual design. UI SDK supplies dialog, toggle and drag behaviour.
@@ -130,5 +131,7 @@ The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch
 ```sh
 git -C /path/to/yuweb archive 20e34fc5859a7982e31efa9cfee887beae4bf02a:packages/framework src package.json > /tmp/yuweb-framework.tar
 ```
+
+The title dial uses local copies of the [Blott](https://www.blott.com/), [Intervest](https://intervest.lk/images/logo_intervest.svg) and [eBEYONDS](https://www.ebeyonds.com/images/logo.png) wordmarks.
 
 The Signal assets include UI SDK (see `static/vendor/LICENSE.txt`), Chakra Petch and Recursive (see the OFL notices in `static/fonts/`). The portfolio text, photographs and illustrations are site-specific.
