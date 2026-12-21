@@ -38,6 +38,12 @@ def measure(origin, route, profile):
         if score == 100:
             continue
         print(f"::warning::{name} {key} scored {score}/100.")
+        if key == "performance":
+            for audit_id in ("layout-shifts", "lcp-breakdown-insight"):
+                for item in report["audits"].get(audit_id, {}).get("details", {}).get("items", [])[:5]:
+                    selector = item.get("node", item).get("selector")
+                    if selector:
+                        print(audit_id, selector)
         for ref in categories[key]["auditRefs"]:
             audit = report["audits"][ref["id"]]
             if ref["weight"] and audit["score"] not in (None, 1):

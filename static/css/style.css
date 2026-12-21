@@ -8,7 +8,7 @@
 }
 :root{--paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2)}
 html{--anchor-gap:110px;scroll-padding-top:var(--anchor-gap)}
-body{font-size:16px;font-family:var(--yf-body-family),Arial,sans-serif;font-weight:var(--yf-body-weight)}
+body{font-size:16px;font-family:var(--yf-body-family),"Recursive Fallback",Arial,sans-serif;font-weight:var(--yf-body-weight)}
 .motion,footer a,ui-dialog-content a{
  font-family:var(--yf-action-family),sans-serif;font-weight:var(--yf-action-weight)
 }
@@ -53,7 +53,7 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
 /* Allow the bio to move below the roles if a substitute font needs extra room. */
 .intro-copy{display:flex;flex-wrap:wrap;gap:24px 8%;position:relative;align-items:center;padding-top:24px}
 .identity{flex:1 0 36%}
-.hero h1{font-size:clamp(34px,4.5vw,40px);line-height:1.16;font-family:var(--yf-display-family),sans-serif;font-weight:var(--yf-display-weight);margin:0;text-wrap:initial}
+.hero h1{font-size:clamp(34px,4.5vw,40px);line-height:1.16;font-family:var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight);margin:0;text-wrap:initial}
 .hero h1 span{display:block;width:fit-content}
 .hero h1 span:after{content:".";color:var(--accent)}
 .profile{flex:1 0 56%}
@@ -177,7 +177,7 @@ main.bound{
  grid-area:1/1/2/-1;display:grid;place-content:center;gap:11px;text-align:center;min-height:160px;padding:18px 0
 }
 .career .role-detail h2{
- font:var(--yf-display-weight) clamp(24px,5cqi,31px)/1.15 var(--yf-display-family),sans-serif;
+ font:var(--yf-display-weight) clamp(24px,5cqi,31px)/1.15 var(--yf-display-family),"Chakra Fallback",sans-serif;
  letter-spacing:-.035em;text-wrap:balance;margin:0
 }
 .role-detail h2 span{color:var(--signal)}
@@ -275,7 +275,8 @@ ui-dialog-content p{color:var(--soft)}
  mask-image:linear-gradient(112deg,#0009,#000 42%,#000b)
 }
 .syntax b{color:var(--accent);font-weight:inherit}
-.syntax .hex:after{content:"#EB500E"}
+/* Margin glyphs are decoration, separate from the article text. */
+.syntax [data-glyph]::before{content:attr(data-glyph)}
 /* Choose by the space available beside the text, even inside a narrow preview. */
 .syntax i{font-style:normal}
 .syntax .short,.syntax .tiny{display:none}

@@ -9,14 +9,12 @@ export const forward = html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="tr
 export async function layout(ctx: PageContext, title: string, description: string, body: Html, intro?: Html) {
   const reading = ctx.route !== "/";
   const chevron = html`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 4.25 7.5 12l7.75 7.75"/></svg>`;
-  const [icons, mark, signature] = await Promise.all(
-    ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment),
-  );
+  const [icons, mark] = await Promise.all(["art/icons.svg", "art/symbol.svg"].map(fragment));
   const theatre = ctx.route === "/tedx-colombo-2025/";
   const sheets = [
     "signal",
     "collection",
-    "adjustments",
+    ...(ctx.route === "/finding-font/" ? ["adjustments"] : []),
     "site",
     "style",
     "floating-yu",
@@ -25,7 +23,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
     "enhance",
   ];
   const footer = html`<footer class="bound">
-  <a class="byline" href="#top" aria-label="Yushan Fernando, back to top">${signature}</a>
+  <a class="byline" href="#top" aria-label="Yushan Fernando, back to top"><svg viewBox="0 0 686.32 96" aria-hidden="true"><use href="${ctx.href("/assets/signature.svg")}#signature"/></svg></a>
   <div><a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a>
   <a href="https://github.com/yushanwebdev" target="_blank" rel="noopener">GitHub ${icon("arrow")}</a></div>
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
@@ -63,7 +61,12 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta name="author" content="Yushan Fernando">
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
-${theatre ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage.webp")}" fetchpriority="high">` : null}
+${
+  theatre
+    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.webp")}" fetchpriority="high" media="(width <= 600px)">
+<link rel="preload" as="image" href="${ctx.href("/assets/stage.webp")}" fetchpriority="high" media="(width > 600px)">`
+    : null
+}
 <link rel="stylesheet" href="${ctx.href("/fonts/fonts.css")}">
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
 <script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>

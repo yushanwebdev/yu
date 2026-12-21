@@ -56,7 +56,7 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 - `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
 - The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
-- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
+- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. Automated checks still need manual keyboard and screen reader review.
 - Twelve [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the circle on the homepage and the expanded capsule on both articles. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
 
 ### Pull request checks

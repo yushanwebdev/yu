@@ -14,18 +14,13 @@ REPORT = Path("test-results/visual")
 THEMES = ("graphite-dark", "graphite-light")
 ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
 
-# Only decorative margin lettering is exempt from text contrast. Still run all
-# other rules on the entire document, including aria-hidden focusability.
 AUDIT = """
 async () => {
   const tags = ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
   const result = await axe.run(document, {
-    runOnly: {type: 'tag', values: tags}, resultTypes: ['violations'],
-    elementRef: true
+    runOnly: {type: 'tag', values: tags}, resultTypes: ['violations']
   });
   return result.violations.flatMap(rule => rule.nodes
-    .filter(n => !(rule.id === 'color-contrast' &&
-                   n.element.closest('.syntax[aria-hidden="true"] [data-travel]')))
     .map(n => [rule.id, n.target.join(' '), n.failureSummary].join(' ')));
 }
 """

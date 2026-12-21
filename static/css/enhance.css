@@ -1,7 +1,5 @@
 /* Standard links remain usable while UI SDK is unavailable. */
 ui-dialog:not(:defined), .fallback:has(+ ui-dialog:defined),
-html:not(.clock-ready) .identity svg, html:not(.clock-ready) .identity time,
-html:not(.clock-ready) .identity .separator,
 html:not(.wave-ready) .transport, html:not(.type-ready) .specimen,
 html:not(.reading-ready) [data-reading] .progress {display:none!important}
 @media (scripting:none){.field{
@@ -14,3 +12,5 @@ html:not(.type-ready) .dial-hint, .type-ready .type-comparison{display:none}
 .type-comparison{margin:2rem 0;font:550 clamp(28px,6vw,48px)/1.4 Recursive,sans-serif}
 .type-comparison .micro{display:inline-block;width:5rem;vertical-align:middle}
 .type-comparison div:last-child{font-variation-settings:"MONO" 1}
+html:not(.clock-ready) .identity :is(svg,time,.separator){visibility:hidden}
+@media(scripting:none){html .identity :is(svg,time,.separator){display:none}}

@@ -8,7 +8,7 @@ function cover(ctx: PageContext, story: Story) {
   const art =
     story.cover === "font"
       ? html`<span class="glyph"><b>Aa</b></span>`
-      : html`<span class="city"><img src="${ctx.href("/assets/city.svg")}" width="900" height="490" alt=""></span>`;
+      : html`<span class="city"><img src="${ctx.href("/assets/city.svg")}" width="900" height="490" loading="lazy" alt=""></span>`;
   return html`<span class="cover" aria-hidden="true">${art}</span>`;
 }
 
