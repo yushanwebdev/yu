@@ -1,5 +1,4 @@
 /* Keep a single finish control and footer across routes. */
-#writing a.piece{text-decoration:none}
 .progress,[data-reading] :is(.hero,.reading main,.syntax){display:none}
 .reset:hover,.shot:focus-visible{background:var(--hover)}
 [data-reading] .progress{position:fixed;display:block;top:0;height:2px;inset-inline:0;z-index:4;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--accent)}
@@ -26,9 +25,12 @@
 .draft .guides{stroke:currentColor;opacity:.36;stroke-width:.78}
 .draft .handles{stroke-width:1.2;fill:var(--mid)}
 .measure{font:12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px;opacity:.8}
-.theatre{background:#090606;--fade-start:62%}
-.theatre img{height:100%;width:100%;display:block;object-fit:cover;object-position:50% 52%}
-.theatre:before{position:absolute;content:'';inset:0;background:linear-gradient(to right,#090606b8,transparent 32% 68%,#090606b8)}
+/* Extend the sky above the spire to leave room for the floating YU controls. */
+.reader .front.skyline{height:calc(78px + clamp(254px,46vw,598px));padding-top:78px;background:#f3e8d3;--fade-start:84%}
+.skyline svg{display:block;width:100%;height:100%}
+@media(min-width:1300px){
+ .skyline svg{max-width:1300px;margin:auto;mask-image:linear-gradient(to right,transparent,#000 14% 86%,transparent)}
+}
 .column{width:var(--read);margin:auto;padding-top:clamp(14px,2.2vw,36px)}
 .reader p{max-width:none;margin:0;font:var(--yf-body-weight) 18px/1.75 var(--yf-body-family),sans-serif;color:color-mix(in srgb,var(--ink) 85%,var(--paper));text-wrap:pretty}
 .reader .micro,.eyeline,.specimen output{font:400 12px/1.5 Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:.045em}
@@ -38,7 +40,7 @@
 .eyeline span:first-child:before{content:'';width:24px;height:2px;background:var(--accent)}
 .eyeline>*+*{display:inline-flex;align-items:center;gap:12px}
 .eyeline>*+*:before{content:'/';opacity:.48}
-.reader h1{font:600 clamp(44px,5.1vw,68px)/1.12 var(--yf-display-family),sans-serif;margin:13px 0}
+.reader h1{font:600 clamp(44px,5.1vw,68px)/1.12 var(--yf-display-family),"Chakra Fallback",sans-serif;margin:13px 0}
 .credit{color:var(--muted);font-size:15px}
 .prose{margin:38px 0}
 .reader p.opening{font-size:clamp(20px,1.65vw,24px);line-height:1.55;color:var(--ink);font-weight:460}
@@ -99,7 +101,6 @@ ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;b
 @media(max-width:740px){
  .reader .front{height:clamp(278px,63vw,355px)}
  .draft{height:64%;top:58%}
- .theatre img{object-position:center}
  .reader h1{font-size:clamp(35px,9.1vw,52px)}
  .reader p{font-size:16px;line-height:1.75}
  .reader p.opening{font-size:19px}
@@ -123,8 +124,6 @@ ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;b
 }
 @media(max-width:490px){
  .draft .measure{display:none}
- .theatre img{object-fit:cover;object-position:50% 35%}
- .theatre{--fade-start:70%}
  .stage-type{grid-template-columns:minmax(0,1fr) 32%}
  .specimen .spec-text{font-size:17cqw}
  .specimen .yu-adjust output{bottom:-8px}

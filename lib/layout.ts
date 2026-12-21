@@ -1,4 +1,5 @@
-import { attrs, html } from "#yuweb";
+import { readFile } from "node:fs/promises";
+import { attrs, html, trusted } from "#yuweb";
 import type { Html, PageContext } from "#yuweb";
 import { fragment } from "./content.ts";
 
@@ -6,26 +7,30 @@ export const icon = (name: "arrow" | "down" | "close") =>
   html`<svg aria-hidden="true" class="ico"><use href="#${name}"/></svg>`;
 export const forward = html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>`;
 
+// Inline the glyphs and weight range of the introduction and quote. The rest of
+// the site can fetch the complete variable face without reflowing this text.
+async function introFont() {
+  const data = await readFile(new URL("../art/RecursiveIntro.woff2", import.meta.url), "base64");
+  return trusted(
+    `<style>@font-face{font-family:"Recursive Intro";font-weight:400 510;font-display:swap;src:url("data:font/woff2;base64,${data}") format("woff2")}</style>`,
+  );
+}
+
 export async function layout(ctx: PageContext, title: string, description: string, body: Html, intro?: Html) {
   const reading = ctx.route !== "/";
   const chevron = html`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 4.25 7.5 12l7.75 7.75"/></svg>`;
-  const [icons, mark, signature] = await Promise.all(
-    ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment),
-  );
+  const [icons, mark] = await Promise.all(["art/icons.svg", "art/symbol.svg"].map(fragment));
+  const theatre = ctx.route === "/tedx-colombo-2025/";
   const sheets = [
-    "signal",
-    "finish",
-    "collection",
-    "adjustments",
     "site",
+    ...(ctx.route === "/finding-font/" ? ["adjustments"] : []),
     "style",
     "floating-yu",
-    "reader",
-    ...(ctx.route === "/tedx-colombo-2025/" ? ["cinema"] : []),
-    "enhance",
+    reading ? "reader" : "home",
+    ...(theatre ? ["cinema"] : []),
   ];
   const footer = html`<footer class="bound">
-  <a class="byline" href="#top" aria-label="Yushan Fernando, back to top">${signature}</a>
+  <a class="byline" href="#top" aria-label="Yushan Fernando, back to top"><svg viewBox="0 0 686.32 96" aria-hidden="true"><use href="${ctx.href("/assets/signature.svg")}#signature"/></svg></a>
   <div><a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a>
   <a href="https://github.com/yushanwebdev" target="_blank" rel="noopener">GitHub ${icon("arrow")}</a></div>
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
@@ -35,6 +40,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
   try {
@@ -57,15 +63,14 @@ export async function layout(ctx: PageContext, title: string, description: strin
     }
   }
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="author" content="Yushan Fernando">
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
-<link rel="stylesheet" href="${ctx.href("/fonts/fonts.css")}">
+${reading ? null : await introFont()}
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
-<script defer src="${ctx.href("/vendor/sdk.min.js")}"></script>
+<script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}
 ${ctx.assets}
 </head>

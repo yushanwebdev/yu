@@ -1,10 +1,13 @@
+import { raster } from "./wave-raster.js";
 import { required } from "./dom.js";
 
 /* Signal. Sweep a variable section along 87 strands and sample their surface
    for the light particles. Cache particle offsets so a paused frame is stable. */
 (() => {
   const canvas = required<HTMLCanvasElement>(".field canvas");
-  const context = canvas.getContext("2d");
+  // The whole frame lives in CPU memory. Prefer a software-backed surface
+  // for direct pixel transfers without setting up a separate GPU pipeline.
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) {
     return;
   }
@@ -12,25 +15,13 @@ import { required } from "./dom.js";
   const toggle = required("ui-toggle", required(".transport"));
   const button = required<HTMLButtonElement>(".motion", toggle);
   const label = required("b", button);
-  document.documentElement.classList.add("wave-ready");
+
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const rows = 87,
     steps = 220,
     stride = steps + 1,
     ys = new Float32Array(rows * stride);
-  let seed = 9774;
-  const random = () => (seed = (Math.imul(1_664_525, seed) + 1_013_904_223) >>> 0) / 4_294_967_296;
-  const dust = Array.from({ length: 11_200 }, (_, i) => {
-    const u = random(),
-      row = Math.floor(random() * rows);
-    return {
-      u,
-      row,
-      offset: (random() + random() + random() - 1.5) * (0.006 + 0.117 * random() ** 4),
-      size: 0.45 + random() ** 3 * 1.38,
-      bright: i % 6 === 0,
-    };
-  });
+  let paint: ReturnType<typeof raster>;
   let w = 0,
     h = 0,
     t = 0,
@@ -89,20 +80,48 @@ import { required } from "./dom.js";
       0.055 * y
     );
   }
+  // Factor sin(3v + phase) so the inner loop only multiplies cached samples.
+  const section = Array.from({ length: rows }, (_, j) => {
+    const v = (2 * j) / (rows - 1) - 1;
+    return { twist: v * 0.184, tilt: (v * v - 0.5) * 0.17, sin: 0.033 * sin(3 * v), cos: 0.033 * cos(3 * v) };
+  });
+  // Yield to input between strips on slow devices. Never queue a second
+  // frame or expose a partially drawn one. A resize supersedes pending work.
+  let ready = false;
+  let pending: ReturnType<typeof paint> | undefined;
+  const scheduler = (window as Window & { scheduler?: { yield?(): Promise<void> } }).scheduler;
+  async function present(frame: ReturnType<typeof paint>) {
+    pending = frame;
+    let deadline = performance.now() + 4;
+    for (let part = frame.next(); ; part = frame.next()) {
+      if (part.done) {
+        g.putImageData(part.value, 0, 0);
+        if (!ready) {
+          document.documentElement.classList.add("wave-ready");
+          ready = true;
+        }
+        pending = undefined;
+        return;
+      }
+      if (!stopped && performance.now() >= deadline) {
+        await (scheduler?.yield?.() ??
+          new Promise<void>((resolve) => {
+            setTimeout(resolve, 0);
+          }));
+        if (pending !== frame) {
+          return;
+        }
+        deadline = performance.now() + 4;
+      }
+    }
+  }
   function draw() {
     if (!w || !h) {
       return;
     }
-    const colors = ["#ff5717", "#ffbe75", "#fff1d9", "#ff6319", "#ff4300"];
-    g.clearRect(0, 0, w, h);
-    const grad = g.createLinearGradient(0, 0, w, 0);
-    [0, 0.23, 0.37, 0.65, 1].forEach((v, i) => grad.addColorStop(v, colors[i]));
     const sway = t * 0.38;
     const narrow = w < 680;
-    const waveWidth = Math.min(w, 1780);
-    const start = (w - waveWidth) / 2;
-    const dim = g.createLinearGradient(start, 0, start + waveWidth, 0);
-    const envelope = [];
+
     for (let i = 0; i <= steps; i++) {
       const u = i / steps;
       const a = (u - 0.5) * (narrow ? 5.4 : 7.7);
@@ -110,54 +129,17 @@ import { required } from "./dom.js";
       const taper = 0.56 + 0.44 * sin(PI * u);
       const twist = cos(1.34 * a + 0.48 * cos(0.76 * sway) + 0.58 * x - 0.34);
       const tilt = sin(a * 1.26 + 0.73 * sin(sway * 0.8) + 0.22 * y);
-      envelope[i] = 0.28 + 0.72 * sin(PI * u);
+
+      const phase = 2 * a + sway;
+      const s = sin(phase),
+        c = cos(phase);
       for (let j = 0; j < rows; j++) {
-        const v = (2 * j) / (rows - 1) - 1;
-        const ribbon = v * 0.184 * twist + (v * v - 0.5) * 0.17 * tilt + 0.033 * sin(3 * v + 2 * a + sway);
+        const coef = section[j];
+        const ribbon = coef.twist * twist + coef.tilt * tilt + coef.sin * c + coef.cos * s;
         ys[j * stride + i] = (centre + ribbon * taper) * h;
       }
     }
-    function strand(j: number) {
-      g.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        g.lineTo(start + (waveWidth * i) / steps, ys[j * stride + i]);
-      }
-      g.stroke();
-    }
-    g.globalCompositeOperation = "lighter";
-    g.strokeStyle = grad;
-    for (let j = 0; j < rows; j += 4) {
-      g.globalAlpha = 0.024;
-      g.lineWidth = 14;
-      strand(j);
-    }
-    for (let j = 0; j < rows; j++) {
-      const edge = Math.abs(j / (rows - 1) - 0.5) * 2;
-      g.globalAlpha = 0.21 + 0.37 * edge * edge + 0.095 * cos(j * 1.8);
-      g.lineWidth = narrow ? 0.77 : 1.02;
-      strand(j);
-    }
-    const end = narrow ? 4350 : dust.length;
-    for (let k = 0; k < end; k++) {
-      const p = dust[k],
-        at = p.u * steps,
-        i = Math.min(steps - 1, Math.floor(at)),
-        q = p.row * stride + i;
-      const top = ys[q] * (1 - at + i) + ys[q + 1] * (at - i) + p.offset * h;
-      g.globalAlpha = (p.bright ? 0.9 : 0.56) * envelope[i];
-      g.fillStyle = p.bright ? "#ffefd5" : grad;
-      g.fillRect(start + p.u * waveWidth, top, p.size, p.size);
-    }
-    g.globalAlpha = 1;
-    g.globalCompositeOperation = "destination-in";
-    const inset = w > 1780 ? 0.15 : 0.055;
-    dim.addColorStop(0, "transparent");
-    dim.addColorStop(inset, "black");
-    dim.addColorStop(1 - inset, "black");
-    dim.addColorStop(1, "transparent");
-    g.fillStyle = dim;
-    g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = "source-over";
+    void present(paint(ys));
   }
   // On tall screens both animations can be visible. Yield to the covers
   // until the last transform settles, including cancelled reversals.
@@ -177,7 +159,7 @@ import { required } from "./dom.js";
   covers?.addEventListener("transitionend", trackCover);
   covers?.addEventListener("transitioncancel", trackCover);
   function loop(now: number) {
-    if (!moving.size && now - last >= 1000 / 30 - 1) {
+    if (!pending && !moving.size && now - last >= 1000 / 30 - 1) {
       const dt = Math.min(0.065, (now - last) / 1000);
       t += dt;
       last = now;
@@ -194,7 +176,6 @@ import { required } from "./dom.js";
     toggle.pressed = stopped;
     label.textContent = stopped ? "Play" : "Pause";
     button.setAttribute("aria-label", stopped ? "Play animation" : "Pause animation");
-    draw();
     if (!stopped && visible && !document.hidden && w && h) {
       raf = requestAnimationFrame(loop);
     }
@@ -248,13 +229,25 @@ import { required } from "./dom.js";
     },
     { threshold: minimumVisible },
   ).observe(canvas);
-  new ResizeObserver(() => {
+  // Keep canvas allocation and the first draw out of the layout pass.
+  // Coalesce repeated size changes into one render at the next paint.
+  let resizeFrame = 0;
+  function resize() {
     const d = Math.min(2, devicePixelRatio);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
     canvas.width = w * d;
     canvas.height = h * d;
-    g.setTransform(d, 0, 0, d, 0, 0);
+    if (!w || !h) {
+      return;
+    }
+    paint = raster(canvas.width, canvas.height, d, rows, steps);
+    draw();
     sync();
+  }
+  new ResizeObserver(() => {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    cancelAnimationFrame(raf);
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(resize);
   }).observe(canvas);
 })();

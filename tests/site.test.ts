@@ -68,6 +68,19 @@ test("page enhancements load only where needed", () => {
     assert.match(article, /modules\/reader.js/);
     assert.doesNotMatch(article, /modules\/wave.js|modules\/home.js/);
   }
+  assert.match(home, /modules\/wave-raster.js/);
+  assert.match(home, /data:font\/woff2;base64,/);
+  for (const article of [font, tedx]) {
+    assert.doesNotMatch(article, /home.css|Recursive Intro/);
+  }
+  for (const page of [home, font]) {
+    assert.match(page, /vendor\/sdk.min.js/);
+    assert.doesNotMatch(page, /dialog-sdk.min.js|class="front skyline"/);
+  }
+  assert.match(tedx, /vendor\/dialog-sdk.min.js/);
+  assert.match(tedx, /class="front skyline" role="img" aria-label="[^"]+"/);
+  assert.ok(tedx.includes(readFileSync("static/assets/city.svg", "utf8").trim()));
+  assert.doesNotMatch(tedx, /stage(?:-mobile)?\.(?:avif|webp)|src="[^"]*city\.svg"/);
   assert.match(font, /controls.min.js/);
   assert.doesNotMatch(tedx, /controls.min.js/);
 });

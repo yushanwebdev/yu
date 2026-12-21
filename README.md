@@ -56,7 +56,7 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 - `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
 - The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
-- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. The contrast exception applies only to the decorative, accessibility-hidden code in the margins. Automated checks still need manual keyboard and screen reader review.
+- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. Automated checks still need manual keyboard and screen reader review.
 - Twelve [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the circle on the homepage and the expanded capsule on both articles. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
 
 ### Pull request checks
@@ -86,9 +86,9 @@ npm ci --prefix tests/performance --ignore-scripts
 python3 tests/performance/lighthouse.py
 ```
 
-Lighthouse measures each route once on mobile and desktop using the local static server and normal motion. The job summary shows scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML and JSON in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
+Lighthouse measures each route three times on mobile and three times on desktop using the local static server and normal motion. Each visit starts a new Chrome profile. The job summary lists every visit with Performance, Accessibility, Best Practices and SEO scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML, JSON, DevTools logs and traces in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
 
-**PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with the latest commit, mobile and desktop scores, warnings and report links. Missing measurements appear as “Unavailable”. The reporting job runs separately from the required checks and has no checkout. Fork and Dependabot PRs use the read-only run summary.
+**PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with the latest commit, mobile and desktop median scores, all differing samples in run order, warnings and report links. Missing visits never contribute a partial median. Missing measurements appear as “Unavailable”. The reporting job runs separately from the required checks and has no checkout. Fork and Dependabot PRs use the read-only run summary.
 
 **Security.** Use a Python virtual environment for pip-audit and install Gitleaks 8.30.1. CI verifies the Gitleaks archive checksum and checks out full history. Use a full clone for equivalent coverage.
 
@@ -147,3 +147,42 @@ git -C /path/to/yuweb archive 20e34fc5859a7982e31efa9cfee887beae4bf02a:packages/
 The title dial uses local copies of the [Blott](https://www.blott.com/), [Intervest](https://intervest.lk/images/logo_intervest.svg) and [eBEYONDS](https://www.ebeyonds.com/images/logo.png) wordmarks.
 
 The Signal assets include UI SDK (see `static/vendor/LICENSE.txt`), Chakra Petch and Recursive (see the OFL notices in `static/fonts/`). The portfolio text, photographs and illustrations are site-specific.
+
+
+### Rebuilding the UI SDK bundles
+
+Use a temporary directory with `npm install --ignore-scripts @ui-sdk/web@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 esbuild@0.25.12`. From that directory, run the commands below and copy the three outputs to `static/vendor/`, retaining the license. Use one registration bundle per page so the toggle and dialog share the same runtime.
+
+```sh
+echo 'import "@ui-sdk/web/toggle"' | npx esbuild --bundle --minify --global-name=YuSDK --outfile=sdk.min.js
+echo 'import "@ui-sdk/web/toggle"; import "@ui-sdk/web/dialog"' | npx esbuild --bundle --minify --global-name=YuSDK --outfile=dialog-sdk.min.js
+echo 'export { bindDrag } from "@ui-sdk/core"' | npx esbuild --bundle --minify --global-name=YuControls --outfile=controls.min.js
+```
+
+### Updating the intro type
+
+The homepage embeds a Recursive subset for the introductory paragraph and quote so line breaks are stable before the full variable face arrives. When the copy changes, regenerate `art/RecursiveIntro.woff2` with fontTools and Brotli from the repository root. The complete Recursive face remains the fallback and powers the interactive type specimen.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from re import sub
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+copy = Path('content/intro.html').read_text().split('<div class="profile">')[1]
+font = TTFont('static/fonts/Recursive.woff2', recalcTimestamp=False)
+options = subset.Options()
+options.layout_features = ['kern', 'liga', 'calt', 'rlig']
+options.hinting = False
+options.recalc_timestamp = False
+glyphs = subset.Subsetter(options=options)
+glyphs.populate(text=sub('<[^>]+>', '', copy).strip())
+glyphs.subset(font)
+axes = dict(MONO=0, slnt=0, CRSV=0.5, CASL=0, wght=(400, 510))
+intro = instantiateVariableFont(font, axes, inplace=True)
+intro.flavor = 'woff2'
+intro.save('art/RecursiveIntro.woff2')
+PY
+```
