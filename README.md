@@ -86,7 +86,7 @@ npm ci --prefix tests/performance --ignore-scripts
 python3 tests/performance/lighthouse.py
 ```
 
-Lighthouse measures each route once on mobile and desktop using the local static server and normal motion. The job summary shows scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML and JSON in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
+Lighthouse measures each route once on mobile and desktop using the local static server and normal motion. The job summary shows Performance, Accessibility, Best Practices and SEO scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML and JSON in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
 
 **PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with the latest commit, mobile and desktop scores, warnings and report links. Missing measurements appear as “Unavailable”. The reporting job runs separately from the required checks and has no checkout. Fork and Dependabot PRs use the read-only run summary.
 
@@ -147,3 +147,14 @@ git -C /path/to/yuweb archive 20e34fc5859a7982e31efa9cfee887beae4bf02a:packages/
 The title dial uses local copies of the [Blott](https://www.blott.com/), [Intervest](https://intervest.lk/images/logo_intervest.svg) and [eBEYONDS](https://www.ebeyonds.com/images/logo.png) wordmarks.
 
 The Signal assets include UI SDK (see `static/vendor/LICENSE.txt`), Chakra Petch and Recursive (see the OFL notices in `static/fonts/`). The portfolio text, photographs and illustrations are site-specific.
+
+
+### Rebuilding the UI SDK bundles
+
+Use a temporary directory with `npm install --ignore-scripts @ui-sdk/web@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 esbuild@0.25.12`. From that directory, run the commands below and copy the three outputs to `static/vendor/`, retaining the license. Use one registration bundle per page so the toggle and dialog share the same runtime.
+
+```sh
+echo 'import "@ui-sdk/web/toggle"' | npx esbuild --bundle --minify --global-name=YuSDK --outfile=sdk.min.js
+echo 'import "@ui-sdk/web/toggle"; import "@ui-sdk/web/dialog"' | npx esbuild --bundle --minify --global-name=YuSDK --outfile=dialog-sdk.min.js
+echo 'export { bindDrag } from "@ui-sdk/core"' | npx esbuild --bundle --minify --global-name=YuControls --outfile=controls.min.js
+```

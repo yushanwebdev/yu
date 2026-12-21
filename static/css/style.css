@@ -84,6 +84,7 @@ main.bound{
  text-shadow:0 .5cqw var(--print),0 1cqw var(--stock),0 1.5cqw var(--print),0 2cqw var(--stock),0 2.5cqw var(--print),0 3cqw var(--stock)}
 #writing .collab{background:var(--stock)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
+#writing a.piece{text-decoration:none}
 #writing .piece{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:5px}
 #writing .kind{margin:0;padding:0;color:var(--muted);font-size:11px}
 #writing .title{order:1;padding:0;font-size:clamp(22px,3.8cqi,26px);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}

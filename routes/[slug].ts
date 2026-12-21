@@ -50,7 +50,7 @@ async function colombo(ctx: PageContext, story: Story) {
     </div>`;
     }),
   );
-  return html`<div class="front theatre"><img src="${ctx.href("/assets/stage.webp")}" alt="The red TEDxColombo stage before the speakers arrived"></div>
+  return html`<div class="front theatre"><img width="1400" height="933" fetchpriority="high" src="${ctx.href("/assets/stage.webp")}" alt="The red TEDxColombo stage before the speakers arrived"></div>
     <div class="column cut">
       <div class="scene">
         ${await fragment("art/cinema/intro.html")}

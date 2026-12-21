@@ -12,16 +12,16 @@ export async function layout(ctx: PageContext, title: string, description: strin
   const [icons, mark, signature] = await Promise.all(
     ["art/icons.svg", "art/symbol.svg", "art/signature.svg"].map(fragment),
   );
+  const theatre = ctx.route === "/tedx-colombo-2025/";
   const sheets = [
     "signal",
-    "finish",
     "collection",
     "adjustments",
     "site",
     "style",
     "floating-yu",
-    "reader",
-    ...(ctx.route === "/tedx-colombo-2025/" ? ["cinema"] : []),
+    ...(reading ? ["reader"] : []),
+    ...(theatre ? ["cinema"] : []),
     "enhance",
   ];
   const footer = html`<footer class="bound">
@@ -63,9 +63,10 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta name="author" content="Yushan Fernando">
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
+${theatre ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage.webp")}" fetchpriority="high">` : null}
 <link rel="stylesheet" href="${ctx.href("/fonts/fonts.css")}">
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
-<script defer src="${ctx.href("/vendor/sdk.min.js")}"></script>
+<script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}
 ${ctx.assets}
 </head>

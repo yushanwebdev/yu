@@ -7,6 +7,7 @@ import subprocess
 CLI = Path(__file__).parent / "node_modules/lighthouse/cli/index.js"
 REPORTS = Path("test-results/lighthouse")
 ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
+CATEGORIES = ("performance", "accessibility", "best-practices", "seo")
 METRICS = ("first-contentful-paint", "largest-contentful-paint", "total-blocking-time",
            "cumulative-layout-shift", "speed-index")
 
@@ -15,7 +16,7 @@ def measure(origin, route, profile):
     name = f"{route.strip('/') or 'home'}-{profile}"
     output = REPORTS / name
     command = [
-        "node", str(CLI), origin + route, "--quiet", "--only-categories=performance",
+        "node", str(CLI), origin + route, "--quiet", "--only-categories=" + ",".join(CATEGORIES),
         "--chrome-flags=--headless=new --disable-dev-shm-usage",
         "--output=html", "--output=json", f"--output-path={output}",
     ]
@@ -23,30 +24,41 @@ def measure(origin, route, profile):
         command.append("--preset=desktop")
     subprocess.run(command, check=True, timeout=180)
     report = json.loads(output.with_suffix(".report.json").read_text())
-    score = report["categories"]["performance"]["score"]
-    if report.get("runtimeError") or score is None or report["finalDisplayedUrl"] != origin + route:
+    categories = report["categories"]
+    scores = {key: categories[key]["score"] for key in CATEGORIES}
+    if report.get("runtimeError") or None in scores.values() or report["finalDisplayedUrl"] != origin + route:
         raise ValueError(f"Invalid result for {name}: {report.get('runtimeError') or 'check score and URL'}")
     values = [report["audits"][metric]["numericValue"] for metric in METRICS]
     fcp, lcp, tbt, cls, speed = values
-    points = round(score * 100)
+    points = {key: round(score * 100) for key, score in scores.items()}
     warnings = report.get("runWarnings", [])
     for message in warnings:
         print(name, message)
-    if points < 100:
-        print(f"::warning::{name} scored {points}/100. See the Lighthouse reports for recommendations.")
-    row = (f"| {route} | {profile} | {points} | {fcp:.0f} | {lcp:.0f} | {tbt:.0f} | "
+    for key, score in points.items():
+        if score == 100:
+            continue
+        print(f"::warning::{name} {key} scored {score}/100.")
+        for ref in categories[key]["auditRefs"]:
+            audit = report["audits"][ref["id"]]
+            if ref["weight"] and audit["score"] not in (None, 1):
+                print(audit["id"], audit.get("displayValue", ""))
+                for item in audit.get("details", {}).get("items", [])[:3]:
+                    if "node" in item:
+                        print(item["node"].get("selector"))
+    cells = " | ".join(str(score) for score in points.values())
+    row = (f"| {route} | {profile} | {cells} | {fcp:.0f} | {lcp:.0f} | {tbt:.0f} | "
            f"{cls:.3f} | {speed:.0f} | {len(warnings)} |")
-    return row, {"score": points, "warnings": len(warnings)}
+    return row, {**points, "warnings": len(warnings)}
 
 
 def main():
     REPORTS.mkdir(parents=True, exist_ok=True)
     rows = [
-        "### Lighthouse performance",
+        "### Lighthouse",
         "Target 100. One local lab run per profile. Timings in milliseconds.",
         "",
-        "| Route | Profile | Score | FCP | LCP | TBT | CLS | Speed index | Warnings |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Route | Profile | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS | Speed index | Warnings |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     scores = {route: {} for route in ROUTES}
     failures = []
@@ -62,7 +74,7 @@ def main():
                     print(result, flush=True)
                 except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
                     failures.append(f"{profile} {route} failed: {error}")
-                    rows.append(f"| {route} | {profile} | Failed | | | | | | |")
+                    rows.append(f"| {route} | {profile} | Failed | | | | | | | | | |")
     finally:
         server.terminate()
         server.wait()

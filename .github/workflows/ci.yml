@@ -250,8 +250,8 @@ jobs:
 
             const scores = JSON.parse(process.env.SCORES || "{}");
             let warned = false;
-            const cell = result => {
-              const score = result?.score;
+            const cell = (result, key) => {
+              const score = result?.[key];
               if (!Number.isInteger(score) || score < 0 || score > 100) return "Unavailable";
               if (!result.warnings) return String(score);
               warned = true;
@@ -262,13 +262,16 @@ jobs:
             const artifact = process.env.ARTIFACT;
             const lines = [
               `<!-- yu-lighthouse:${context.runId} -->`,
-              "### Lighthouse performance",
+              "### Lighthouse",
               `Scores out of 100 for ${pr.head.sha.slice(0, 7)}. One lab run per device profile.`,
               "",
-              "| Page | Mobile | Desktop |",
-              "| --- | ---: | ---: |",
-              ...pages.map(([name, route]) =>
-                `| ${name} | ${cell(scores[route]?.mobile)} | ${cell(scores[route]?.desktop)} |`),
+              "| Page | Profile | Performance | Accessibility | Best Practices | SEO |",
+              "| --- | --- | ---: | ---: | ---: | ---: |",
+              ...pages.flatMap(([name, route]) => ["mobile", "desktop"].map(profile => {
+                const cells = ["performance", "accessibility", "best-practices", "seo"]
+                  .map(key => cell(scores[route]?.[profile], key));
+                return `| ${name} | ${profile} | ${cells.join(" | ")} |`;
+              })),
               "",
             ];
             if (warned) lines.push("⚠️ Lighthouse reported a warning. The marked results may be incomplete.", "");

@@ -11,7 +11,7 @@ def check_menu_load(browser, origin):
                             reduced_motion="no-preference", is_mobile=True, has_touch=True)
     page.add_init_script("localStorage.setItem('yu.finish', 'graphite-dark')")
     held = []
-    page.route("**/vendor/sdk.min.js", lambda route: held.append(route))
+    page.route("**/vendor/*sdk.min.js", lambda route: held.append(route))
     nav = page.locator(".yu-nav")
     mark = nav.locator(".yu-mark")
     for path, previous, arrival in [

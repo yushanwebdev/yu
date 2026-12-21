@@ -68,6 +68,13 @@ test("page enhancements load only where needed", () => {
     assert.match(article, /modules\/reader.js/);
     assert.doesNotMatch(article, /modules\/wave.js|modules\/home.js/);
   }
+  assert.match(home, /modules\/wave-frame.js/);
+  for (const page of [home, font]) {
+    assert.match(page, /vendor\/sdk.min.js/);
+    assert.doesNotMatch(page, /dialog-sdk.min.js|stage.webp/);
+  }
+  assert.match(tedx, /vendor\/dialog-sdk.min.js/);
+  assert.match(tedx, /rel="preload" as="image" href="..\/assets\/stage.webp" fetchpriority="high"/);
   assert.match(font, /controls.min.js/);
   assert.doesNotMatch(tedx, /controls.min.js/);
 });

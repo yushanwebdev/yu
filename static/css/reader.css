@@ -1,5 +1,4 @@
 /* Keep a single finish control and footer across routes. */
-#writing a.piece{text-decoration:none}
 .progress,[data-reading] :is(.hero,.reading main,.syntax){display:none}
 .reset:hover,.shot:focus-visible{background:var(--hover)}
 [data-reading] .progress{position:fixed;display:block;top:0;height:2px;inset-inline:0;z-index:4;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--accent)}

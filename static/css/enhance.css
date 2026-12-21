@@ -4,8 +4,8 @@ html:not(.clock-ready) .identity svg, html:not(.clock-ready) .identity time,
 html:not(.clock-ready) .identity .separator,
 html:not(.wave-ready) .transport, html:not(.type-ready) .specimen,
 html:not(.reading-ready) [data-reading] .progress {display:none!important}
-html:not(.wave-ready) .field{
- background:url(../assets/wave.svg) center/100% 100% no-repeat
+@media (scripting:none){.field{
+ background:url(../assets/wave.svg) center/100% 100% no-repeat}
 }
 .scene{position:relative}
 .talk a.shot{display:block}
