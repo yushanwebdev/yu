@@ -7,12 +7,12 @@ export const icon = (name: "arrow" | "down" | "close") =>
   html`<svg aria-hidden="true" class="ico"><use href="#${name}"/></svg>`;
 export const forward = html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>`;
 
-// Inline only the regular glyphs in the opening paragraph. The rest of
+// Inline the glyphs and weight range of the introduction and quote. The rest of
 // the site can fetch the complete variable face without reflowing this text.
 async function introFont() {
   const data = await readFile(new URL("../art/RecursiveIntro.woff2", import.meta.url), "base64");
   return trusted(
-    `<style>@font-face{font-family:"Recursive Intro";font-weight:400;font-display:swap;src:url("data:font/woff2;base64,${data}") format("woff2")}</style>`,
+    `<style>@font-face{font-family:"Recursive Intro";font-weight:400 510;font-display:swap;src:url("data:font/woff2;base64,${data}") format("woff2")}</style>`,
   );
 }
 

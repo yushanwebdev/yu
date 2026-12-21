@@ -158,3 +158,31 @@ echo 'import "@ui-sdk/web/toggle"' | npx esbuild --bundle --minify --global-name
 echo 'import "@ui-sdk/web/toggle"; import "@ui-sdk/web/dialog"' | npx esbuild --bundle --minify --global-name=YuSDK --outfile=dialog-sdk.min.js
 echo 'export { bindDrag } from "@ui-sdk/core"' | npx esbuild --bundle --minify --global-name=YuControls --outfile=controls.min.js
 ```
+
+### Updating the intro type
+
+The homepage embeds a Recursive subset for the introductory paragraph and quote so line breaks are stable before the full variable face arrives. When the copy changes, regenerate `art/RecursiveIntro.woff2` with fontTools and Brotli from the repository root. The complete Recursive face remains the fallback and powers the interactive type specimen.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from re import sub
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+copy = Path('content/intro.html').read_text().split('<div class="profile">')[1]
+font = TTFont('static/fonts/Recursive.woff2', recalcTimestamp=False)
+options = subset.Options()
+options.layout_features = ['kern', 'liga', 'calt', 'rlig']
+options.hinting = False
+options.recalc_timestamp = False
+glyphs = subset.Subsetter(options=options)
+glyphs.populate(text=sub('<[^>]+>', '', copy).strip())
+glyphs.subset(font)
+axes = dict(MONO=0, slnt=0, CRSV=0.5, CASL=0, wght=(400, 510))
+intro = instantiateVariableFont(font, axes, inplace=True)
+intro.flavor = 'woff2'
+intro.save('art/RecursiveIntro.woff2')
+PY
+```

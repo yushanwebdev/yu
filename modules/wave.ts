@@ -85,6 +85,7 @@ import { required } from "./dom.js";
   });
   // Yield to input between strips on slow devices. Never queue a second
   // frame or expose a partially drawn one. A resize supersedes pending work.
+  let ready = false;
   let pending: ReturnType<typeof paint> | undefined;
   const scheduler = (window as Window & { scheduler?: { yield?(): Promise<void> } }).scheduler;
   async function present(frame: ReturnType<typeof paint>) {
@@ -93,7 +94,10 @@ import { required } from "./dom.js";
     for (let part = frame.next(); ; part = frame.next()) {
       if (part.done) {
         g.putImageData(part.value, 0, 0);
-        document.documentElement.classList.add("wave-ready");
+        if (!ready) {
+          document.documentElement.classList.add("wave-ready");
+          ready = true;
+        }
         pending = undefined;
         return;
       }
@@ -224,7 +228,9 @@ import { required } from "./dom.js";
     { threshold: minimumVisible },
   ).observe(canvas);
   new ResizeObserver(() => {
-    const d = Math.min(2, devicePixelRatio);
+    // Bound the upload on high-DPI screens. Subpixel coverage still
+    // resolves fine strands between physical pixels.
+    const d = Math.min(1.5, devicePixelRatio);
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     canvas.width = w * d;
