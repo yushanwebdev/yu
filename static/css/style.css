@@ -8,7 +8,8 @@
 }
 :root{--paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2)}
 html{--anchor-gap:110px;scroll-padding-top:var(--anchor-gap)}
-body{font-size:16px;font-family:var(--yf-body-family),"Recursive Fallback",Arial,sans-serif;font-weight:var(--yf-body-weight)}
+body[data-reading]{font-family:var(--yf-body-family),"Recursive Fallback",Arial,sans-serif}
+body{font-size:16px;font-family:var(--yf-body-family),Arial,sans-serif;font-weight:var(--yf-body-weight)}
 .motion,footer a,ui-dialog-content a{
  font-family:var(--yf-action-family),sans-serif;font-weight:var(--yf-action-weight)
 }

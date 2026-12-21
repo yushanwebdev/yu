@@ -229,10 +229,11 @@ import { required } from "./dom.js";
     },
     { threshold: minimumVisible },
   ).observe(canvas);
-  new ResizeObserver(() => {
+  // Keep canvas allocation and the first draw out of the layout pass.
+  // Coalesce repeated size changes into one render at the next paint.
+  let resizeFrame = 0;
+  function resize() {
     const d = Math.min(2, devicePixelRatio);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
     canvas.width = w * d;
     canvas.height = h * d;
     if (!w || !h) {
@@ -241,5 +242,12 @@ import { required } from "./dom.js";
     paint = raster(canvas.width, canvas.height, d, rows, steps);
     draw();
     sync();
+  }
+  new ResizeObserver(() => {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    cancelAnimationFrame(raf);
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(resize);
   }).observe(canvas);
 })();
