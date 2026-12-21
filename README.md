@@ -87,12 +87,15 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 ```sh
 npm ci --prefix tests/performance --ignore-scripts
+python3 -m unittest discover -s tests/performance
 python3 tests/performance/lighthouse.py
 ```
 
-Lighthouse measures each route three times on mobile and three times on desktop using the local static server and normal motion. Each visit starts a new Chrome profile. The job summary lists every visit with Performance, Accessibility, Best Practices and SEO scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML, JSON, DevTools logs and traces in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
+Lighthouse measures each of the three pages five times per profile, with normal motion. A disposable Chrome session opens only `about:blank` before the server starts to separate browser setup from site loading. Each of the 30 measured visits gets a fresh Chrome profile. Page order rotates each round and mobile and desktop visits alternate.
 
-**PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with the latest commit, mobile and desktop median scores, all differing samples in run order, warnings and report links. Missing visits never contribute a partial median. Missing measurements appear as “Unavailable”. The reporting job runs separately from the required checks and has no checkout. Fork and Dependabot PRs use the read-only run summary.
+**Total Blocking Time budget.** Each page must stay at or below a median of 50 ms separately on mobile and desktop. Every overrun emits a warning. Missing visits, an over-budget median or a failed transfer budget block merging and deployment. The score target is 100 in all four categories. Individual scores below 100 still emit warnings.
+
+**PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with median scores, all differing scores and every TBT sample in run order. Incomplete groups appear as “Unavailable”. The reporting job has no checkout. The workflow summary records every visit and CPU benchmark. The performance log compares elapsed and CPU time for long renderer tasks when the trace includes both. Download `lighthouse-reports` within seven days for the HTML, JSON, DevTools logs and traces. Fork and Dependabot PRs use the read-only summary.
 
 **Security.** Use a Python virtual environment for pip-audit and install Gitleaks 8.30.1. CI verifies the Gitleaks archive checksum and checks out full history. Use a full clone for equivalent coverage.
 

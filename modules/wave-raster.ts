@@ -44,7 +44,8 @@ export function raster(width: number, height: number, scale: number, rows: numbe
   // The horizontal coordinates and ink never change at a given size.
   let seed = 9774;
   const random = () => (seed = (Math.imul(1_664_525, seed) + 1_013_904_223) >>> 0) / 4_294_967_296;
-  const dust = Array.from({ length: width < 680 * scale ? 4350 : 11_200 }, (_, j) => {
+  const count = width < 680 * scale ? 4350 : 11_200;
+  function particle(j: number) {
     const u = random(),
       row = Math.floor(random() * rows);
     const x = start + u * span;
@@ -61,15 +62,18 @@ export function raster(width: number, height: number, scale: number, rows: numbe
       green: bright ? 239 : colors[col],
       blue: bright ? 213 : colors[col + 1],
     };
-  });
+  }
+  const dust: Array<ReturnType<typeof particle>> = [];
 
   function* particles(ys: Float32Array) {
     // Integrate subpixel coverage of the tiny squares in the same buffer.
-    for (let index = 0; index < dust.length; index++) {
+    // Build the deterministic particle cache in the same interruptible
+    // batches as the first frame, never as one synchronous resize task.
+    for (let index = 0; index < count; index++) {
       if (index % 512 === 0) {
         yield;
       }
-      const p = dust[index];
+      const p = (dust[index] ??= particle(index));
       const top = (ys[p.q] + (ys[p.q + 1] - ys[p.q]) * p.f) * scale + p.dy;
       const right = Math.min(width, p.x + p.size),
         bottom = Math.min(height, top + p.size);

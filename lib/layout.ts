@@ -10,9 +10,13 @@ export const forward = html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="tr
 // Inline the glyphs and weight range of the introduction and quote. The rest of
 // the site can fetch the complete variable face without reflowing this text.
 async function introFont() {
-  const data = await readFile(new URL("../art/RecursiveIntro.woff2", import.meta.url), "base64");
+  const [body, heading] = await Promise.all([
+    readFile(new URL("../art/RecursiveIntro.woff2", import.meta.url), "base64"),
+    readFile(new URL("../art/ChakraIntro.woff2", import.meta.url), "base64"),
+  ]);
   return trusted(
-    `<style>@font-face{font-family:"Recursive Intro";font-weight:400 510;font-display:swap;src:url("data:font/woff2;base64,${data}") format("woff2")}</style>`,
+    `<style>@font-face{font-family:"Recursive Intro";font-weight:400 510;font-display:swap;src:url("data:font/woff2;base64,${body}") format("woff2")}
+    @font-face{font-family:"Chakra Intro";font-weight:600;font-display:swap;src:url("data:font/woff2;base64,${heading}") format("woff2")}</style>`,
   );
 }
 
@@ -96,8 +100,9 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
     }
     addEventListener("pageswap", e => classify(e.viewTransition, e.activation?.entry.url, e.activation));
     addEventListener("pagereveal", e => {
+      if (!e.viewTransition) return;
       classify(e.viewTransition, previous(), window.navigation?.activation);
-      if (!isHome || !e.viewTransition || !root.dataset.returnStory) return;
+      if (!isHome || !root.dataset.returnStory) return;
       // The native snapshot can precede the carousel module on a cold return.
       const writing = document.getElementById("writing");
       if (!writing) return;

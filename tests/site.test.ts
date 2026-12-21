@@ -79,8 +79,9 @@ test("page enhancements load only where needed", () => {
   }
   assert.match(home, /modules\/wave-raster.js/);
   assert.match(home, /data:font\/woff2;base64,/);
+  assert.match(home, /font-family:"Chakra Intro";font-weight:600/);
   for (const article of [font, tedx]) {
-    assert.doesNotMatch(article, /home.css|Recursive Intro/);
+    assert.doesNotMatch(article, /home.css|Recursive Intro|Chakra Intro/);
   }
   for (const page of [home, font]) {
     assert.match(page, /vendor\/sdk.min.js/);

@@ -38,9 +38,9 @@ import { required } from "./dom.js";
   // fixed Gaussian responses at the same resolution as the wave.
   const weights = new Float32Array(14),
     bend = new Float32Array(stride);
-  const features = Array.from({ length: stride }, (_, i) =>
-    Float32Array.from(weights, (_, j) => Math.exp(-0.5 * ((i / steps - j / (weights.length - 1)) * 14) ** 2)),
-  );
+  // A stationary pointer has no learned displacement. Allocate the response
+  // table only when the canvas receives its first gesture.
+  let features: Array<Float32Array> | undefined;
   function predict(f: Float32Array) {
     let sum = 0;
     for (let j = 0; j < weights.length; j++) {
@@ -49,6 +49,11 @@ import { required } from "./dom.js";
     return sum;
   }
   function learn(u: number, target: number) {
+    features ??= Array.from({ length: stride }, (_, i) =>
+      Float32Array.from(weights, (_, j) =>
+        Math.exp(-0.5 * ((i / steps - j / (weights.length - 1)) * 14) ** 2),
+      ),
+    );
     const f = features[Math.round(u * steps)];
     let norm = 0;
     for (const v of f) {
@@ -61,6 +66,9 @@ import { required } from "./dom.js";
     }
   }
   function relax(dt: number) {
+    if (!features) {
+      return;
+    }
     const decay = Math.exp(-dt * 1.8),
       ease = 1 - Math.exp(-dt * 12);
     for (let j = 0; j < weights.length; j++) {
