@@ -86,8 +86,6 @@ npm ci --prefix tests/performance --ignore-scripts
 python3 tests/performance/lighthouse.py
 ```
 
-The CI runner starts Chrome once on `about:blank` with an isolated temporary profile before the audits. This checks the browser binary and separates the machine’s first Chrome launch from site performance. No site URL or asset is requested by this check. Lighthouse launches fresh profiles for the six visits, with no shared cookies, storage or HTTP cache.
-
 Lighthouse measures each route once on mobile and desktop using the local static server and normal motion. The job summary shows Performance, Accessibility, Best Practices and SEO scores, timing metrics, layout shift and warning counts. Download `lighthouse-reports` within seven days for the HTML, JSON, DevTools logs and traces in `test-results/lighthouse/`. Review warnings before comparing noisy runs, especially when a page reaches the load time limit. Asset budget violations and failed measurements block merging. Scores below the 100 target produce warnings while we establish a repeatable baseline.
 
 **PR comments.** On same-repository PRs, `lighthouse-comment` updates one GitHub Actions comment with the latest commit, mobile and desktop scores, warnings and report links. Missing measurements appear as “Unavailable”. The reporting job runs separately from the required checks and has no checkout. Fork and Dependabot PRs use the read-only run summary.

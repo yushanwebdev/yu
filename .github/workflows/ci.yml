@@ -197,17 +197,6 @@ jobs:
       - *python
       - run: npm run test:budgets
       - run: npm ci --prefix tests/performance --ignore-scripts
-      - name: Verify Chrome startup in a disposable profile
-        # The first audit would otherwise be the only one paying for the
-        # runner's first browser launch. Never load the site in this step.
-        run: |
-          chrome="$(command -v google-chrome)"
-          "$chrome" --version
-          profile="$(mktemp -d)"
-          "$chrome" --headless=new --disable-dev-shm-usage --user-data-dir="$profile" \
-            --dump-dom about:blank > "$RUNNER_TEMP/chrome-blank.html"
-          grep -q '<body></body>' "$RUNNER_TEMP/chrome-blank.html"
-          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
       - name: Run Lighthouse on mobile and desktop
         id: lighthouse
         run: python tests/performance/lighthouse.py
@@ -274,7 +263,7 @@ jobs:
             const lines = [
               `<!-- yu-lighthouse:${context.runId} -->`,
               "### Lighthouse",
-              `Scores out of 100 for ${pr.head.sha.slice(0, 7)}. One cold-site lab run per device profile. Chrome startup is checked separately on about:blank.`,
+              `Scores out of 100 for ${pr.head.sha.slice(0, 7)}. One lab run per device profile.`,
               "",
               "| Page | Profile | Performance | Accessibility | Best Practices | SEO |",
               "| --- | --- | ---: | ---: | ---: | ---: |",
