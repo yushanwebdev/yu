@@ -34,6 +34,21 @@ def check_menu_load(browser, origin):
     page.close()
 
 
+def check_colombo_clock(browser, origin):
+    """Colombo's clock must not inherit the visitor's time zone."""
+    page = browser.new_page(timezone_id="America/New_York", reduced_motion="reduce")
+    page.clock.set_fixed_time("2026-06-30T18:30:15Z")
+    page.goto(origin + "/")
+    clock = page.locator(".place time")
+    expect(clock).to_have_attribute("datetime", "00:00")
+    expect(clock).to_have_text("12:00 am")
+    expect(page.locator("#second")).to_have_attribute("transform", "rotate(90 12 12)")
+    page.clock.set_fixed_time("2026-07-01T06:30:30Z")
+    expect(clock).to_have_attribute("datetime", "12:00")
+    expect(clock).to_have_text("12:00 pm")
+    page.close()
+
+
 def check_cover_flow(browser, origin):
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     page.goto(origin + "/#writing")
@@ -354,6 +369,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
+            check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)

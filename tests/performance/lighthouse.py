@@ -25,7 +25,8 @@ def trace_summary(output):
             work = [e for e in slow if e["tid"] == task["tid"] and e is not task
                     and start <= e["ts"] < start + task["dur"]]
             print(output.name, "main thread", round(task["dur"]/1000), "ms",
-                  [(e["name"], round(e["dur"]/1000)) for e in sorted(work, key=lambda e: -e["dur"])[:6]])
+                  [(e["name"], round(e["dur"]/1000), e.get("args", {}).get("fileName", ""))
+                   for e in sorted(work, key=lambda e: -e["dur"])[:6]])
 
 
 def measure(origin, route, profile):
