@@ -40,6 +40,13 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+${
+  theatre
+    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.avif")}" type="image/avif" fetchpriority="high" media="(width <= 600px)">
+<link rel="preload" as="image" href="${ctx.href("/assets/stage.avif")}" type="image/avif" fetchpriority="high" media="(width > 600px)">`
+    : null
+}
 <script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
   try {
@@ -62,18 +69,11 @@ export async function layout(ctx: PageContext, title: string, description: strin
     }
   }
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="author" content="Yushan Fernando">
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
-${
-  theatre
-    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.avif")}" type="image/avif" fetchpriority="high" media="(width <= 600px)">
-<link rel="preload" as="image" href="${ctx.href("/assets/stage.avif")}" type="image/avif" fetchpriority="high" media="(width > 600px)">`
-    : null
-}
 ${reading ? null : await introFont()}
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
 <script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
