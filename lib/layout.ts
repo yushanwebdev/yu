@@ -41,6 +41,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
@@ -62,13 +63,14 @@ export async function layout(ctx: PageContext, title: string, description: strin
     const source = navigating ? document.referrer : previous();
     const from = source ? new URL(source) : null;
     if (from?.origin === home.origin && from.pathname !== location.pathname) {
-      // Wait for the actual artwork, even if the HTML arrives in chunks.
-      const target = document.createElement("link");
-      target.rel = "expect";
-      target.href = isHome ? "#writing" : "#headline";
-      target.setAttribute("blocking", "render");
-      document.head.append(target);
+      // Articles wait for #headline after the complete inline cover. Only
+      // returning readers need to wait for Writing on the home page.
       if (isHome && (location.hash === "#writing" || window.navigation?.activation?.navigationType === "traverse")) {
+        const target = document.createElement("link");
+        target.rel = "expect";
+        target.href = "#writing";
+        target.setAttribute("blocking", "render");
+        document.head.append(target);
         root.dataset.returnStory = from.pathname;
       }
 

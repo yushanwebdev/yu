@@ -43,6 +43,15 @@ test("writing and essays are present before any script runs", () => {
   }
 });
 
+test("the first article paint includes the complete inline cover", () => {
+  assert.doesNotMatch(home, /<link rel="expect"/);
+  for (const article of [font, tedx]) {
+    assert.match(article, /<link rel="expect" href="#headline" blocking="render">/);
+    const cover = article.indexOf('class="front ');
+    assert.ok(cover > 0 && article.indexOf('id="headline"') > cover);
+  }
+});
+
 test("every local asset, link and fragment resolves", () => {
   for (const route of routes) {
     const page = read(site, route);
