@@ -183,6 +183,7 @@ main.bound{
  .intro-copy{display:block;padding-top:12px}
  .hero h1{font-size:clamp(30px,9vw,38px);margin-bottom:0}
  .identity .place{margin-top:12px}
+ .place{font-size:13px}
  .profile{margin-top:24px}
  .profile blockquote{font-size:17px;margin-top:16px}
  .hero p{font-size:16px}

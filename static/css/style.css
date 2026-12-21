@@ -52,7 +52,6 @@ ui-dialog-content p{color:var(--soft)}
 .motion:focus-visible{outline:none}
 @media(max-width:740px){
  ui-dialog-content{padding:17px 20px}
- .place{font-size:13px}
 }
 
 /* Read-next artwork lives in the gap between the text and the arrow.
