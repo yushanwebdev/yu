@@ -25,9 +25,12 @@
 .draft .guides{stroke:currentColor;opacity:.36;stroke-width:.78}
 .draft .handles{stroke-width:1.2;fill:var(--mid)}
 .measure{font:12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px;opacity:.8}
-.theatre{background:#090606;--fade-start:62%}
-.theatre picture,.theatre img{height:100%;width:100%;display:block;object-fit:cover;object-position:50% 52%}
-.theatre:before{position:absolute;content:'';inset:0;background:linear-gradient(to right,#090606b8,transparent 32% 68%,#090606b8)}
+/* Extend the sky above the spire to leave room for the floating YU controls. */
+.reader .front.skyline{height:auto;padding-top:78px;background:#f3e8d3;--fade-start:84%}
+.skyline img{display:block;width:100%;height:clamp(254px,46vw,598px);object-fit:cover;object-position:52% top}
+@media(min-width:1300px){
+ .skyline img{max-width:1300px;margin:auto;mask-image:linear-gradient(to right,transparent,#000 14% 86%,transparent)}
+}
 .column{width:var(--read);margin:auto;padding-top:clamp(14px,2.2vw,36px)}
 .reader p{max-width:none;margin:0;font:var(--yf-body-weight) 18px/1.75 var(--yf-body-family),sans-serif;color:color-mix(in srgb,var(--ink) 85%,var(--paper));text-wrap:pretty}
 .reader .micro,.eyeline,.specimen output{font:400 12px/1.5 Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:.045em}
@@ -98,7 +101,6 @@ ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;b
 @media(max-width:740px){
  .reader .front{height:clamp(278px,63vw,355px)}
  .draft{height:64%;top:58%}
- .theatre picture,.theatre img{object-position:center}
  .reader h1{font-size:clamp(35px,9.1vw,52px)}
  .reader p{font-size:16px;line-height:1.75}
  .reader p.opening{font-size:19px}
@@ -122,8 +124,6 @@ ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;b
 }
 @media(max-width:490px){
  .draft .measure{display:none}
- .theatre picture,.theatre img{object-fit:cover;object-position:50% 35%}
- .theatre{--fade-start:70%}
  .stage-type{grid-template-columns:minmax(0,1fr) 32%}
  .specimen .spec-text{font-size:17cqw}
  .specimen .yu-adjust output{bottom:-8px}

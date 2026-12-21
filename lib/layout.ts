@@ -43,8 +43,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${
   theatre
-    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.avif")}" type="image/avif" fetchpriority="high" media="(width <= 600px)">
-<link rel="preload" as="image" href="${ctx.href("/assets/stage.avif")}" type="image/avif" fetchpriority="high" media="(width > 600px)">`
+    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/city.svg")}" fetchpriority="high">`
     : null
 }
 <script data-home="${ctx.href("/")}">
