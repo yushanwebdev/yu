@@ -10,6 +10,10 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 
 The Expo post opens directly in a new tab. The other essays open in the current tab. Writing opens with Finding Font. Swipe the covers, use the chevrons or arrow keys, or select a side cover to bring it forward. The centered cover and title open the article. Without JavaScript all three articles remain visible as links. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. Tap YU to switch themes. The 60px circle expands into a 110px capsule on both articles. The chevron is a link back to Writing and works without JavaScript. YU remains a separate UI SDK toggle. Both controls request a short pulse on supported devices. Reduced motion skips the capsule animation and circular theme reveal. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion also disables initial parallax and starts the wave paused.
 
+### Native page transitions
+
+On supported browsers the active cover expands into its article over 420 ms. The capsule link returns to the matching cover. Read next uses a short slide and fade, with the direction reversed on history back. The YU control stays anchored and its theme reveal remains independent. These are normal links with no client-side router. Reduced motion disables the page animations and the external Expo link still opens in a new tab.
+
 ## Run locally
 
 Use Node.js 22.18 or later on the 22.x line, or Node.js 24 or newer. Node 24 is recommended. Install the locked development tools before building. No environment file is required.

@@ -112,6 +112,9 @@ export function coverFlow(root: HTMLElement) {
   };
 
   meter.style.setProperty("--count", String(count));
-  select(0);
+  // Match the outgoing article on the capsule link and on a cold history restore.
+  const from = document.documentElement.dataset.returnStory;
+  const index = links.findIndex((link) => link.pathname === from);
+  select(Math.max(0, index));
   root.classList.add("flow");
 }

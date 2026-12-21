@@ -64,6 +64,17 @@ main.bound{
 #writing:not(.flow) .piece .title{align-self:start}
 #writing .piece:is(:hover,:focus-visible) .title{text-decoration:none;color:var(--soft)}
 
+/* Place the incoming artwork at its final size before the deck takes over. */
+#writing:not(.flow):has(.return-cover){position:relative}
+#writing:not(.flow):has(.return-cover) .covers{display:block}
+#writing:not(.flow) article:has(.return-cover){position:static;container-type:normal}
+#writing:not(.flow) .return-cover .cover{
+ position:absolute;left:50%;top:max(95px,20.5cqi);transform:translate(-50%,-50%);width:51%
+}
+@container (max-width:535px){
+ #writing:not(.flow) .return-cover .cover{top:max(95px,29.5cqi);width:54%;aspect-ratio:1.16}
+}
+
 /* Orbit the cards far enough apart to clear each other when depth changes.
    Counter-rotate the artwork so it stays facing the reader. */
 .flow{--slide:420ms cubic-bezier(.32,.06,.22,1)}

@@ -34,6 +34,54 @@ def check_menu_load(browser, origin):
     page.close()
 
 
+def check_page_transitions(browser, origin):
+    """Inspect actual browser snapshots before the transition can finish."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+    page.add_init_script("""addEventListener("pagereveal", event => {
+      const t = event.viewTransition;
+      window.motion = t ? t.ready.then(() => {
+        const animations = document.getAnimations().filter(a => a.effect.pseudoElement);
+        return {
+          types: [...t.types],
+          names: animations.map(a => a.animationName),
+          parts: animations.map(a => a.effect.pseudoElement),
+          nav: getComputedStyle(document.querySelector(".yu-nav")).viewTransitionName
+        };
+      }) : null;
+      window.settled = t?.finished;
+    });""")
+
+    def visit(selector, path, kind):
+        page.locator(selector).click()
+        expect(page).to_have_url(origin + path)
+        page.wait_for_function("Object.hasOwn(window, 'motion')")
+        motion = page.evaluate("window.motion")
+        if kind is None:
+            assert motion is None, motion
+            return
+        assert motion and kind in motion["types"], (path, motion)
+        assert motion["nav"] == "page-nav", motion
+        if kind == "story":
+            for part in ("group", "old", "new"):
+                assert f"::view-transition-{part}(story-cover)" in motion["parts"], motion
+        else:
+            assert {"read-in", "read-out"} <= set(motion["names"]), motion
+        page.evaluate("window.settled")
+
+    page.goto(origin + "/#writing")
+    page.locator(".captions .next").click()
+    visit('.covers [data-pos="0"]', "/tedx-colombo-2025/", "story")
+    visit(".yu-back", "/#writing", "story")
+    expect(page.locator('.covers [data-pos="0"]')).to_have_accessible_name("TEDx Colombo 2025")
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.locator(".captions .previous").click()
+    visit("#writing a.piece:visible", "/finding-font/", "story")
+    visit(".next-story", "/tedx-colombo-2025/", "next-article")
+    page.emulate_media(reduced_motion="reduce")
+    visit(".yu-back", "/#writing", None)
+    page.close()
+
+
 def check_colombo_clock(browser, origin):
     """Colombo's clock must not inherit the visitor's time zone."""
     page = browser.new_page(timezone_id="America/New_York", reduced_motion="reduce")
@@ -351,6 +399,8 @@ def check(browser, origin, js):
         expect(find(".yu-nav")).to_have_css("width", "60px")
         control.click()
         expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
+        expect(find('.covers [aria-pressed="true"]')).to_have_accessible_name("TEDx Colombo 2025")
+        find(".captions .previous").click()
         find('[data-item=font] a.piece').click()
         back.press("Enter")
         expect(page).to_have_url(origin + "/#writing")
@@ -369,6 +419,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
+            check_page_transitions(browser, origin)
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             for js in (True, False):
