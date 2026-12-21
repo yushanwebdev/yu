@@ -78,12 +78,14 @@ test("page enhancements load only where needed", () => {
     assert.doesNotMatch(page, /dialog-sdk.min.js|stage.webp/);
   }
   assert.match(tedx, /vendor\/dialog-sdk.min.js/);
-  assert.match(tedx, /rel="preload" as="image" href="..\/assets\/stage.webp" fetchpriority="high"/);
+  assert.match(tedx, /rel="preload" as="image" href="..\/assets\/stage.avif" type="image\/avif"/);
   assert.match(tedx, /rel="preload" as="image" href="..\/assets\/stage-mobile.avif" type="image\/avif"/);
   assert.match(
     tedx,
     /<source media="\(width <= 600px\)" type="image\/avif" srcset="..\/assets\/stage-mobile.avif"/,
   );
+  assert.match(tedx, /<source type="image\/avif" srcset="..\/assets\/stage.avif"/);
+  assert.match(tedx, /<img width="1400" height="933" fetchpriority="high" src="..\/assets\/stage.webp"/);
   assert.match(font, /controls.min.js/);
   assert.doesNotMatch(tedx, /controls.min.js/);
 });

@@ -71,7 +71,7 @@ ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 ${
   theatre
     ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.avif")}" type="image/avif" fetchpriority="high" media="(width <= 600px)">
-<link rel="preload" as="image" href="${ctx.href("/assets/stage.webp")}" fetchpriority="high" media="(width > 600px)">`
+<link rel="preload" as="image" href="${ctx.href("/assets/stage.avif")}" type="image/avif" fetchpriority="high" media="(width > 600px)">`
     : null
 }
 ${reading ? null : await introFont()}
