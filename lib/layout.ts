@@ -12,15 +12,12 @@ export async function layout(ctx: PageContext, title: string, description: strin
   const [icons, mark] = await Promise.all(["art/icons.svg", "art/symbol.svg"].map(fragment));
   const theatre = ctx.route === "/tedx-colombo-2025/";
   const sheets = [
-    "signal",
-    "collection",
-    ...(ctx.route === "/finding-font/" ? ["adjustments"] : []),
     "site",
+    ...(ctx.route === "/finding-font/" ? ["adjustments"] : []),
     "style",
     "floating-yu",
     ...(reading ? ["reader"] : []),
     ...(theatre ? ["cinema"] : []),
-    "enhance",
   ];
   const footer = html`<footer class="bound">
   <a class="byline" href="#top" aria-label="Yushan Fernando, back to top"><svg viewBox="0 0 686.32 96" aria-hidden="true"><use href="${ctx.href("/assets/signature.svg")}#signature"/></svg></a>
@@ -63,7 +60,7 @@ ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
 ${
   theatre
-    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.webp")}" fetchpriority="high" media="(width <= 600px)">
+    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/stage-mobile.avif")}" type="image/avif" fetchpriority="high" media="(width <= 600px)">
 <link rel="preload" as="image" href="${ctx.href("/assets/stage.webp")}" fetchpriority="high" media="(width > 600px)">`
     : null
 }

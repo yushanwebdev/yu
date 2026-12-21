@@ -63,9 +63,13 @@ export function raster(width: number, height: number, scale: number, rows: numbe
     };
   });
 
-  function particles(ys: Float32Array) {
+  function* particles(ys: Float32Array) {
     // Integrate subpixel coverage of the tiny squares in the same buffer.
-    for (const p of dust) {
+    for (let index = 0; index < dust.length; index++) {
+      if (index % 512 === 0) {
+        yield;
+      }
+      const p = dust[index];
       const top = (ys[p.q] + (ys[p.q + 1] - ys[p.q]) * p.f) * scale + p.dy;
       const right = Math.min(width, p.x + p.size),
         bottom = Math.min(height, top + p.size);
@@ -87,10 +91,13 @@ export function raster(width: number, height: number, scale: number, rows: numbe
     }
   }
 
-  return (ys: Float32Array) => {
+  return function* paint(ys: Float32Array) {
     pixels.fill(0);
     let prev = -1;
     for (let x = Math.ceil(start); x < width - start; x++) {
+      if (x % 64 === 0) {
+        yield;
+      }
       const at = ((x + 0.5 - start) * steps) / span;
       const i = Math.min(steps - 1, Math.floor(at));
       const f = at - i;
@@ -135,7 +142,7 @@ export function raster(width: number, height: number, scale: number, rows: numbe
         pixels[k + 3] = fade * Math.min(1, level);
       }
     }
-    particles(ys);
+    yield* particles(ys);
     return image;
   };
 }

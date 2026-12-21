@@ -75,6 +75,11 @@ test("page enhancements load only where needed", () => {
   }
   assert.match(tedx, /vendor\/dialog-sdk.min.js/);
   assert.match(tedx, /rel="preload" as="image" href="..\/assets\/stage.webp" fetchpriority="high"/);
+  assert.match(tedx, /rel="preload" as="image" href="..\/assets\/stage-mobile.avif" type="image\/avif"/);
+  assert.match(
+    tedx,
+    /<source media="\(width <= 600px\)" type="image\/avif" srcset="..\/assets\/stage-mobile.avif"/,
+  );
   assert.match(font, /controls.min.js/);
   assert.doesNotMatch(tedx, /controls.min.js/);
 });

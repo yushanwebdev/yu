@@ -13,7 +13,7 @@ import { required } from "./dom.js";
   const toggle = required("ui-toggle", required(".transport"));
   const button = required<HTMLButtonElement>(".motion", toggle);
   const label = required("b", button);
-  document.documentElement.classList.add("wave-ready");
+
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const rows = 87,
     steps = 220,
@@ -83,6 +83,32 @@ import { required } from "./dom.js";
     const v = (2 * j) / (rows - 1) - 1;
     return { twist: v * 0.184, tilt: (v * v - 0.5) * 0.17, sin: 0.033 * sin(3 * v), cos: 0.033 * cos(3 * v) };
   });
+  // Yield to input between strips on slow devices. Never queue a second
+  // frame or expose a partially drawn one. A resize supersedes pending work.
+  let pending: ReturnType<typeof paint> | undefined;
+  const scheduler = (window as Window & { scheduler?: { yield?(): Promise<void> } }).scheduler;
+  async function present(frame: ReturnType<typeof paint>) {
+    pending = frame;
+    let deadline = performance.now() + 4;
+    for (let part = frame.next(); ; part = frame.next()) {
+      if (part.done) {
+        g.putImageData(part.value, 0, 0);
+        document.documentElement.classList.add("wave-ready");
+        pending = undefined;
+        return;
+      }
+      if (!stopped && performance.now() >= deadline) {
+        await (scheduler?.yield?.() ??
+          new Promise<void>((resolve) => {
+            setTimeout(resolve, 0);
+          }));
+        if (pending !== frame) {
+          return;
+        }
+        deadline = performance.now() + 4;
+      }
+    }
+  }
   function draw() {
     if (!w || !h) {
       return;
@@ -107,7 +133,7 @@ import { required } from "./dom.js";
         ys[j * stride + i] = (centre + ribbon * taper) * h;
       }
     }
-    g.putImageData(paint(ys), 0, 0);
+    void present(paint(ys));
   }
   // On tall screens both animations can be visible. Yield to the covers
   // until the last transform settles, including cancelled reversals.
@@ -127,7 +153,7 @@ import { required } from "./dom.js";
   covers?.addEventListener("transitionend", trackCover);
   covers?.addEventListener("transitioncancel", trackCover);
   function loop(now: number) {
-    if (!moving.size && now - last >= 1000 / 30 - 1) {
+    if (!pending && !moving.size && now - last >= 1000 / 30 - 1) {
       const dt = Math.min(0.065, (now - last) / 1000);
       t += dt;
       last = now;
