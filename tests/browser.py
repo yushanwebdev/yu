@@ -1,7 +1,9 @@
 """Optional interaction checks. Run after npm run build with Python Playwright installed."""
 import re
 import subprocess
+from io import BytesIO
 from shutil import which
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -79,6 +81,55 @@ def check_page_transitions(browser, origin):
     visit(".next-story", "/tedx-colombo-2025/", "next-article")
     page.emulate_media(reduced_motion="reduce")
     visit(".yu-back", "/#writing", None)
+    page.close()
+
+
+def check_mobile_return(browser, origin):
+    """Check actual paint order as well as hit testing on both return paths."""
+    page = browser.new_page(viewport={"width": 393, "height": 852}, is_mobile=True,
+                            has_touch=True, color_scheme="dark", reduced_motion="no-preference")
+    page.add_init_script("""addEventListener('pagereveal', e => {
+        window.revealed = e.viewTransition?.finished;
+    });""")
+    page.goto(origin + "/#writing")
+    active = page.locator('.covers [data-pos="0"]')
+
+    def check_front(title):
+        expect(active).to_have_accessible_name(title)
+        page.evaluate("window.revealed")
+        page.evaluate("document.fonts.ready")
+        active.tap(trial=True)
+        assert active.evaluate("""front => {
+            const {x, y, width, height} = front.getBoundingClientRect();
+            return [.12, .5, .88].every(offset => front.contains(
+                document.elementFromPoint(x + width * offset, y + height / 2)));
+        }"""), title
+
+        # Hiding the neighbours should leave the centre artwork unchanged.
+        box = active.bounding_box()
+        clip = {key: value + (8 if key in ("x", "y") else -16) for key, value in box.items()}
+        before = Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
+        hide = page.add_style_tag(content='.covers button:not([data-pos="0"]){visibility:hidden}')
+        alone = Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
+        hide.evaluate("node => node.remove()")
+        delta = ImageChops.difference(before, alone).convert("L")
+        assert sum(delta.histogram()[32:]) < before.width * before.height * .01, title
+
+    for title, path in [("Finding Font", "/finding-font/"), ("TEDx Colombo 2025", "/tedx-colombo-2025/")]:
+        active.tap()
+        expect(page).to_have_url(origin + path)
+        page.evaluate("window.revealed")
+        if path == "/finding-font/":
+            page.go_back(wait_until="commit")
+        else:
+            page.locator(".yu-back").tap()
+        expect(page).to_have_url(origin + "/#writing")
+        check_front(title)
+        # Reproduce a restored layer that lost the parent's 3D projection.
+        flat = page.add_style_tag(content=".covers{transform-style:flat;perspective:none}")
+        check_front(title)
+        flat.evaluate("node => node.remove()")
+        page.locator(".captions .next").tap()
     page.close()
 
 
@@ -420,6 +471,7 @@ if __name__ == "__main__":
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
             check_page_transitions(browser, origin)
+            check_mobile_return(browser, origin)
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             for js in (True, False):
