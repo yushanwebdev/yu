@@ -29,8 +29,8 @@ def trace_summary(output):
                    for e in sorted(work, key=lambda e: -e["dur"])[:6]])
 
 
-def measure(origin, route, profile):
-    name = f"{route.strip('/') or 'home'}-{profile}"
+def measure(origin, route, profile, sample):
+    name = f"{route.strip('/') or 'home'}-{profile}-{sample}"
     output = REPORTS / name
     command = [
         "node", str(CLI), origin + route, "--quiet", "--only-categories=" + ",".join(CATEGORIES),
@@ -73,7 +73,7 @@ def measure(origin, route, profile):
                     if "node" in item:
                         print(item["node"].get("selector"))
     cells = " | ".join(str(score) for score in points.values())
-    row = (f"| {route} | {profile} | {cells} | {fcp:.0f} | {lcp:.0f} | {tbt:.0f} | "
+    row = (f"| {route} | {profile} | {sample} | {cells} | {fcp:.0f} | {lcp:.0f} | {tbt:.0f} | "
            f"{cls:.3f} | {speed:.0f} | {len(warnings)} |")
     return row, {**points, "warnings": len(warnings)}
 
@@ -82,10 +82,10 @@ def main():
     REPORTS.mkdir(parents=True, exist_ok=True)
     rows = [
         "### Lighthouse",
-        "Target 100. One local lab run per profile. Timings in milliseconds.",
+        "Target 100. Three cold visits per profile. All scores are shown in run order. Timings in milliseconds.",
         "",
-        "| Route | Profile | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS | Speed index | Warnings |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Route | Profile | Run | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS | Speed index | Warnings |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     scores = {route: {} for route in ROUTES}
     failures = []
@@ -95,13 +95,16 @@ def main():
         origin = server.stdout.readline().split()[-1].rstrip("/")
         for profile in ("mobile", "desktop"):
             for route in ROUTES:
-                try:
-                    result, scores[route][profile] = measure(origin, route, profile)
-                    rows.append(result)
-                    print(result, flush=True)
-                except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
-                    failures.append(f"{profile} {route} failed: {error}")
-                    rows.append(f"| {route} | {profile} | Failed | | | | | | | | | |")
+                visits = scores[route][profile] = []
+                for sample in range(1, 4):
+                    try:
+                        result, points = measure(origin, route, profile, sample)
+                        visits.append(points)
+                        rows.append(result)
+                        print(result, flush=True)
+                    except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
+                        failures.append(f"{profile} {route} run {sample} failed: {error}")
+                        rows.append(f"| {route} | {profile} | {sample} | Failed | | | | | | | | | |")
     finally:
         server.terminate()
         server.wait()

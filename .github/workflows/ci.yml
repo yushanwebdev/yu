@@ -250,12 +250,15 @@ jobs:
 
             const scores = JSON.parse(process.env.SCORES || "{}");
             let warned = false;
-            const cell = (result, key) => {
-              const score = result?.[key];
-              if (!Number.isInteger(score) || score < 0 || score > 100) return "Unavailable";
-              if (!result.warnings) return String(score);
-              warned = true;
-              return score + " ⚠️";
+            const cell = (visits, key) => {
+              if (!Array.isArray(visits) || visits.length !== 3) return "Unavailable";
+              const values = visits.map(visit => visit?.[key]);
+              if (values.some(n => !Number.isInteger(n) || n < 0 || n > 100)) return "Unavailable";
+              const median = [...values].sort((a, b) => a - b)[1];
+              const samples = values.every(n => n === median) ? "" : " (" + values.join(", ") + ")";
+              const warning = visits.some(visit => visit.warnings);
+              if (warning) warned = true;
+              return median + samples + (warning ? " ⚠️" : "");
             };
             const pages = [["Home", "/"], ["Finding Font", "/finding-font/"], ["TEDx Colombo 2025", "/tedx-colombo-2025/"]];
             const run = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`;
@@ -263,7 +266,7 @@ jobs:
             const lines = [
               `<!-- yu-lighthouse:${context.runId} -->`,
               "### Lighthouse",
-              `Scores out of 100 for ${pr.head.sha.slice(0, 7)}. One lab run per device profile.`,
+              `Median scores out of 100 for ${pr.head.sha.slice(0, 7)} across three cold visits. Where scores vary, all three appear in run order in parentheses.`,
               "",
               "| Page | Profile | Performance | Accessibility | Best Practices | SEO |",
               "| --- | --- | ---: | ---: | ---: | ---: |",
