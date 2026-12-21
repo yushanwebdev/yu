@@ -1,0 +1,36 @@
+@media(max-width:740px){
+ .reader .front{height:clamp(278px,63vw,355px)}
+ .draft{height:64%;top:58%}
+ .reader h1{font-size:clamp(35px,9.1vw,52px)}
+ .reader p{font-size:16px;line-height:1.75}
+ .reader p.opening{font-size:19px}
+ .prose{margin-block:28px}
+ .eyeline{font-size:11px;gap:7px}
+ .eyeline>*+*{gap:7px}
+ .eyeline span:first-child{gap:6px}
+ .eyeline span:first-child:before{width:14px}
+ .reader h2{margin:36px 0 15px}
+ .talks,.next-story{margin-top:44px}
+ .talk{gap:24px}
+ .specimen .yu-adjust output{font-size:11px}
+ .stage-type{grid-template-columns:minmax(0,1fr) 31%}
+ .edit-hint{font-size:12px}
+}
+@media(max-width:620px){
+ .talk{grid-template-columns:1fr;gap:19px;padding:28px 0;border-top:none}
+ .talk:first-of-type{padding-top:6px}
+ .talk h3{font-size:25px}
+ .shot{border-radius:7px}
+}
+@media(max-width:490px){
+ .draft .measure{display:none}
+ .stage-type{grid-template-columns:minmax(0,1fr) 32%}
+ .specimen .spec-text{font-size:17cqw}
+ .specimen .yu-adjust output{bottom:-8px}
+ .spec-instruction{font-size:13px}
+}
+
+.closing{margin:56px 0 0;padding:0 0 0 24px;border-left:2px solid var(--accent);font:460 clamp(19px,2vw,23px)/1.55 Recursive,sans-serif;text-wrap:balance}
+@media(prefers-reduced-motion:reduce){.shot:hover img,.next-story:is(:hover,:focus-visible) .ico{transform:none}}
+@media(max-width:360px){.eyeline{font-size:10px;gap:5px}.eyeline>*+*{gap:5px}.reader h1{font-size:9vw}}
+.closing cite{display:block;font:400 14px/1.6 Recursive,sans-serif;margin-top:10px;color:var(--muted)}

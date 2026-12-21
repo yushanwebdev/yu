@@ -17,7 +17,11 @@ export default defineConfig({
   overrides: [
     // Narrow event targets using native DOM constructors before accessing element APIs.
     {
-      files: ["modules/cover-flow.ts", "modules/floating-yu.ts", "modules/wave.ts"],
+      files: [
+        "src/features/writing/cover-flow.client.ts",
+        "src/features/navigation/internal/floating-yu.client.ts",
+        "src/features/hero/wave.client.ts",
+      ],
       rules: { "@nkzw/no-instanceof": "off" },
     },
     // The test runner owns registration and reports failures itself.

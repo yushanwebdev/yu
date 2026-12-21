@@ -95,12 +95,16 @@ test("page enhancements load only where needed", () => {
   assert.doesNotMatch(tedx, /controls.min.js/);
 });
 
-test("the optimized reader loads the type specimen on demand", () => {
+test("the reader loads the type specimen and photo viewer on demand", () => {
   const modules = join(site, "assets/modules");
   const reader = readFileSync(join(modules, "reader.js"), "utf8");
   assert.match(reader, /import\(["']\.\/specimen\.js["']\)/);
   assert.ok(existsSync(join(modules, "specimen.js")));
-  assert.doesNotMatch(font, /modules\/specimen\.js/);
+  assert.match(reader, /import\(["']\.\/photo-viewer\.js["']\)/);
+  assert.ok(existsSync(join(modules, "photo-viewer.js")));
+  for (const page of [home, font, tedx]) {
+    assert.doesNotMatch(page, /modules\/(?:specimen|photo-viewer)\.js/);
+  }
 });
 
 test("canonical URLs and sitemap require a configured origin", () => {

@@ -42,7 +42,7 @@ Run `npm run format` to format first-party JavaScript and TypeScript with Oxfmt.
 
 `npm run test:architecture` uses the Oxc parser and resolver to check import boundaries and actual source paths. Browser imports ending in `.js` must resolve to their `.ts` source. The framework alias must resolve to the public yuweb entry point.
 
-`npm run build` uses [Oxc transform and minify](tools/build.ts) on browser modules targeting ES2022. Each build stages its own files before yuweb builds the dependency graph and writes the final assets. This keeps lazy imports, preloads and manifest hashes consistent. `npm run dev` keeps the original readable yuweb output. The Oxc packages are development dependencies.
+`npm run build` uses [Oxc transform and minify](tools/assets.ts) on browser modules targeting ES2022. Each build stages its own files before yuweb builds the dependency graph and writes the final assets. This keeps lazy imports, preloads and manifest hashes consistent. `npm run dev` uses the same asset paths with readable, unminified modules. The Oxc packages are development dependencies.
 
 `npm run check` checks formatting, lints and builds the site and runs the Node tests. These check links, canonical URLs, module loading, keyboard and drag behavior, Git conventions and byte-for-byte agreement between two fresh builds. When a generated test fails, fast-check reports the failing input, seed and replay path.
 
@@ -58,7 +58,7 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 ## Quality checks
 
-- `npm run check` verifies that browser imports resolve inside `modules/` and server imports go through `lib/`, Node built-ins or the public `#yuweb` entry point. It checks static imports, re-exports and literal dynamic imports.
+- `npm run check` verifies the [feature boundaries](#editing) and keeps browser and build-time imports separate. It checks static imports, re-exports and literal dynamic imports.
 - The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
 - Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. Automated checks still need manual keyboard and screen reader review.
 - Twelve [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the circle on the homepage and the expanded capsule on both articles. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
@@ -136,12 +136,24 @@ The [workflow](.github/workflows/ci.yml) checks commits and the PR title, branch
 
 ## Editing
 
-- `content/` contains trusted, hand-authored HTML fragments and the validated JSON for the speakers and Expo post. Keep untrusted input out of HTML and SVG fragments.
-- `lib/content.ts` defines the article metadata. `routes/[slug].ts` builds the two essays. `routes/index.ts` assembles the homepage.
-- `lib/career.ts` renders the company logos, job titles and dates at build time. The title dial uses native radio groups for keyboard, touch and script-free browsing.
-- `lib/layout.ts` and `lib/writing.ts` share the shell, footer, article links and previews. Use `ctx.href` for internal links.
-- `art/` contains the inline artwork. `static/` contains local fonts, CSS, images and UI SDK browser bundles. `modules/` contains optional client enhancements.
-- The framework generates the HTML and emits page modules. The YU styles define the visual design. UI SDK supplies dialog, toggle and drag behaviour.
+Routes and layouts compose independent features. Keep UI behaviour with the feature that owns it. Use the YU design system for appearance, UI SDK for interactions and yuweb for static HTML, links and asset delivery.
+
+| Location | Responsibility |
+| --- | --- |
+| `src/routes/` | Homepage and article entry points, route parameters and page modules |
+| `src/layouts/` | Shared document shell, article compositions and browser startup |
+| `src/features/` | `hero` (wave and clock), `writing` (Cover Flow), `career` (title dial), `navigation` (YU capsule), `reader` (progress and next story), `type-specimen` and `photo-viewer` (TEDx photos) |
+| `src/content/articles/<slug>/` | Article HTML, validated metadata, artwork and article-specific data |
+| `src/shared/` | Design tokens, base styles, shared animation, UI primitives and DOM helpers |
+| `art/` and `static/` | Inline brand assets and publicly served images, fonts and SDK files |
+
+### Adding or changing a feature
+
+- Export build-time markup from `index.ts`. Expose browser behaviour through top-level `*.client.ts` files. Keep private browser helpers in `internal/`. Colocate styles and `*.test.ts` tests with the feature.
+- Features may import their own implementation, shared code and content. Compose multiple features in a route or layout. Shared code stays independent of features and content. The [architecture tests](tests/checks/architecture.test.ts) check these rules.
+- Use relative `.client.js` imports in browser modules and `.ts` imports in build code. Give browser modules unique basenames. [Asset staging](tools/assets.ts) links them into yuweb’s flat module directory and combines CSS in explicit cascade order. Register new styles in the relevant sheet there.
+- Edit homepage copy in `src/content/intro.html` and job history in `src/features/career/employers.ts`. Use `ctx.href` for internal links. Keep untrusted input out of HTML and SVG fragments.
+- The [collection](src/content/collection.ts) discovers local articles by `index.html`, validates `metadata.json` and sorts by `order`. Expo has metadata only and links offsite. A new article design needs a matching template in `src/layouts/article.ts`, a cover and a schema update.
 
 ## Framework and asset sources
 
@@ -178,7 +190,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-copy = Path('content/intro.html').read_text().split('<div class="profile">')[1]
+copy = Path('src/content/intro.html').read_text().split('<div class="profile">')[1]
 font = TTFont('static/fonts/Recursive.woff2', recalcTimestamp=False)
 options = subset.Options()
 options.layout_features = ['kern', 'liga', 'calt', 'rlig']

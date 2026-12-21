@@ -1,0 +1,9 @@
+/* One spacing step separates the intro, writing, career and footer. */
+main.bound{
+ --section-gap:var(--yf-space-9);
+ display:grid;grid-template-columns:minmax(0,1fr);
+ gap:var(--section-gap);padding-block:var(--section-gap)
+}
+.block,.block.split{display:block;border:0;padding:0}
+.grid{display:block}
+.block h2,.split h2{font-size:18px;line-height:1.4;margin:0 0 16px}

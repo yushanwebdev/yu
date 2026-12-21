@@ -1,0 +1,87 @@
+/* Writing starts as a list of real links, including the cover artwork. */
+#writing{container-type:inline-size}
+#writing .cover{container-type:inline-size;aspect-ratio:1.55;border-radius:9px}
+#writing .cover:has(.glyph){background:radial-gradient(ellipse at 38% 40%,#302d28,var(--print) 75%)}
+#writing .glyph b{font:585 42cqw/1 Recursive,sans-serif;letter-spacing:-.075em;transform:translate(-5%,-3%) rotate(-9deg);
+ font-variation-settings:"CASL" .6,"slnt" -10,"CRSV" 1;color:#eb500e;
+ text-shadow:0 .5cqw var(--print),0 1cqw var(--stock),0 1.5cqw var(--print),0 2cqw var(--stock),0 2.5cqw var(--print),0 3cqw var(--stock)}
+#writing .collab{background:var(--stock)}
+#writing a.piece{text-decoration:none}
+#writing .piece{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:5px}
+#writing .kind{margin:0;padding:0;color:var(--muted);font-size:11px}
+#writing .title{order:1;padding:0;font-size:clamp(22px,3.8cqi,26px);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+#writing .title .ico{display:inline-block;width:.88em;height:.88em;vertical-align:-.09em;margin-left:.27em;color:var(--accent)}
+#writing:not(.flow) :is(.covers,.captions button,.position){display:none}
+#writing:not(.flow) .piece{display:grid;grid-template-columns:29% 1fr;text-align:left;column-gap:5%;padding-block:15px;border-bottom:1px solid var(--hair)}
+#writing .piece .cover{grid-row:1/3;width:100%}
+#writing:not(.flow) .piece .kind{align-self:end}
+#writing:not(.flow) .piece .title{align-self:start}
+#writing .piece:is(:hover,:focus-visible) .title{text-decoration:none;color:var(--soft)}
+
+/* Reserve the deck before the module starts. Keep the list as the fallback
+   if scripting is disabled and preserve the selected artwork on return. */
+@media(scripting:enabled){
+ #writing:not(.flow){position:relative}
+ #writing:not(.flow) .covers{display:block}
+ #writing:not(.flow) article:is(:first-child,:has(.return-cover)){
+  position:static;container-type:normal
+ }
+ #writing:not(.flow) :is(.return-cover,article:first-child .piece) .cover{
+  position:absolute;left:50%;top:max(95px,20.5cqi);transform:translate(-50%,-50%);width:51%
+ }
+ #writing:not(.flow):has(.return-cover) article:first-child .piece:not(.return-cover) .cover{display:none}
+ @container (max-width:535px){
+  #writing:not(.flow) :is(.return-cover,article:first-child .piece) .cover{
+   top:max(95px,29.5cqi);width:54%;aspect-ratio:1.16
+  }
+ }
+}
+
+/* Orbit the cards far enough apart to clear each other when depth changes.
+   Counter-rotate the artwork so it stays facing the reader. */
+.flow{--slide:420ms cubic-bezier(.32,.06,.22,1)}
+.covers{
+ --offset:61.875%;--tilt:31deg;--radius:17.6cqi;
+ height:max(190px,41cqi);position:relative;transform-style:preserve-3d;pointer-events:none;
+ touch-action:pan-y pinch-zoom;user-select:none
+}
+.covers button{
+ position:absolute;top:50%;left:50%;width:51%;aspect-ratio:1.55;pointer-events:auto;
+ --side:0;--shift:0%;--rise:0%;--depth:calc(-1 * var(--radius));--size:1;
+ /* Project from the deck centre on each card. The projection survives a
+    flattened parent when WebKit restores the page after a transition. */
+ transform:translate(-50%,-50%) perspective(960px) translate3d(var(--shift),var(--rise),var(--depth))
+  rotateY(var(--orbit)) translateZ(var(--radius)) rotateY(calc(-1 * var(--orbit)))
+  rotateY(calc(-1 * var(--side) * var(--tilt))) scale(var(--size));
+ border-radius:9px;box-shadow:0 15px 24px -9px #1d0a0040,0 3px 6px #11050022;touch-action:inherit
+}
+/* Depth controls the orbit. Give a flattened stack the same front card. */
+.covers [data-pos="0"]{z-index:1}
+.covers [data-pos="-1"]{--side:-1}
+.covers [data-pos="1"]{--side:1}
+.covers button:not([data-pos="0"]){
+ /* Subtract the orbit's endpoint so the resting composition is unchanged. */
+ --shift:calc(var(--side) * (var(--offset) - var(--radius) * sin(120deg)));
+ --depth:calc(-120px + .5 * var(--radius));--rise:1.125%;--size:.91125
+}
+.covers .cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;outline:1px solid #fffcf51f;outline-offset:-1px}
+.covers [data-pos="-1"] .glyph{transform:translateX(-18%)}
+.covers [data-pos="1"] .glyph{transform:translateX(18%)}
+.flow .captions{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px;padding-top:6px}
+.flow .captions button{border-radius:50%;background:var(--panel);min-height:44px;width:44px}
+.flow .captions button:hover{color:var(--accent)}
+.flow .stories{min-height:84px;display:grid}
+.flow article{align-self:center}
+.flow .position{width:78px;height:3px;background:var(--hair);margin:16px auto 0;border-radius:4px}
+.flow .position:after{content:"";display:block;width:calc(100% / var(--count));height:100%;background:var(--accent);border-radius:inherit;transform:translateX(calc(100% * var(--position)))}
+@container (max-width:535px){
+ .covers{height:max(190px,59cqi);--offset:55.125%;--tilt:29deg;--radius:23.1cqi}
+ .covers button{aspect-ratio:1.16;width:54%}
+ #writing .glyph b{font-size:52cqw}
+ .flow .captions{gap:7px}
+}
+@container (max-width:350px){.flow .stories{min-height:104px}}
+@media(prefers-reduced-motion:no-preference){
+ .covers button,.covers .glyph{transition:transform var(--slide);will-change:transform}
+ .flow .position:after{transition:transform var(--slide)}
+}
