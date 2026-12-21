@@ -1,7 +1,9 @@
 """Optional interaction checks. Run after npm run build with Python Playwright installed."""
 import re
 import subprocess
+from io import BytesIO
 from shutil import which
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -31,6 +33,103 @@ def check_menu_load(browser, origin):
         expect(page.get_by_role("button", name="Dark mode")).to_have_attribute("aria-pressed", "true")
         assert mark.bounding_box() == before, path
         assert nav.evaluate("el => el.getAnimations({subtree:true}).length") == 0, path
+    page.close()
+
+
+def check_page_transitions(browser, origin):
+    """Inspect actual browser snapshots before the transition can finish."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+    page.add_init_script("""addEventListener("pagereveal", event => {
+      const t = event.viewTransition;
+      window.motion = t ? t.ready.then(() => {
+        const animations = document.getAnimations().filter(a => a.effect.pseudoElement);
+        return {
+          types: [...t.types],
+          names: animations.map(a => a.animationName),
+          parts: animations.map(a => a.effect.pseudoElement),
+          nav: getComputedStyle(document.querySelector(".yu-nav")).viewTransitionName
+        };
+      }) : null;
+      window.settled = t?.finished;
+    });""")
+
+    def visit(selector, path, kind):
+        page.locator(selector).click()
+        expect(page).to_have_url(origin + path)
+        page.wait_for_function("Object.hasOwn(window, 'motion')")
+        motion = page.evaluate("window.motion")
+        if kind is None:
+            assert motion is None, motion
+            return
+        assert motion and kind in motion["types"], (path, motion)
+        assert motion["nav"] == "page-nav", motion
+        if kind == "story":
+            for part in ("group", "old", "new"):
+                assert f"::view-transition-{part}(story-cover)" in motion["parts"], motion
+        else:
+            assert {"read-in", "read-out"} <= set(motion["names"]), motion
+        page.evaluate("window.settled")
+
+    page.goto(origin + "/#writing")
+    page.locator(".captions .next").click()
+    visit('.covers [data-pos="0"]', "/tedx-colombo-2025/", "story")
+    visit(".yu-back", "/#writing", "story")
+    expect(page.locator('.covers [data-pos="0"]')).to_have_accessible_name("TEDx Colombo 2025")
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.locator(".captions .previous").click()
+    visit("#writing a.piece:visible", "/finding-font/", "story")
+    visit(".next-story", "/tedx-colombo-2025/", "next-article")
+    page.emulate_media(reduced_motion="reduce")
+    visit(".yu-back", "/#writing", None)
+    page.close()
+
+
+def check_mobile_return(browser, origin):
+    """Check actual paint order as well as hit testing on both return paths."""
+    page = browser.new_page(viewport={"width": 393, "height": 852}, is_mobile=True,
+                            has_touch=True, color_scheme="dark", reduced_motion="no-preference")
+    page.add_init_script("""addEventListener('pagereveal', e => {
+        window.revealed = e.viewTransition?.finished;
+    });""")
+    page.goto(origin + "/#writing")
+    active = page.locator('.covers [data-pos="0"]')
+
+    def check_front(title):
+        expect(active).to_have_accessible_name(title)
+        page.evaluate("window.revealed")
+        page.evaluate("document.fonts.ready")
+        active.tap(trial=True)
+        assert active.evaluate("""front => {
+            const {x, y, width, height} = front.getBoundingClientRect();
+            return [.12, .5, .88].every(offset => front.contains(
+                document.elementFromPoint(x + width * offset, y + height / 2)));
+        }"""), title
+
+        # Hiding the neighbours should leave the centre artwork unchanged.
+        box = active.bounding_box()
+        clip = {key: value + (8 if key in ("x", "y") else -16) for key, value in box.items()}
+        before = Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
+        hide = page.add_style_tag(content='.covers button:not([data-pos="0"]){visibility:hidden}')
+        alone = Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
+        hide.evaluate("node => node.remove()")
+        delta = ImageChops.difference(before, alone).convert("L")
+        assert sum(delta.histogram()[32:]) < before.width * before.height * .01, title
+
+    for title, path in [("Finding Font", "/finding-font/"), ("TEDx Colombo 2025", "/tedx-colombo-2025/")]:
+        active.tap()
+        expect(page).to_have_url(origin + path)
+        page.evaluate("window.revealed")
+        if path == "/finding-font/":
+            page.go_back(wait_until="commit")
+        else:
+            page.locator(".yu-back").tap()
+        expect(page).to_have_url(origin + "/#writing")
+        check_front(title)
+        # Reproduce a restored layer that lost the parent's 3D projection.
+        flat = page.add_style_tag(content=".covers{transform-style:flat;perspective:none}")
+        check_front(title)
+        flat.evaluate("node => node.remove()")
+        page.locator(".captions .next").tap()
     page.close()
 
 
@@ -351,6 +450,8 @@ def check(browser, origin, js):
         expect(find(".yu-nav")).to_have_css("width", "60px")
         control.click()
         expect(find("body")).to_have_css("background-color", "rgb(14, 14, 14)")
+        expect(find('.covers [aria-pressed="true"]')).to_have_accessible_name("TEDx Colombo 2025")
+        find(".captions .previous").click()
         find('[data-item=font] a.piece').click()
         back.press("Enter")
         expect(page).to_have_url(origin + "/#writing")
@@ -369,6 +470,8 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
+            check_page_transitions(browser, origin)
+            check_mobile_return(browser, origin)
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             for js in (True, False):

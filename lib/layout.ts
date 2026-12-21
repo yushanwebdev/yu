@@ -41,6 +41,8 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
+<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
   try {
@@ -50,18 +52,65 @@ export async function layout(ctx: PageContext, title: string, description: strin
     }
   } catch {}
 
-  // Select the arrival motion before first paint. Reloads, history restores
-  // and links between articles already have the right shape.
-  if (document.referrer && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
-    const from = new URL(document.referrer);
+  // Register before first paint. PageReveal may run before deferred modules.
+  (() => {
     const home = new URL(document.currentScript.dataset.home, location.href);
-    if (from.origin === location.origin && from.pathname !== location.pathname) {
-      if (from.pathname === home.pathname) document.documentElement.dataset.yuArrival = "expand";
-      else if (location.pathname === home.pathname && location.hash === "#writing") {
-        document.documentElement.dataset.yuArrival = "collapse";
+    const root = document.documentElement;
+    const isHome = location.pathname === home.pathname;
+    const previous = () => window.navigation?.activation?.from?.url || document.referrer;
+
+    const navigating = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+    const source = navigating ? document.referrer : previous();
+    const from = source ? new URL(source) : null;
+    if (from?.origin === home.origin && from.pathname !== location.pathname) {
+      // Articles wait for #headline after the complete inline cover. Only
+      // returning readers need to wait for Writing on the home page.
+      if (isHome && (location.hash === "#writing" || window.navigation?.activation?.navigationType === "traverse")) {
+        const target = document.createElement("link");
+        target.rel = "expect";
+        target.href = "#writing";
+        target.setAttribute("blocking", "render");
+        document.head.append(target);
+        root.dataset.returnStory = from.pathname;
+      }
+
+      // Preserve the capsule animation for browsers without page transitions.
+      if (navigating) {
+        if (from.pathname === home.pathname) root.dataset.yuArrival = "expand";
+        else if (isHome && location.hash === "#writing") root.dataset.yuArrival = "collapse";
       }
     }
-  }
+
+    // Types belong to one navigation, including when a cached page is restored.
+    function classify(transition, other, activation) {
+      if (!transition?.types || !other) return;
+      const url = new URL(other);
+      if (url.origin !== home.origin || url.pathname === location.pathname) return;
+      if (isHome || url.pathname === home.pathname) {
+        transition.types.add("story");
+      } else {
+        const back = activation?.navigationType === "traverse" &&
+          activation.from && activation.entry.index < activation.from.index;
+        transition.types.add(back ? "previous-article" : "next-article");
+      }
+    }
+    addEventListener("pageswap", e => classify(e.viewTransition, e.activation?.entry.url, e.activation));
+    addEventListener("pagereveal", e => {
+      classify(e.viewTransition, previous(), window.navigation?.activation);
+      if (!isHome || !e.viewTransition || !root.dataset.returnStory) return;
+      // The native snapshot can precede the carousel module on a cold return.
+      const writing = document.getElementById("writing");
+      if (!writing) return;
+      if (!writing.classList.contains("flow")) {
+        const link = Array.from(writing.querySelectorAll("a.piece")).find(a => a.pathname === root.dataset.returnStory);
+        if (link) {
+          link.classList.add("return-cover");
+          e.viewTransition.finished.then(() => link.classList.remove("return-cover"));
+        }
+      }
+      if (location.hash === "#writing") writing.scrollIntoView({behavior:"instant"});
+    });
+  })();
 </script>
 <title>${title}</title>
 <meta name="description" content="${description}">
