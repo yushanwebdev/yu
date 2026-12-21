@@ -5,11 +5,13 @@ import { required } from "./dom.js";
    for the light particles. Cache particle offsets so a paused frame is stable. */
 (() => {
   const canvas = required<HTMLCanvasElement>(".field canvas");
-  const context = canvas.getContext("2d");
-  if (!context) {
+  // The rasterizer already produces finished pixels. Present them as a
+  // bitmap without a second drawing surface when the browser supports it.
+  const display = typeof createImageBitmap === "function" ? canvas.getContext("bitmaprenderer") : null;
+  const context = display ? null : canvas.getContext("2d");
+  if (!display && !context) {
     return;
   }
-  const g = context;
   const toggle = required("ui-toggle", required(".transport"));
   const button = required<HTMLButtonElement>(".motion", toggle);
   const label = required("b", button);
@@ -93,7 +95,16 @@ import { required } from "./dom.js";
     let deadline = performance.now() + 4;
     for (let part = frame.next(); ; part = frame.next()) {
       if (part.done) {
-        g.putImageData(part.value, 0, 0);
+        if (display) {
+          const bitmap = await createImageBitmap(part.value);
+          if (pending !== frame) {
+            bitmap.close();
+            return;
+          }
+          display.transferFromImageBitmap(bitmap);
+        } else {
+          context?.putImageData(part.value, 0, 0);
+        }
         if (!ready) {
           document.documentElement.classList.add("wave-ready");
           ready = true;
@@ -228,9 +239,7 @@ import { required } from "./dom.js";
     { threshold: minimumVisible },
   ).observe(canvas);
   new ResizeObserver(() => {
-    // Bound the upload on high-DPI screens. Subpixel coverage still
-    // resolves fine strands between physical pixels.
-    const d = Math.min(1.5, devicePixelRatio);
+    const d = Math.min(2, devicePixelRatio);
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     canvas.width = w * d;
