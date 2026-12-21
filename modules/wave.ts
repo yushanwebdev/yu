@@ -5,13 +5,13 @@ import { required } from "./dom.js";
    for the light particles. Cache particle offsets so a paused frame is stable. */
 (() => {
   const canvas = required<HTMLCanvasElement>(".field canvas");
-  // The rasterizer already produces finished pixels. Present them as a
-  // bitmap without a second drawing surface when the browser supports it.
-  const display = typeof createImageBitmap === "function" ? canvas.getContext("bitmaprenderer") : null;
-  const context = display ? null : canvas.getContext("2d");
-  if (!display && !context) {
+  // The whole frame lives in CPU memory. Prefer a software-backed surface
+  // for direct pixel transfers without setting up a separate GPU pipeline.
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) {
     return;
   }
+  const g = context;
   const toggle = required("ui-toggle", required(".transport"));
   const button = required<HTMLButtonElement>(".motion", toggle);
   const label = required("b", button);
@@ -95,16 +95,7 @@ import { required } from "./dom.js";
     let deadline = performance.now() + 4;
     for (let part = frame.next(); ; part = frame.next()) {
       if (part.done) {
-        if (display) {
-          const bitmap = await createImageBitmap(part.value);
-          if (pending !== frame) {
-            bitmap.close();
-            return;
-          }
-          display.transferFromImageBitmap(bitmap);
-        } else {
-          context?.putImageData(part.value, 0, 0);
-        }
+        g.putImageData(part.value, 0, 0);
         if (!ready) {
           document.documentElement.classList.add("wave-ready");
           ready = true;

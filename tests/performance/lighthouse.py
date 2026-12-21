@@ -12,13 +12,29 @@ METRICS = ("first-contentful-paint", "largest-contentful-paint", "total-blocking
            "cumulative-layout-shift", "speed-index")
 
 
+def trace_summary(output):
+    """Show the work inside slow renderer tasks, including unattributed browser work."""
+    for path in REPORTS.glob(output.name + "-*.trace.json"):
+        events = json.loads(path.read_text())["traceEvents"]
+        renderers = {(e["pid"], e["tid"]) for e in events
+                     if e["name"] == "thread_name" and e["args"]["name"] == "CrRendererMain"}
+        slow = [e for e in events if (e["pid"], e["tid"]) in renderers and e.get("dur", 0) > 5000]
+        tasks = (e for e in slow if e["name"] == "RunTask")
+        for task in sorted(tasks, key=lambda e: -e["dur"])[:5]:
+            start = task["ts"]
+            work = [e for e in slow if e["tid"] == task["tid"] and e is not task
+                    and start <= e["ts"] < start + task["dur"]]
+            print(output.name, "main thread", round(task["dur"]/1000), "ms",
+                  [(e["name"], round(e["dur"]/1000)) for e in sorted(work, key=lambda e: -e["dur"])[:6]])
+
+
 def measure(origin, route, profile):
     name = f"{route.strip('/') or 'home'}-{profile}"
     output = REPORTS / name
     command = [
         "node", str(CLI), origin + route, "--quiet", "--only-categories=" + ",".join(CATEGORIES),
         "--chrome-flags=--headless=new --disable-dev-shm-usage",
-        "--output=html", "--output=json", f"--output-path={output}",
+        "--save-assets", "--output=html", "--output=json", f"--output-path={output}",
     ]
     if profile == "desktop":
         command.append("--preset=desktop")
@@ -31,6 +47,7 @@ def measure(origin, route, profile):
     values = [report["audits"][metric]["numericValue"] for metric in METRICS]
     fcp, lcp, tbt, cls, speed = values
     points = {key: round(score * 100) for key, score in scores.items()}
+    trace_summary(output)
     warnings = report.get("runWarnings", [])
     for message in warnings:
         print(name, message)
