@@ -1,16 +1,25 @@
+import { raster } from "./wave-raster.js";
 import { required } from "./dom.js";
 
-import { midline, renderer, steps } from "./wave-frame.js";
-import type { Frame } from "./wave-frame.js";
-
+/* Signal. Sweep a variable section along 87 strands and sample their surface
+   for the light particles. Cache particle offsets so a paused frame is stable. */
 (() => {
-  let canvas = required<HTMLCanvasElement>(".field canvas");
+  const canvas = required<HTMLCanvasElement>(".field canvas");
+  const context = canvas.getContext("2d");
+  if (!context) {
+    return;
+  }
+  const g = context;
   const toggle = required("ui-toggle", required(".transport"));
   const button = required<HTMLButtonElement>(".motion", toggle);
   const label = required("b", button);
-
+  document.documentElement.classList.add("wave-ready");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const stride = steps + 1;
+  const rows = 87,
+    steps = 220,
+    stride = steps + 1,
+    ys = new Float32Array(rows * stride);
+  let paint: ReturnType<typeof raster>;
   let w = 0,
     h = 0,
     t = 0,
@@ -22,7 +31,7 @@ import type { Frame } from "./wave-frame.js";
     ty = 0,
     x = 0,
     y = 0;
-
+  const { sin, cos, PI } = Math;
   // A radial basis network learns a local bend from each gesture. Cache the
   // fixed Gaussian responses at the same resolution as the wave.
   const weights = new Float32Array(14),
@@ -59,29 +68,47 @@ import type { Frame } from "./wave-frame.js";
       bend[i] += (0.16 * Math.tanh(predict(features[i])) - bend[i]) * ease;
     }
   }
-
-  let worker: Worker | undefined;
-  let local: ReturnType<typeof renderer> | undefined;
-  let busy = false;
-  let resized = false;
-
-  function ready() {
-    document.documentElement.classList.add("wave-ready");
+  function midline(u: number) {
+    const a = (u - 0.5) * (w < 680 ? 5.4 : 7.7),
+      sway = t * 0.38;
+    return (
+      0.55 +
+      0.142 * sin(a + 0.53 * sin(sway + 0.7) + 0.39 * x) +
+      0.058 * sin(a * 1.81 - sway * 0.72 + 0.16) +
+      0.055 * y
+    );
   }
+  // Factor sin(3v + phase) so the inner loop only multiplies cached samples.
+  const section = Array.from({ length: rows }, (_, j) => {
+    const v = (2 * j) / (rows - 1) - 1;
+    return { twist: v * 0.184, tilt: (v * v - 0.5) * 0.17, sin: 0.033 * sin(3 * v), cos: 0.033 * cos(3 * v) };
+  });
   function draw() {
     if (!w || !h) {
       return;
     }
-    const frame: Frame = { w, h, d: Math.min(2, devicePixelRatio), t, x, y, bend };
-    if (worker) {
-      busy = true;
-      worker.postMessage(frame);
-    } else if (local) {
-      local(frame);
-      ready();
-    }
-  }
+    const sway = t * 0.38;
+    const narrow = w < 680;
 
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const a = (u - 0.5) * (narrow ? 5.4 : 7.7);
+      const centre = midline(u) + bend[i];
+      const taper = 0.56 + 0.44 * sin(PI * u);
+      const twist = cos(1.34 * a + 0.48 * cos(0.76 * sway) + 0.58 * x - 0.34);
+      const tilt = sin(a * 1.26 + 0.73 * sin(sway * 0.8) + 0.22 * y);
+
+      const phase = 2 * a + sway;
+      const s = sin(phase),
+        c = cos(phase);
+      for (let j = 0; j < rows; j++) {
+        const coef = section[j];
+        const ribbon = coef.twist * twist + coef.tilt * tilt + coef.sin * c + coef.cos * s;
+        ys[j * stride + i] = (centre + ribbon * taper) * h;
+      }
+    }
+    g.putImageData(paint(ys), 0, 0);
+  }
   // On tall screens both animations can be visible. Yield to the covers
   // until the last transform settles, including cancelled reversals.
   const moving = new Set<HTMLButtonElement>();
@@ -100,7 +127,7 @@ import type { Frame } from "./wave-frame.js";
   covers?.addEventListener("transitionend", trackCover);
   covers?.addEventListener("transitioncancel", trackCover);
   function loop(now: number) {
-    if (!busy && !moving.size && now - last >= 1000 / 30 - 1) {
+    if (!moving.size && now - last >= 1000 / 30 - 1) {
       const dt = Math.min(0.065, (now - last) / 1000);
       t += dt;
       last = now;
@@ -146,18 +173,16 @@ import type { Frame } from "./wave-frame.js";
     const gain = e.pointerType === "mouse" ? mouseInfluence : 1;
     tx = gain * (u * 2 - 1);
     ty = gain * (v * 2 - 1);
-    learn(u, gain * Math.max(-2, Math.min(2, (v - midline(u, w, t, x, y)) / 0.16)));
+    learn(u, gain * Math.max(-2, Math.min(2, (v - midline(u)) / 0.16)));
   }
-  function listen() {
-    canvas.addEventListener("pointerdown", trace);
-    canvas.addEventListener("pointermove", trace);
-    canvas.addEventListener("pointerleave", () => {
-      tx = ty = 0;
-    });
-  }
+  canvas.addEventListener("pointerdown", trace);
+  canvas.addEventListener("pointermove", trace);
+  canvas.addEventListener("pointerleave", () => {
+    tx = ty = 0;
+  });
   // Retain the last frame while only a sliver of the field is visible.
   const minimumVisible = 0.25;
-  const visibility = new IntersectionObserver(
+  new IntersectionObserver(
     ([entry]) => {
       const inView = entry.intersectionRatio >= minimumVisible;
       if (visible === inView) {
@@ -171,62 +196,18 @@ import type { Frame } from "./wave-frame.js";
       }
     },
     { threshold: minimumVisible },
-  );
-  const size = new ResizeObserver(() => {
+  ).observe(canvas);
+  new ResizeObserver(() => {
+    const d = Math.min(2, devicePixelRatio);
     w = canvas.clientWidth;
     h = canvas.clientHeight;
-    if (busy) {
-      resized = true;
-    } else {
-      draw();
-    }
-    sync();
-  });
-  function observe() {
-    listen();
-    visibility.observe(canvas);
-    size.observe(canvas);
-  }
-
-  // A failed worker may already own the canvas. A fresh one can always get
-  // a 2D context, including in browsers that block module workers via CSP.
-  function fallback() {
-    worker?.terminate();
-    worker = undefined;
-    busy = false;
-    visibility.disconnect();
-    size.disconnect();
-    const replacement = document.createElement("canvas");
-    replacement.setAttribute("aria-hidden", "true");
-    canvas.replaceWith(replacement);
-    canvas = replacement;
-    const context = canvas.getContext("2d");
-    if (!context) {
-      document.documentElement.classList.remove("wave-ready");
+    canvas.width = w * d;
+    canvas.height = h * d;
+    if (!w || !h) {
       return;
     }
-    local = renderer(context);
-    observe();
-  }
-  if (typeof Worker === "undefined" || !canvas.transferControlToOffscreen) {
-    fallback();
-    return;
-  }
-  try {
-    worker = new Worker(new URL("./wave-frame.js", import.meta.url), { type: "module" });
-    worker.onerror = fallback;
-    worker.onmessage = () => {
-      busy = false;
-      ready();
-      if (resized) {
-        resized = false;
-        draw();
-      }
-    };
-    const surface = canvas.transferControlToOffscreen();
-    worker.postMessage({ canvas: surface }, [surface]);
-    observe();
-  } catch {
-    fallback();
-  }
+    paint = raster(canvas.width, canvas.height, d, rows, steps);
+    draw();
+    sync();
+  }).observe(canvas);
 })();

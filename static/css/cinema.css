@@ -10,20 +10,11 @@
 .reel.right{left:calc(100% + 1vw)}
 .reel .cel{position:absolute;width:100%;left:0;transform:translateY(-50%);opacity:.44}
 .reel svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.reel .fine{stroke-width:.8;opacity:.62}
-.reel .rule{stroke-width:.92;opacity:.58;stroke-dasharray:3 5}
-.reel .key{color:var(--accent);stroke-width:1.55}
-.reel .solid{fill:currentColor;stroke:none}
-.reel .paper{fill:var(--paper)}
-.reel .ghost{opacity:.27}
-.reel text{font:400 12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px;fill:currentColor;stroke:none}
+.reel .cel{font:400 12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px}
 .reel .dust{position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.23;overflow:hidden}
-.reel .still{filter:grayscale(1);opacity:.51}
 .reel .ticker{display:none}
 @container(max-width:220px){
- .reel .cel{opacity:.53}
- .reel .fine,.reel .rule{opacity:.34}
- .reel text{font-size:14px}
+ .reel .cel{opacity:.53;--fine:.34;--rule-alpha:.34;font-size:14px}
 }
 @container(max-width:120px){
  .reel .cel svg{display:none}
