@@ -69,6 +69,10 @@ test("page enhancements load only where needed", () => {
     assert.doesNotMatch(article, /modules\/wave.js|modules\/home.js/);
   }
   assert.match(home, /modules\/wave-raster.js/);
+  assert.match(home, /data:font\/woff2;base64,/);
+  for (const article of [font, tedx]) {
+    assert.doesNotMatch(article, /home.css|Recursive Intro/);
+  }
   for (const page of [home, font]) {
     assert.match(page, /vendor\/sdk.min.js/);
     assert.doesNotMatch(page, /dialog-sdk.min.js|stage.webp/);

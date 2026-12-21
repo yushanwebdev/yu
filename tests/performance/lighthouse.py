@@ -39,6 +39,9 @@ def measure(origin, route, profile):
             continue
         print(f"::warning::{name} {key} scored {score}/100.")
         if key == "performance":
+            tasks = report["audits"]["long-tasks"]["details"].get("items", [])
+            for task in tasks[:4]:
+                print("Long task", task.get("url"), round(task["duration"]), "ms", round(task["startTime"]))
             for audit_id in ("layout-shifts", "lcp-breakdown-insight"):
                 for item in report["audits"].get(audit_id, {}).get("details", {}).get("items", [])[:5]:
                     selector = item.get("node", item).get("selector")

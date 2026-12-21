@@ -1,10 +1,20 @@
-import { attrs, html } from "#yuweb";
+import { readFile } from "node:fs/promises";
+import { attrs, html, trusted } from "#yuweb";
 import type { Html, PageContext } from "#yuweb";
 import { fragment } from "./content.ts";
 
 export const icon = (name: "arrow" | "down" | "close") =>
   html`<svg aria-hidden="true" class="ico"><use href="#${name}"/></svg>`;
 export const forward = html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>`;
+
+// Inline only the regular glyphs in the opening paragraph. The rest of
+// the site can fetch the complete variable face without reflowing this text.
+async function introFont() {
+  const data = await readFile(new URL("../art/RecursiveIntro.woff2", import.meta.url), "base64");
+  return trusted(
+    `<style>@font-face{font-family:"Recursive Intro";font-weight:400;font-display:swap;src:url("data:font/woff2;base64,${data}") format("woff2")}</style>`,
+  );
+}
 
 export async function layout(ctx: PageContext, title: string, description: string, body: Html, intro?: Html) {
   const reading = ctx.route !== "/";
@@ -16,7 +26,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
     ...(ctx.route === "/finding-font/" ? ["adjustments"] : []),
     "style",
     "floating-yu",
-    ...(reading ? ["reader"] : []),
+    reading ? "reader" : "home",
     ...(theatre ? ["cinema"] : []),
   ];
   const footer = html`<footer class="bound">
@@ -64,7 +74,7 @@ ${
 <link rel="preload" as="image" href="${ctx.href("/assets/stage.webp")}" fetchpriority="high" media="(width > 600px)">`
     : null
 }
-<link rel="stylesheet" href="${ctx.href("/fonts/fonts.css")}">
+${reading ? null : await introFont()}
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
 <script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}

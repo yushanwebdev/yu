@@ -1,6 +1,0 @@
-@font-face{font-family:"Recursive";src:url("Recursive.woff2") format("woff2");font-weight:300 1000;font-display:swap}
-@font-face{font-family:"Chakra Petch";src:url("ChakraPetch-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Chakra Petch";src:url("ChakraPetch-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
-/* Match the average advance widths of the intro and essay headings while fonts load. */
-@font-face{font-family:"Recursive Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:115%}
-@font-face{font-family:"Chakra Fallback";src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:96.5%;font-weight:600}
