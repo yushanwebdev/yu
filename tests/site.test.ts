@@ -75,12 +75,12 @@ test("page enhancements load only where needed", () => {
   }
   for (const page of [home, font]) {
     assert.match(page, /vendor\/sdk.min.js/);
-    assert.doesNotMatch(page, /dialog-sdk.min.js|rel="preload" as="image"/);
+    assert.doesNotMatch(page, /dialog-sdk.min.js|class="front skyline"/);
   }
   assert.match(tedx, /vendor\/dialog-sdk.min.js/);
-  assert.match(tedx, /rel="preload" as="image" href="\.\.\/assets\/city\.svg" fetchpriority="high"/);
-  assert.match(tedx, /<img width="900" height="490" fetchpriority="high" src="\.\.\/assets\/city\.svg"/);
-  assert.doesNotMatch(tedx, /stage(?:-mobile)?\.(?:avif|webp)/);
+  assert.match(tedx, /class="front skyline" role="img" aria-label="[^"]+"/);
+  assert.ok(tedx.includes(readFileSync("static/assets/city.svg", "utf8").trim()));
+  assert.doesNotMatch(tedx, /stage(?:-mobile)?\.(?:avif|webp)|src="[^"]*city\.svg"/);
   assert.match(font, /controls.min.js/);
   assert.doesNotMatch(tedx, /controls.min.js/);
 });

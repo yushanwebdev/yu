@@ -41,11 +41,6 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-${
-  theatre
-    ? html`<link rel="preload" as="image" href="${ctx.href("/assets/city.svg")}" fetchpriority="high">`
-    : null
-}
 <script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
   try {

@@ -50,7 +50,9 @@ async function colombo(ctx: PageContext, story: Story) {
     </div>`;
     }),
   );
-  return html`<div class="front skyline"><img width="900" height="490" fetchpriority="high" src="${ctx.href("/assets/city.svg")}" alt="Colombo’s Lotus Tower and waterfront silhouetted against an orange sun"></div>
+  return html`<div class="front skyline" role="img" aria-label="Colombo’s Lotus Tower and waterfront silhouetted against an orange sun">
+    ${await fragment("static/assets/city.svg")}
+  </div>
     <div class="column cut">
       <div class="scene">
         ${await fragment("art/cinema/intro.html")}
