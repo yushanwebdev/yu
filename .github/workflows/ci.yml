@@ -197,6 +197,7 @@ jobs:
       - *python
       - run: npm run test:budgets
       - run: npm ci --prefix tests/performance --ignore-scripts
+      - run: python -m unittest discover -s tests/performance
       - name: Run Lighthouse on mobile and desktop
         id: lighthouse
         run: python tests/performance/lighthouse.py
@@ -251,10 +252,14 @@ jobs:
             const scores = JSON.parse(process.env.SCORES || "{}");
             let warned = false;
             const cell = (visits, key) => {
-              if (!Array.isArray(visits) || visits.length !== 3) return "Unavailable";
+              if (!Array.isArray(visits) || visits.length !== 5) return "Unavailable";
               const values = visits.map(visit => visit?.[key]);
-              if (values.some(n => !Number.isInteger(n) || n < 0 || n > 100)) return "Unavailable";
-              const median = [...values].sort((a, b) => a - b)[1];
+              if (values.some(n => !Number.isFinite(n) || n < 0 || (key !== "tbt" && n > 100))) return "Unavailable";
+              const median = [...values].sort((a, b) => a - b)[2];
+              if (key === "tbt") {
+                const format = n => n.toFixed(2) + (n > 50 ? " ⚠️" : "");
+                return format(median) + " (" + values.map(format).join(", ") + ")";
+              }
               const samples = values.every(n => n === median) ? "" : " (" + values.join(", ") + ")";
               const warning = visits.some(visit => visit.warnings);
               if (warning) warned = true;
@@ -266,12 +271,14 @@ jobs:
             const lines = [
               `<!-- yu-lighthouse:${context.runId} -->`,
               "### Lighthouse",
-              `Median scores out of 100 for ${pr.head.sha.slice(0, 7)} across three cold visits. Where scores vary, all three appear in run order in parentheses.`,
+              `Median scores out of 100 for ${pr.head.sha.slice(0, 7)} across five cold visits. Differing scores and all TBT samples appear in run order.`,
               "",
-              "| Page | Profile | Performance | Accessibility | Best Practices | SEO |",
-              "| --- | --- | ---: | ---: | ---: | ---: |",
+              "The median Total Blocking Time budget is 50 ms per page and profile. ⚠️ marks individual overruns.",
+              "",
+              "| Page | Profile | Performance | Accessibility | Best Practices | SEO | TBT (ms) |",
+              "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
               ...pages.flatMap(([name, route]) => ["mobile", "desktop"].map(profile => {
-                const cells = ["performance", "accessibility", "best-practices", "seo"]
+                const cells = ["performance", "accessibility", "best-practices", "seo", "tbt"]
                   .map(key => cell(scores[route]?.[profile], key));
                 return `| ${name} | ${profile} | ${cells.join(" | ")} |`;
               })),

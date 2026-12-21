@@ -21,9 +21,10 @@ function positionFragments() {
   if (paused || document.hidden) {
     return;
   }
-  const middle = window.scrollY + window.innerHeight / 2;
+  const half = window.innerHeight / 2;
+  const middle = window.scrollY + half;
   for (const f of fragments) {
-    if (f.anchor === null) {
+    if (f.anchor === null || Math.abs(middle - f.anchor) > half + Math.abs(f.travel) + 250) {
       continue;
     }
     // Limit travel near the ends of the page and keep neighbouring lines apart.
@@ -32,9 +33,16 @@ function positionFragments() {
   }
 }
 function measureFragments() {
+  const tops = new Map<Element, number>();
   for (const f of fragments) {
     const parent = f.el.offsetParent;
-    f.anchor = parent ? parent.getBoundingClientRect().top + window.scrollY + f.el.offsetTop : null;
+    if (!parent) {
+      f.anchor = null;
+      continue;
+    }
+    const top = tops.get(parent) ?? parent.getBoundingClientRect().top + window.scrollY;
+    tops.set(parent, top);
+    f.anchor = top + f.el.offsetTop;
   }
   positionFragments();
 }

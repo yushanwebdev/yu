@@ -36,6 +36,26 @@ def check_menu_load(browser, origin):
     page.close()
 
 
+def check_cover_startup(browser, origin):
+    """Delay the carousel module and check the first cover's actual rectangle."""
+    for width, height in [(390, 844), (1440, 960)]:
+        page = browser.new_page(viewport={"width": width, "height": height})
+        held = []
+        page.route("**/assets/modules/home.js", lambda route: held.append(route))
+        page.goto(origin + "/", wait_until="commit")
+        first = page.locator('#writing article:first-child .cover')
+        expect(first).to_be_visible()
+        page.wait_for_function('document.readyState !== "loading"')
+        page.evaluate("document.fonts.ready")
+        before = first.bounding_box()
+        held.pop().continue_()
+        active = page.locator('.covers [data-pos="0"] .cover')
+        expect(active).to_be_visible()
+        after = active.bounding_box()
+        assert all(abs(before[key] - after[key]) < 1 for key in before), (width, before, after)
+        page.close()
+
+
 def check_page_transitions(browser, origin):
     """Inspect actual browser snapshots before the transition can finish."""
     page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
@@ -470,6 +490,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which("chromium"))
             check_menu_load(browser, origin)
+            check_cover_startup(browser, origin)
             check_page_transitions(browser, origin)
             check_mobile_return(browser, origin)
             check_colombo_clock(browser, origin)

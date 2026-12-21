@@ -21,7 +21,7 @@
 /* Allow the bio to move below the roles if a substitute font needs extra room. */
 .intro-copy{display:flex;flex-wrap:wrap;gap:24px 8%;position:relative;align-items:center;padding-top:24px}
 .identity{flex:1 0 36%}
-.hero h1{font-size:clamp(34px,4.5vw,40px);line-height:1.16;font-family:var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight);margin:0;text-wrap:initial}
+.hero h1{font-size:clamp(34px,4.5vw,40px);line-height:1.16;font-family:"Chakra Intro",var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight);margin:0;text-wrap:initial}
 .hero h1 span{display:block;width:fit-content}
 .hero h1 span:after{content:".";color:var(--accent)}
 .profile{flex:1 0 56%}
@@ -64,15 +64,23 @@ main.bound{
 #writing:not(.flow) .piece .title{align-self:start}
 #writing .piece:is(:hover,:focus-visible) .title{text-decoration:none;color:var(--soft)}
 
-/* Place the incoming artwork at its final size before the deck takes over. */
-#writing:not(.flow):has(.return-cover){position:relative}
-#writing:not(.flow):has(.return-cover) .covers{display:block}
-#writing:not(.flow) article:has(.return-cover){position:static;container-type:normal}
-#writing:not(.flow) .return-cover .cover{
- position:absolute;left:50%;top:max(95px,20.5cqi);transform:translate(-50%,-50%);width:51%
-}
-@container (max-width:535px){
- #writing:not(.flow) .return-cover .cover{top:max(95px,29.5cqi);width:54%;aspect-ratio:1.16}
+/* Reserve the deck before the module starts. Keep the list as the fallback
+   if scripting is disabled and preserve the selected artwork on return. */
+@media(scripting:enabled){
+ #writing:not(.flow){position:relative}
+ #writing:not(.flow) .covers{display:block}
+ #writing:not(.flow) article:is(:first-child,:has(.return-cover)){
+  position:static;container-type:normal
+ }
+ #writing:not(.flow) :is(.return-cover,article:first-child .piece) .cover{
+  position:absolute;left:50%;top:max(95px,20.5cqi);transform:translate(-50%,-50%);width:51%
+ }
+ #writing:not(.flow):has(.return-cover) article:first-child .piece:not(.return-cover) .cover{display:none}
+ @container (max-width:535px){
+  #writing:not(.flow) :is(.return-cover,article:first-child .piece) .cover{
+   top:max(95px,29.5cqi);width:54%;aspect-ratio:1.16
+  }
+ }
 }
 
 /* Orbit the cards far enough apart to clear each other when depth changes.
