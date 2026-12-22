@@ -109,6 +109,8 @@ gitleaks git --redact --no-banner .
 
 High or critical npm advisories, known vulnerabilities in the resolved Python test dependencies, detected secrets and scanner errors fail the job. Dependency audits cover the manifests listed here. Review changes to vendored code separately.
 
+CI temporarily exempts [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) only while the browser tests pin `Pillow==13.0.0` and only before **2027-01-05 00:00 UTC**. The tests compare screenshots and never call the affected `ImageMath` operations. Pillow is absent from the deployed site. The local audit above reports the advisory even during this window. Pin a patched release when available and remove the exception from `.github/workflows/ci.yml` and this note.
+
 ## Cloudflare Pages releases
 
 The [CI workflow](.github/workflows/ci.yml) builds with `SITE_ORIGIN=https://yushanweb.dev` and uploads the tested `site` artifact to the existing `personal-space` Pages project. The deployment job uses a fresh runner without a checkout. It compares the published HTML and sitemap with the artifact before announcing a URL.
