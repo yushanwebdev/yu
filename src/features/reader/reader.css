@@ -52,7 +52,9 @@
 .prose li+li{margin-top:4px}
 .reader .source-credit{font-size:14px;color:var(--muted)}
 .prose a{display:inline;overflow-wrap:anywhere;text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:4px}
-.prose a:hover{text-decoration-color:currentColor}
+.prose li a{text-decoration:none}
+.prose li a span{text-decoration:underline var(--accent) 1.5px}
+.prose li a:hover span,.prose a:hover{text-decoration-color:currentColor}
 .next-story{display:grid;grid-template-columns:1fr auto;row-gap:10px;justify-items:start;text-decoration:none;padding:32px 0;margin:64px 0 0;border-top:1px solid var(--hair)}
 .next-story strong{grid-column:1}
 .next-story .ico{align-self:center;width:26px;height:26px;transition:transform var(--step),color var(--step)}
