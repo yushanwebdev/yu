@@ -1,43 +1,36 @@
 <div class="prose">
-    <p class="opening">Up until the recent iteration, I was using Montserrat. It's a good choice due to its readability and professional appeal, leveraging variable font technology. However, considering the diverse personalities of this website, I needed a more versatile font to truly express myself. Based on my research, I've decided that Recursive is the ideal next move.</p>
-    <h2>Why does this font align with my goals?</h2>
-    <p>Recursive isn't simply a typeface; it represents a deliberate exploration of pushing boundaries by its creator, Stephen Nixon. His primary motivation was to design a font that will meet his requirements as both a designer and a developer. Traditionally, most typefaces with both sans-serif and monospace variants are designed proportionally first and then adapted into a fixed-width alternative. With Recursive, however, he intentionally began with a monospace and then adapted it into a sans-serif.</p>
-    <p>This typeface has five variable axes, unlocking a significant range of combinations. You can see a <a href="#recursive-demo">demonstration</a> of this versatility by visiting my home page.</p>
-    <p>The axes of this typeface include:</p>
-    <ol>
-     <li>Weight</li>
-     <li>Mono</li>
-     <li>Slant</li>
-     <li>Cursive</li>
-     <li>Casual</li>
-    </ol>
+    <p class="opening">I switched my personal website from Montserrat to Recursive. In this write-up, I’ve shared the rationale behind that decision.</p>
+    <p>I was quite happy with Montserrat. It was easy to read, and since I was using the variable version, I could adjust the weight to suit my requirements.</p>
+    <p>As a programmer, I’m used to reading code in a monospaced font. I wanted to bring a bit of that experience to my personal website as well. However, for an article like my write-up on TEDxColombo, I prefer a proportional font.</p>
+    <h2>Why I chose Recursive</h2>
+    <p>While doing my research, I came across an interesting detail about Recursive. Stephen Nixon was designing a typeface for his own requirements as a designer and a developer.</p>
+    <p>Usually, you would design the proportional version of a typeface first and then adapt it to a fixed width. Stephen did it the other way around. He started with the monospaced version.</p>
+    <p>Take the word “minimum”, for example.<span class="dial-hint"> Turn the dial from Sans to Mono and keep an eye on the <i>i</i>.</span> In Mono, the <i>i</i> takes up exactly the same amount of space as the <i>m</i>.</p>
    </div>
-   <div id="recursive-demo">
-    <div class="type-comparison">
-      <div><span class="micro">Sans</span>minimum</div>
-      <div><span class="micro">Mono</span>minimum</div>
+   <div class="type-comparison">
+     <div><span class="micro">Sans</span>minimum</div>
+     <div><span class="micro">Mono</span>minimum</div>
+   </div>
+   <div class="specimen" role="group" aria-label="Try Recursive">
+    <div class="spec-top"><span class="micro">Recursive</span><button type="button" class="reset">Reset <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button></div>
+    <div class="stage-type">
+     <div class="sample-block"><input type="text" value="minimum" maxlength="20" spellcheck="false" aria-label="Type your own sample" class="spec-text" autocomplete="off"><span class="edit-hint">Type to try another word</span></div>
+     <div class="yu-adjust"></div>
     </div>
-    <div class="specimen" role="group" aria-label="Try Recursive">
-     <div class="spec-top"><span class="micro">Recursive</span><button type="button" class="reset">Reset <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button></div>
-     <div class="stage-type">
-      <div class="sample-block"><input type="text" value="minimum" maxlength="20" spellcheck="false" aria-label="Type your own sample" class="spec-text" autocomplete="off"><span class="edit-hint">Type to try another word</span></div>
-      <div class="yu-adjust"></div>
-     </div>
-     <div class="spec-instruction">Drag the dial up or down to move from Sans to Mono.</div>
-     <details><summary>More axes <span aria-hidden="true"></span></summary>
-      <label>Weight <input type="range" data-tag="wght" min="300" max="1000" step="10" value="550"><output></output></label>
-      <label>Slant <input type="range" data-tag="slnt" min="-15" max="0" step="1" value="0"><output></output></label>
-      <label>Cursive <input type="range" data-tag="CRSV" min="0" max="1" step=".5" value=".5"><output></output></label>
-      <label>Casual <input type="range" data-tag="CASL" min="0" max="1" step=".01" value="0"><output></output></label>
-     </details>
-    </div>
+    <div class="spec-instruction">Drag the dial up or down to move from Sans to Mono.</div>
+    <details><summary>More axes <span aria-hidden="true"></span></summary>
+     <label>Weight <input type="range" data-tag="wght" min="300" max="1000" step="10" value="550"><output></output></label>
+     <label>Slant <input type="range" data-tag="slnt" min="-15" max="0" step="1" value="0"><output></output></label>
+     <label>Cursive <input type="range" data-tag="CRSV" min="0" max="1" step=".5" value=".5"><output></output></label>
+     <label>Casual <input type="range" data-tag="CASL" min="0" max="1" step=".01" value="0"><output></output></label>
+    </details>
    </div>
    <div class="prose">
-    <p>This ultimately enables me to effortlessly blend between programmer and other characters.</p>
+    <h2>The five variable axes</h2>
+    <p>What I like about Recursive is the flexibility it gives me. Mono is just one of the five axes I can play around with.</p>
+    <p>Weight changes the thickness of the strokes. Slant changes the angle of the letters. Cursive gives you an alternative set of letterforms, and Casual takes you from straight lines to something closer to brush lettering.</p>
+    <p class="dial-hint">For example, type “signal” in the field above and open <strong>More axes</strong>. Set Cursive to 1 and move Casual from 0 to 1. Notice how the <i>a</i> and <i>g</i> change.</p>
+    <p>By the way, the font you’re reading this paragraph in is also Recursive. That’s exactly what I was looking for.</p>
     <h2>References</h2>
-    <ul>
-     <li><a target="_blank" rel="noopener" href="https://www.recursive.design/process/">Journey of Creating Recursive - <span>https://www.recursive.design/process/</span></a></li>
-     <li><a target="_blank" rel="noopener" href="https://www.recursive.design/">Official Website of Recursive - <span>https://www.recursive.design/</span></a></li>
-    </ul>
-    <p class="source-credit">Credits: <a href="https://www.recursive.design/process/" target="_blank" rel="noopener">recursive.design</a></p>
+    <p><a href="https://www.recursive.design/process/" target="_blank" rel="noopener">The making of Recursive ↗</a><br><a href="https://www.recursive.design/" target="_blank" rel="noopener">Official website of Recursive ↗</a></p>
    </div>

@@ -43,6 +43,7 @@ async function colombo(ctx: PageContext, story: Story) {
       <div class="talks"><h2>Seven talks from Colombo</h2>${talks}</div>
       <div class="scene">
         ${await articleFragment(story, "artwork/closing.html")}
+        <blockquote class="closing">“The people who are crazy enough to think they can change the world are the ones who do.”<cite>Apple, “Think different”</cite></blockquote>
         ${await readNext(ctx, nextStory(story))}
       </div>
     </div>`;

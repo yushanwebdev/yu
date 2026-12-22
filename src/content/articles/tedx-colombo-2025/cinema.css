@@ -1,6 +1,5 @@
 [data-slug="tedx-colombo-2025"]{overflow:clip}
 .cut,.cut .talk{position:relative}
-.cut .scene:last-child{display:flow-root}
 .reel{
  position:absolute;width:min(360px,50vw - 50% - clamp(4px,1.35vw,25px));height:100%;
  top:0;pointer-events:none;user-select:none;container-type:inline-size;
