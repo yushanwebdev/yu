@@ -32,7 +32,7 @@
  .skyline svg{max-width:1300px;margin:auto;mask-image:linear-gradient(to right,transparent,#000 14% 86%,transparent)}
 }
 .column{width:var(--read);margin:auto;padding-top:clamp(14px,2.2vw,36px)}
-.reader p{max-width:none;margin:0;font:var(--yf-body-weight) 18px/1.75 var(--yf-body-family),sans-serif;color:color-mix(in srgb,var(--ink) 85%,var(--paper));text-wrap:pretty}
+.reader p,.prose :is(ol,ul){max-width:none;margin:0;font:var(--yf-body-weight) 18px/1.75 var(--yf-body-family),sans-serif;color:color-mix(in srgb,var(--ink) 85%,var(--paper));text-wrap:pretty}
 .reader .micro,.eyeline,.specimen output{font:400 12px/1.5 Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:.045em}
 .reader .micro,.eyeline{text-transform:uppercase;color:var(--muted)}
 .eyeline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -47,7 +47,11 @@
 .reader p+p{margin-top:20px}
 .reader h2,.reader h3,.next-story strong{font:500 clamp(26px,2.35vw,32px)/1.24 var(--yf-title-family),sans-serif;text-wrap:balance}
 .reader h2{margin:48px 0 16px}
-.prose a{display:inline;text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.prose :is(ol,ul){margin-block:12px 20px;padding-inline-start:1.5em}
+.prose li::marker{color:var(--muted)}
+.prose li+li{margin-top:4px}
+.reader .source-credit{font-size:14px;color:var(--muted)}
+.prose a{display:inline;overflow-wrap:anywhere;text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .prose a:hover{text-decoration-color:currentColor}
 .next-story{display:grid;grid-template-columns:1fr auto;row-gap:10px;justify-items:start;text-decoration:none;padding:32px 0;margin:64px 0 0;border-top:1px solid var(--hair)}
 .next-story strong{grid-column:1}

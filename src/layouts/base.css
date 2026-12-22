@@ -23,7 +23,7 @@ ui-dialog-title,.block h2,.split h2,.block article .piece .title{
  body{--theme-fade:var(--step)}
  body[data-reading]{--theme-fade:290ms var(--yf-ease)}
  body,.hero p,.place,.profile blockquote,.piece .title,
- .reader :is(p,.eyeline,.eyeline span:first-child,.credit,.micro,.geometry,.reel,.closing cite,
+ .reader :is(p,ol,ul,.eyeline,.eyeline span:first-child,.credit,.micro,.geometry,.reel,.epigraph cite,
              .specimen,.yu-adjust,.edit-hint,.spec-instruction,details,.talk,.next-story),
  [data-reading] footer{
   transition:background-color var(--theme-fade),color var(--theme-fade),border-color var(--theme-fade)
@@ -91,7 +91,7 @@ html:not(.reading-ready) [data-reading] .progress {display:none!important}
 .scene{position:relative}
 .talk a.shot{display:block}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-html:not(.type-ready) .dial-hint, .type-ready .type-comparison{display:none}
+.type-ready .type-comparison{display:none}
 .type-comparison{margin:2rem 0;font:550 clamp(28px,6vw,48px)/1.4 Recursive,sans-serif}
 .type-comparison .micro{display:inline-block;width:5rem;vertical-align:middle}
 .type-comparison div:last-child{font-variation-settings:"MONO" 1}
