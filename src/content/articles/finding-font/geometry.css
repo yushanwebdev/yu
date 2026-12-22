@@ -17,7 +17,7 @@
 }
 .geometry span{opacity:.23}
 .geometry b{font-weight:500;color:var(--accent)}
-.geometry div{width:min(var(--size),77%);opacity:.32}
+.geometry div{width:min(calc(var(--size) * .42),55%);opacity:.32}
 .geometry div svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .geometry div svg *{vector-effect:non-scaling-stroke}
 .geometry .guide{stroke-dasharray:3 5;opacity:.57}
@@ -38,7 +38,7 @@
 }
 @container(max-width:62px){
  .geometry div svg{display:none}
- .geometry div{width:auto;color:var(--accent);font-size:clamp(11px,53cqi,18px)}
+ .geometry div{width:auto;color:var(--accent);font-size:clamp(10px,40cqi,13px)}
  .geometry div:after{content:attr(data-mark)}
 }
 @media(forced-colors:active),print{.geometry{display:none}}

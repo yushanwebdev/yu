@@ -11,6 +11,7 @@
 .reel .cel{position:absolute;width:100%;left:0;transform:translateY(-50%);opacity:.44}
 .reel svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .reel .cel{font:400 12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px}
+.reel .cel svg{width:min(58%,140px);margin-inline:auto}
 .reel .dust{position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.23;overflow:hidden}
 .reel .ticker{display:none}
 @container(max-width:220px){
@@ -18,6 +19,6 @@
 }
 @container(max-width:120px){
  .reel .cel svg{display:none}
- .reel .cel .ticker{display:block;color:var(--accent);width:min(62%,32px);margin:auto}
+ .reel .cel .ticker{display:block;color:var(--accent);width:min(58%,16px)}
 }
 @media(forced-colors:active),print{.reel{display:none}}
