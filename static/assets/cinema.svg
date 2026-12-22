@@ -17,6 +17,20 @@
 <g id="vikum-nawagamuwage-right-dust"><path d="M249 25h.1M183 17h.1M37 240h.1M59 23h.1M75 56h.1M76 241h.1M67 196h.1M278 142h.1M182 274h.1M75 156h.1M220 250h.1M120 260h.1M11 29h.1M75 156h.1M236 65h.1M52 86h.1M93 227h.1M287 199h.1M71 172h.1M97 61h.1M93 96h.1M208 221h.1M183 171h.1M59 8h.1M181 84h.1M104 164h.1M188 167h.1M102 41h.1M226 156h.1M276 159h.1M27 185h.1M253 109h.1M11 29h.1M94 44h.1M31 52h.1M275 178h.1M240 50h.1M52 153h.1M18 59h.1M98 166h.1M240 172h.1M285 82h.1M225 64h.1M227 16h.1M283 249h.1" stroke-width="1.5"/></g>
 <g id="yevan-david-left-dust"><path d="M255 239h.1M45 166h.1M255 119h.1M43 30h.1M299 190h.1M273 34h.1M176 155h.1M90 2h.1M257 200h.1M189 94h.1M58 278h.1M261 46h.1M24 112h.1M156 187h.1M129 193h.1M286 154h.1M25 45h.1M13 260h.1M44 267h.1M48 151h.1M41 101h.1M122 38h.1M233 141h.1M98 253h.1M255 211h.1M140 269h.1M174 141h.1M204 253h.1M112 254h.1M128 92h.1M59 129h.1M101 185h.1M200 96h.1M105 252h.1M150 198h.1M83 131h.1M90 262h.1M113 139h.1M182 27h.1M212 176h.1M181 269h.1M89 202h.1M110 100h.1M11 277h.1M80 90h.1" stroke-width="1.5"/></g>
 <g id="yevan-david-right-dust"><path d="M276 28h.1M212 227h.1M166 95h.1M93 218h.1M66 45h.1M94 269h.1M260 11h.1M200 278h.1M182 119h.1M141 56h.1M260 9h.1M298 266h.1M119 18h.1M246 69h.1M51 268h.1M170 39h.1M231 96h.1M204 149h.1M213 271h.1M273 63h.1M163 100h.1M147 3h.1M189 15h.1M156 258h.1M106 227h.1M206 56h.1M73 22h.1M188 231h.1M143 260h.1M291 121h.1M55 227h.1M78 22h.1M75 198h.1M16 95h.1M71 146h.1M122 228h.1M75 123h.1M287 80h.1M142 83h.1M189 83h.1M250 236h.1M203 165h.1M47 17h.1M129 257h.1M164 45h.1" stroke-width="1.5"/></g>
+<g id="ipod-classic" transform="rotate(10 50 45)">
+  <rect x="26" y="6" width="48" height="78" rx="6"/>
+  <rect x="30" y="11" width="40" height="30" rx="1.5"/>
+  <path stroke="var(--accent)" d="M44 29V19L56 16V26M44 22 56 19"/>
+  <g fill="var(--accent)" stroke="none">
+    <ellipse cx="41.5" cy="29" rx="3" ry="2.2"/>
+    <ellipse cx="53.5" cy="26" rx="3" ry="2.2"/>
+  </g>
+  <path d="M35 36H65" opacity=".55"/>
+  <path d="M35 36H48" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="50" cy="62" r="17"/>
+  <circle cx="50" cy="62" r="6"/>
+  <path stroke-width=".9" d="M47 50H53M40 60 37 62 40 64ZM37 60V64M60 60 63 62 60 64ZM63 60V64M47 72V75L49 73.5ZM51 72V75M53 72V75"/>
+</g>
 <g id="spinning-top" transform="rotate(-12 50 45)">
   <path d="M46 9V27Q45 32 24 38Q13 41 15 46Q17 51 28 56L48 76Q50 80 52 76L72 56Q83 51 85 46Q87 41 76 38Q55 32 54 27V9"/>
   <ellipse cx="50" cy="9" rx="4" ry="1.8"/>
