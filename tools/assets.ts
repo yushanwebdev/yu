@@ -25,9 +25,8 @@ const sheets = {
     "content/articles/tedx-colombo-2025/talks",
     "features/photo-viewer/photo-viewer",
     "layouts/article",
-    "content/articles/finding-font/geometry",
   ],
-  adjustments: ["features/type-specimen/adjustments"],
+  adjustments: ["features/type-specimen/adjustments", "content/articles/finding-font/geometry"],
   cinema: ["content/articles/tedx-colombo-2025/cinema"],
 };
 

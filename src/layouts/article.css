@@ -1,6 +1,11 @@
+/* Keep both sets of labels over the coloured part of the cover on narrow screens. */
+@media(max-width:940px){
+ .typesheet{background-size:140% 100%;background-position:15% 0}
+}
 @media(max-width:740px){
  .reader .front{height:clamp(278px,63vw,355px)}
- .draft{height:64%;top:58%}
+ .draft{height:min(64%,52vw);top:58%}
+ .draft .measure{font-size:15px}
  .reader h1{font-size:clamp(35px,9.1vw,52px)}
  .reader p{font-size:16px;line-height:1.75}
  .reader p.opening{font-size:19px}
@@ -23,7 +28,10 @@
  .shot{border-radius:7px}
 }
 @media(max-width:490px){
- .draft .measure{display:none}
+ .draft .metrics{display:none}
+ .draft .measure{font-size:18px}
+ .draft .measure>text:first-of-type{transform:translateX(94px)}
+ .draft .measure>text:last-of-type{transform:translateX(-98px)}
  .stage-type{grid-template-columns:minmax(0,1fr) 32%}
  .specimen .spec-text{font-size:17cqw}
  .specimen .yu-adjust output{bottom:-8px}

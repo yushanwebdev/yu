@@ -10,7 +10,7 @@ export default page({
   async render(ctx) {
     return layout(
       ctx,
-      "Yushan Fernando · Web & mobile engineer",
+      "Yushan Fernando · AI, Web and Mobile Engineer",
       "Programmer, thinker and builder in Sri Lanka. Notes on web and mobile engineering, design and life.",
       html`${await fragment("art/syntax.html")}
         <main class="bound">
