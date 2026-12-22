@@ -8,10 +8,9 @@
 }
 .reel.left{right:calc(100% + 1vw)}
 .reel.right{left:calc(100% + 1vw)}
-.reel .cel{position:absolute;width:100%;left:0;transform:translateY(-50%);opacity:.44}
+.reel .cel{position:absolute;width:100%;left:0;transform:translateY(-50%);opacity:.34}
 .reel svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.reel .cel{font:400 12px Recursive,monospace;font-variation-settings:"MONO" 1;letter-spacing:1px}
-.reel .cel svg{width:min(58%,140px);margin-inline:auto}
+.reel .cel svg{width:min(46%,96px);margin-inline:auto}
 .reel .dust{position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.23;overflow:hidden}
 .reel .cue{
  position:absolute;left:var(--x);width:clamp(30px,15%,44px);opacity:.28;
@@ -19,14 +18,16 @@
 }
 .reel .cue *{vector-effect:non-scaling-stroke}
 .reel .cue .signal{color:var(--accent)}
+.reel .cue .island{width:128%;margin-left:-14%}
 .reel .ticker{display:none}
 @container(max-width:220px){
- .reel .cel{opacity:.53;--fine:.34;--rule-alpha:.34;font-size:14px}
+ .reel .cel{opacity:.48}
 }
 @container(max-width:120px){
  .reel .cue{left:50%;width:min(68%,15px);opacity:.36}
  .reel .cue svg{stroke-width:.85}
+ .reel .island .signal{stroke-width:.85}
  .reel .cue .detail,.reel .cel svg{display:none}
- .reel .cel .ticker{display:block;color:var(--accent);width:min(58%,16px)}
+ .reel .cel .ticker{display:block;color:var(--accent);width:min(58%,16px);stroke-width:1.7}
 }
 @media(forced-colors:active),print{.reel{display:none}}
