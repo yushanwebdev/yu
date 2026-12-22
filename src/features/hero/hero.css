@@ -1,0 +1,37 @@
+/* Full-bleed signal, transitioning into a narrow editorial column. */
+.hero{display:block;min-height:0;padding:0;isolation:isolate}
+.field{position:relative;height:clamp(360px,min(34vw,54svh),570px);isolation:isolate}
+.field:before,.field:after{content:'';position:absolute;inset:0 0 -120px;z-index:-2;mask-image:linear-gradient(#000 40%,transparent 100%)}
+.field:before{background:radial-gradient(ellipse 63% 98% at 24% 2%,var(--hot),var(--mid) 43%,transparent 88%),
+ radial-gradient(ellipse 38% 62% at 59% 18%,color-mix(in srgb,var(--mid) 72%,transparent),transparent)}
+.field:after{background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) center top/34px 34px,linear-gradient(var(--grid) 1px,transparent 1px) center top/34px 34px;z-index:-1;opacity:.58;mask-image:radial-gradient(ellipse 71% 90% at 32% 0%,black 30%,transparent)}
+.field canvas{touch-action:pan-y pinch-zoom;position:absolute;width:100%;height:100%;inset:0}
+.transport{position:absolute;bottom:0;right:max(4%,(100% - 1500px)/2)}
+/* Keep the 48px hit target while drawing a smaller surface around the label. */
+.motion{display:flex;position:relative;isolation:isolate;gap:8px;min-width:88px;padding:0 16px;
+ font-size:13px;line-height:16px;color:var(--ink)}
+.motion:before{content:"";position:absolute;inset:8px 0;border-radius:9px;z-index:-1;
+ background:color-mix(in srgb,currentColor 10%,transparent);opacity:0;transition:opacity var(--step)}
+.motion:is(:hover,:focus-visible):before{opacity:1}
+.motion:active:before{background:color-mix(in srgb,currentColor 16%,transparent)}
+.motion:focus-visible:before{outline:2px solid var(--yf-focus);outline-offset:2px}
+.motion b{font-weight:inherit}
+.motion span{width:9px;height:12px;border-inline:3px solid currentColor}
+.motion[aria-pressed=true] span{width:0;height:0;border-left:9px solid currentColor;border-block:6px solid transparent;border-right:0}
+/* Allow the bio to move below the roles if a substitute font needs extra room. */
+.intro-copy{display:flex;flex-wrap:wrap;gap:24px 8%;position:relative;align-items:center;padding-top:24px}
+.identity{flex:1 0 36%}
+.hero h1{font-size:clamp(34px,4.5vw,40px);line-height:1.16;font-family:"Chakra Intro",var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight);margin:0;text-wrap:initial}
+.hero h1 span{display:block;width:fit-content}
+.hero h1 span:after{content:".";color:var(--accent)}
+.profile{flex:1 0 56%}
+.hero p{font-size:17px;line-height:1.72;font-weight:var(--yf-body-weight);color:var(--soft);text-wrap:pretty}
+.identity .place{margin-top:22px}
+.profile blockquote{margin:18px 0 0;font-size:18px;font-weight:510;line-height:1.45;text-wrap:balance}
+.profile p span{white-space:nowrap}
+.profile blockquote span{color:var(--accent)}
+.profile{font-family:"Recursive Intro",Recursive,"Recursive Fallback",Arial,sans-serif}
+.profile p{line-height:1.6;font-size:16px;text-wrap:balance}
+.place{color:var(--muted);font-size:14px}
+.place svg{width:17px}
+.place time{font-size:13px}

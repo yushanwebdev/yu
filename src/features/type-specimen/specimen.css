@@ -1,0 +1,26 @@
+/* A working five-axis specimen. */
+.specimen{background:radial-gradient(ellipse 75% 110% at 97% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent),color-mix(in srgb,var(--ink) 4%,var(--paper));border:1px solid var(--hair);border-radius:17px;padding:6px clamp(16px,3vw,32px) 4px;margin:36px auto}
+.spec-top,.specimen summary,.photo-caption{display:flex;align-items:center;justify-content:space-between}
+.specimen button,.specimen summary{font:500 16px var(--yf-action-family),sans-serif}
+.specimen .reset{font-size:14px;margin-right:-8px;padding:0 8px;border-radius:8px;gap:6px}
+.reset .ico{width:16px}
+.stage-type{display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:3%;align-items:center}
+.sample-block{container-type:inline-size}
+.spec-text{border:none;outline-offset:3px;width:100%;background:transparent;color:inherit;font:550 16cqw/1.5 Recursive,sans-serif;padding:0;caret-color:var(--accent);border-bottom:1px dashed var(--rule);border-radius:0}
+.edit-hint,.spec-instruction{font-size:14px;line-height:1.6;color:var(--muted)}
+.edit-hint{display:block;margin-top:9px}
+.spec-instruction{margin:20px 0 16px}
+.specimen .yu-adjust .knob{width:100%}
+.specimen .yu-adjust .rim{box-shadow:-5px 10px 20px -6px #16080088}
+.specimen .yu-adjust output{font-size:13px;line-height:1.2}
+.specimen .yu-adjust .pointer{transition-duration:.15s}
+.specimen .yu-adjust .drag .pointer{transition:none}
+.specimen details{border-top:1px solid var(--hair)}
+.specimen details[open]{padding-bottom:15px}
+.specimen summary{min-height:52px;cursor:pointer;list-style:none}
+.specimen summary::-webkit-details-marker{display:none}
+.specimen summary span:after{content:'+';font-size:22px}
+.specimen [open] summary span:after{content:'−'}
+.specimen label{display:grid;align-items:center;grid-template-columns:64px 1fr 46px;gap:10px;font-size:14px}
+.specimen input[type=range]{width:100%;height:44px;min-width:0;cursor:pointer;accent-color:var(--accent);margin:0}
+.specimen label output{text-align:right}

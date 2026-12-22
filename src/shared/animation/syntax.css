@@ -1,0 +1,45 @@
+/* A continuous field of type on either side of the reading column.
+   The outer edges fade mid-expression. The inner edges protect the copy. */
+.reading{position:relative}
+.syntax{
+ position:absolute;pointer-events:none;user-select:none;white-space:nowrap;
+ font-size:14px;line-height:1;
+ color:color-mix(in srgb,var(--ink) 82%,var(--accent));
+ --edge:calc(var(--wrap) / 2 + clamp(2px,1.5vw - 5px,12px));
+ top:-195px;bottom:0;width:min(520px,50% - var(--edge));overflow:clip;
+ container-type:inline-size;mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)
+}
+.syntax.left{right:calc(50% + var(--edge))}
+.syntax.right{left:calc(50% + var(--edge))}
+.syntax svg{position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.25}
+.syntax span{
+ position:absolute;left:var(--x);opacity:var(--alpha);transform:translate(-50%,-50%) rotate(var(--angle));
+ font-size:calc(var(--size) * clamp(.84px,.32cqi,1.13px));
+ mask-image:linear-gradient(112deg,#0009,#000 42%,#000b)
+}
+.syntax b{color:var(--accent);font-weight:inherit}
+/* Margin glyphs are decoration, separate from the article text. */
+.syntax [data-glyph]::before{content:attr(data-glyph)}
+/* Choose by the space available beside the text, even inside a narrow preview. */
+.syntax i{font-style:normal}
+.syntax .short,.syntax .tiny{display:none}
+@container (max-width:125px){
+ .syntax span{
+  left:calc(50% + (var(--x) - 50%) * .5);
+  font-size:clamp(10px,calc(var(--size) * .77px),15px);
+  opacity:calc(var(--alpha) + .075)
+ }
+ .syntax .full{display:none}
+ .syntax .short{display:inline}
+ .syntax span:nth-of-type(3n+1){color:var(--accent)}
+ .syntax svg{opacity:.45}
+}
+@container (max-width:64px){
+ .syntax span{left:calc(50% + (var(--x) - 50%) * .25);font-size:11px}
+}
+@container (max-width:39px){
+ .syntax .short{display:none}
+ .syntax .tiny{display:inline}
+ .syntax span{left:calc(50% + (var(--x) - 50%) * .15);font-size:clamp(10px,40cqi,13px)}
+}
+@media(forced-colors:active){.syntax{display:none}}

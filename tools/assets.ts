@@ -1,0 +1,115 @@
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseSync, Visitor } from "oxc-parser";
+import { minifySync } from "oxc-minify";
+import { transformSync } from "oxc-transform";
+
+// Preserve the existing cascade and public URLs without runtime CSS imports.
+const sheets = {
+  site: ["shared/design-system/tokens", "shared/design-system/base"],
+  style: ["layouts/base", "shared/animation/transitions"],
+  finish: ["shared/design-system/finish"],
+  "floating-yu": ["features/navigation/floating-yu"],
+  home: [
+    "features/hero/hero",
+    "layouts/home",
+    "features/writing/writing",
+    "features/career/career",
+    "layouts/home-mobile",
+    "shared/animation/syntax",
+  ],
+  reader: [
+    "features/reader/reader",
+    "features/type-specimen/specimen",
+    "content/articles/tedx-colombo-2025/talks",
+    "features/photo-viewer/photo-viewer",
+    "layouts/article",
+    "content/articles/finding-font/geometry",
+  ],
+  adjustments: ["features/type-specimen/adjustments"],
+  cinema: ["content/articles/tedx-colombo-2025/cinema"],
+};
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const target = "es2022";
+
+// yuweb accepts flat entry names. Resolve each dependency against its original
+// path first, including lazy imports, then link to the staged filename.
+function compile(file: string, names: Map<string, string>, optimize: boolean) {
+  const result = transformSync(file, readFileSync(file, "utf8"), { target });
+  if (result.errors.length) {
+    throw new Error(file + ": " + result.errors.map((e) => e.message).join("\n"));
+  }
+  const js = file.replace(/\.ts$/, ".js");
+  const built = optimize ? minifySync(js, result.code, { module: true, compress: { target } }) : result;
+  if (built.errors.length) {
+    throw new Error(file + ": " + built.errors.map((e) => e.message).join("\n"));
+  }
+  let code = built.code;
+  const parsed = parseSync(js, code);
+  if (parsed.errors.length) {
+    throw new Error(file + ": " + parsed.errors.map((e) => e.message).join("\n"));
+  }
+  const edits: Array<{ start: number; end: number; name: string }> = [];
+  function link({ start, end }: { start: number; end: number }) {
+    const specifier = code.slice(start + 1, end - 1);
+    const source = resolve(dirname(file), specifier.replace(/\.js$/, ".ts"));
+    const name = names.get(source);
+    if (!name || !/^\.\.?\/.+\.client\.js$/.test(specifier)) {
+      throw new Error(file + ": invalid browser import " + specifier);
+    }
+    edits.push({ start, end, name });
+  }
+  new Visitor({
+    ImportDeclaration(node) {
+      link(node.source);
+    },
+    ExportAllDeclaration(node) {
+      link(node.source);
+    },
+    ExportNamedDeclaration(node) {
+      if (node.source) {
+        link(node.source);
+      }
+    },
+    ImportExpression(node) {
+      link(node.source);
+    },
+  }).visit(parsed.program);
+  for (const { start, end, name } of edits.sort((a, b) => b.start - a.start)) {
+    code = code.slice(0, start) + JSON.stringify("./" + name + ".js") + code.slice(end);
+  }
+  return code;
+}
+
+// Both yuweb dev and release builds load the site config in a fresh process.
+// Only browser modules and public assets go into the isolated staging tree.
+export function stageAssets(optimize: boolean) {
+  const stage = mkdtempSync(join(root, ".yu-modules-"));
+  process.once("exit", () => rmSync(stage, { recursive: true, force: true }));
+  const assets = join(stage, "static");
+  cpSync(join(root, "static"), assets, { recursive: true });
+  mkdirSync(join(assets, "css"), { recursive: true });
+  for (const [name, parts] of Object.entries(sheets)) {
+    const css = parts.map((part) => readFileSync(join(root, "src", part + ".css"), "utf8")).join("");
+    writeFileSync(join(assets, "css", name + ".css"), css);
+  }
+  const modules = join(stage, "modules");
+  mkdirSync(modules);
+  const names = new Map<string, string>();
+  for (const path of readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" })) {
+    if (!path.endsWith(".client.ts")) {
+      continue;
+    }
+    const name = basename(path, ".client.ts");
+    if ([...names.values()].includes(name)) {
+      throw new Error("Duplicate client module name: " + name);
+    }
+    names.set(join(root, "src", path), name);
+  }
+  for (const [file, name] of names) {
+    writeFileSync(join(modules, name + ".ts"), compile(file, names, optimize));
+  }
+  return { staticDir: relative(root, assets), modulesDir: relative(root, modules) };
+}

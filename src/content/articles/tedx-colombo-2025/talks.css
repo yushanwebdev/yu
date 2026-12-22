@@ -1,0 +1,10 @@
+/* Speaker notes and image viewer. */
+.talks{margin-top:60px}
+.talks h2{margin-bottom:26px}
+.talk{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:36px 0;border-top:1px solid var(--hair)}
+.talk:last-child{padding-bottom:0}
+.talk h3{font-size:24px;margin:6px 0}
+.talk .role{font-size:14px;line-height:1.55;color:var(--muted)}
+.talk p+p{margin-top:14px;font-size:16px;line-height:1.62}
+.talk .micro{display:flex;gap:9px;align-items:center}
+.talk .micro:before{content:'';height:2px;width:14px;background:var(--accent)}
