@@ -24,6 +24,9 @@
 .geometry .trace{stroke:var(--accent);stroke-width:1.65}
 .geometry .pin{fill:var(--accent);stroke:none}
 .geometry text{fill:currentColor;stroke:none;font-size:13px}
+.geometry .pythagoras{width:max-content;text-align:center}
+.geometry .pythagoras svg{width:min(80px,46cqi);margin:0 auto 5px}
+.geometry .pythagoras i{font-style:normal}
 @container(max-width:340px){
  .geometry [data-travel]{left:calc(50% + (var(--x) - 50%) * .5);font-size:12px}
  .geometry div{opacity:.38}
@@ -36,9 +39,14 @@
  .geometry span{display:none}
  .geometry text,.geometry .guide{display:none}
 }
+@container(max-width:100px){
+ .geometry .pythagoras{transform:translate(-50%,-50%);writing-mode:vertical-rl;text-orientation:sideways;font-size:10px}
+ .geometry .pythagoras svg{display:none}
+ .geometry .pythagoras:before{content:attr(data-mark);margin-inline-end:6px;color:var(--accent)}
+}
 @container(max-width:62px){
  .geometry div svg{display:none}
  .geometry div{width:auto;color:var(--accent);font-size:clamp(10px,40cqi,13px)}
- .geometry div:after{content:attr(data-mark)}
+ .geometry div:not(.pythagoras):after{content:attr(data-mark)}
 }
 @media(forced-colors:active),print{.geometry{display:none}}
