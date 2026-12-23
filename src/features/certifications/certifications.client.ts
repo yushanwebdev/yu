@@ -1,4 +1,5 @@
 import { required } from "../../shared/lib/dom.client.js";
+import { previews } from "./internal/previews.client.js";
 
 const pageSize = 3;
 const number = (value: number) => String(value).padStart(2, "0");
@@ -9,7 +10,8 @@ export function bindCertifications(root: HTMLElement) {
   const viewer = required(".cert-view", root);
   const close = required(".cert-close", viewer);
   const zoom = required<HTMLButtonElement>(".cert-zoom", viewer);
-  const paper = required(".cert-paper", viewer);
+  const stage = required(".cert-stage", viewer);
+  const paper = required<HTMLButtonElement>(".cert-paper", stage);
   const image = required("img", paper);
   const fallback = required("a", viewer);
   const pager = required(".cert-pager", root);
@@ -17,6 +19,7 @@ export function bindCertifications(root: HTMLElement) {
   const counter = required("strong", pager);
   let current = 0;
   let enlarged = false;
+  let request = 0;
 
   function magnify(on: boolean) {
     enlarged = on;
@@ -24,6 +27,44 @@ export function bindCertifications(root: HTMLElement) {
       button.setAttribute("aria-pressed", String(on));
     }
     image.style.transformOrigin = "center";
+  }
+
+  async function loadCertificate(row: HTMLAnchorElement, title: string) {
+    const active = ++request;
+    const preview = previews.find(({ id }) => id === row.dataset.certificate);
+    if (!preview) {
+      fallback.href = row.href;
+      fallback.hidden = false;
+      paper.hidden = true;
+      zoom.disabled = true;
+      stage.setAttribute("aria-busy", "false");
+      return;
+    }
+    stage.setAttribute("aria-busy", "true");
+    paper.style.setProperty("--ratio", String(preview.width / preview.height));
+    paper.style.setProperty("--preview", `url("data:image/webp;base64,${preview.data}")`);
+    paper.hidden = false;
+    paper.disabled = true;
+    fallback.hidden = true;
+    zoom.disabled = true;
+    image.alt = title + " certificate for Yushan Fernando";
+    image.src = fallback.href = row.href;
+    // Another selection or closing the viewer invalidates this decode.
+    try {
+      await image.decode();
+    } catch {
+      if (active === request) {
+        stage.setAttribute("aria-busy", "false");
+        paper.hidden = true;
+        fallback.hidden = false;
+      }
+      return;
+    }
+    if (active === request) {
+      stage.setAttribute("aria-busy", "false");
+      paper.disabled = false;
+      zoom.disabled = false;
+    }
   }
 
   function show(index: number, detail: boolean) {
@@ -41,14 +82,9 @@ export function bindCertifications(root: HTMLElement) {
       const date = required(".cert-date", row).textContent;
       required("h2", viewer).textContent = title;
       required("p", viewer).textContent = issuer + " · " + date;
-      // Browsers can keep painting the previous image while the new src loads.
-      paper.hidden = true;
-      fallback.hidden = true;
-      zoom.hidden = false;
-      zoom.disabled = true;
-      image.alt = title + " certificate for Yushan Fernando";
-      image.src = fallback.href = row.href;
+      void loadCertificate(row, title);
     } else {
+      request++;
       rows.forEach((row, i) => {
         row.hidden = i < start || i >= end;
       });
@@ -85,15 +121,6 @@ export function bindCertifications(root: HTMLElement) {
   close.onclick = () => {
     show(current, false);
     rows[current].focus({ preventScroll: true });
-  };
-  image.onload = () => {
-    paper.hidden = false;
-    zoom.disabled = false;
-  };
-  image.onerror = () => {
-    paper.hidden = true;
-    zoom.hidden = true;
-    fallback.hidden = false;
   };
   previous.onclick = () => move(-1);
   next.onclick = () => move(1);

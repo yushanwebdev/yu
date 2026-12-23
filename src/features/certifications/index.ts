@@ -15,7 +15,7 @@ export function certifications(ctx: PageContext) {
       </div>
       ${courses.map(({ title, provider, date, id }) => {
         const { name, logo } = providers[provider];
-        return html`<a class="cert-row" href="${ctx.href(assets + id + ".webp")}">
+        return html`<a class="cert-row" data-certificate="${id}" href="${ctx.href(assets + id + ".webp")}">
           <span class="cert-mark" data-provider="${provider}">
             <img src="${ctx.href(assets + "providers/" + logo)}" width="62" height="62" alt="" loading="lazy" decoding="async">
           </span>
@@ -32,10 +32,12 @@ export function certifications(ctx: PageContext) {
         </button>
         <button type="button" class="cert-close" aria-label="Close certificate">${icon("close")}</button>
       </div>
-      <button type="button" class="cert-paper" aria-pressed="false" aria-label="Magnify certificate">
-        <img alt="" draggable="false">
-      </button>
-      <a class="cert-original" hidden>Open certificate image</a>
+      <div class="cert-stage">
+        <button type="button" class="cert-paper" aria-pressed="false" aria-label="Magnify certificate" disabled>
+          <img alt="" draggable="false">
+        </button>
+        <a class="cert-original" hidden>Open certificate image</a>
+      </div>
     </div>
     <div class="cert-pager" hidden>
       <button type="button" aria-label="Previous certifications">${icon("down")}</button>
