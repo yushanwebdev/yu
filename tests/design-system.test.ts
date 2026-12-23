@@ -7,7 +7,7 @@ import { foundations } from "../tools/brand.ts";
 test("the portable palette drives both Graphite themes without exporting Racing", () => {
   const brand = structuredClone(kit);
   brand.palette.graphite.signal = "#135790";
-  assert.ok(foundations(brand).includes("--yf-accent:#135790;"));
+  assert.ok(foundations(brand).includes("--yu-accent:#135790;"));
   for (const value of Object.values(brand.palette.racing)) {
     assert.ok(!foundations(brand).includes(value));
   }
@@ -33,8 +33,14 @@ test("CSS uses generated foundations and shared colour roles", () => {
     kit.palette.graphite.signal.toLowerCase(),
     ...(roles.match(/#[a-f0-9]{6}\b/gi) ?? []).map((colour) => colour.toLowerCase()),
   ]);
-  const properties = new Set(source.match(/--yf-[\w-]+(?=:)/g));
-  assert.ok(properties.has("--yf-accent"));
+  const properties = new Set(source.match(/--yu-[\w-]+(?=:)/g));
+  assert.ok(properties.has("--yu-accent"));
+  // The circular reveal sets its geometry on the root at interaction time.
+  const theme = readFileSync("src/features/navigation/theme.client.ts", "utf8");
+  for (const [, name] of theme.matchAll(/setProperty\("(--yu-[\w-]+)"/g)) {
+    assert.ok(!properties.has(name), "Theme animation overrides a brand token " + name);
+    properties.add(name);
+  }
   for (const file of readdirSync("src", { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".css")) {
       continue;
@@ -48,8 +54,8 @@ test("CSS uses generated foundations and shared colour roles", () => {
         );
       }
     }
-    assert.doesNotMatch(css, /--yf-[\w-]+\s*:/, file);
-    for (const [, name] of css.matchAll(/var\(\s*(--yf-[\w-]+)/g)) {
+    assert.doesNotMatch(css, /--yu-[\w-]+\s*:/, file);
+    for (const [, name] of css.matchAll(/var\(\s*(--yu-[\w-]+)/g)) {
       assert.ok(properties.has(name), file + " uses an undefined token " + name);
     }
   }

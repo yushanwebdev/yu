@@ -21,17 +21,17 @@
 /* Allow the bio to move below the roles if a substitute font needs extra room. */
 .intro-copy{display:flex;flex-wrap:wrap;gap:24px 8%;position:relative;align-items:center;padding-top:24px}
 .identity{flex:1 0 36%}
-.hero h1{font-size:var(--hero-size);line-height:1.16;font-family:"Chakra Intro",var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight);margin:0;text-wrap:initial}
+.hero h1{font-size:var(--hero-size);line-height:1.16;font-family:"Chakra Intro",var(--yu-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yu-display-weight);margin:0;text-wrap:initial}
 .hero h1 span{display:block;width:fit-content}
 .hero h1 span:after{content:".";color:var(--accent)}
 .profile{flex:1 0 56%}
-.hero p{font-size:17px;line-height:1.72;font-weight:var(--yf-body-weight);color:var(--soft);text-wrap:pretty}
+.hero p{font-size:17px;line-height:1.72;font-weight:var(--yu-body-weight);color:var(--soft);text-wrap:pretty}
 .identity .place{margin-top:22px}
 .profile blockquote{margin:18px 0 0;font-size:18px;font-weight:510;line-height:1.45;text-wrap:balance}
 .profile p span{white-space:nowrap}
 .profile blockquote span{color:var(--accent)}
-.profile{font-family:"Recursive Intro",var(--yf-body-family),"Recursive Fallback",Arial,sans-serif}
-.profile p{line-height:var(--yf-body-leading);font-size:var(--intro-size);text-wrap:balance}
+.profile{font-family:"Recursive Intro",var(--yu-body-family),"Recursive Fallback",Arial,sans-serif}
+.profile p{line-height:var(--yu-body-leading);font-size:var(--intro-size);text-wrap:balance}
 .place{color:var(--muted);font-size:14px}
 .place svg{width:17px}
 .place time{font-size:13px}

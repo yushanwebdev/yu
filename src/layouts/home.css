@@ -6,4 +6,4 @@ main.bound{
 }
 .block,.block.split{display:block;border:0;padding:0}
 .grid{display:block}
-.block h2,.split h2{font-size:18px;line-height:1.4;margin:0 0 var(--yf-space-4)}
+.block h2,.split h2{font-size:18px;line-height:1.4;margin:0 0 var(--yu-space-4)}

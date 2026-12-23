@@ -5,11 +5,11 @@
 @font-face{font-family:"Recursive Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:115%}
 @font-face{font-family:"Chakra Fallback";src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:96.5%;font-weight:600}
 
-/* Website roles. The build supplies the --yf-* foundations from tokens.json. */
+/* Website roles. The build supplies the --yu-* foundations from tokens.json. */
 :root{
  color-scheme:light dark;
  --paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2);
- --accent:var(--yf-accent);
+ --accent:var(--yu-accent);
  --soft:color-mix(in srgb,var(--ink) 76%,var(--paper));
  --muted:color-mix(in srgb,var(--ink) 72%,var(--paper));
  --prose:color-mix(in srgb,var(--ink) 85%,var(--paper));
@@ -18,7 +18,7 @@
  --panel:color-mix(in srgb,var(--paper) 95%,var(--ink));
  --hover:color-mix(in srgb,var(--ink) 8%,var(--paper));
  --dock:color-mix(in srgb,var(--paper) 78%,transparent);
- --mix:light-dark(color-mix(in srgb,var(--yf-canvas) 70%,var(--paper)),#292927);
+ --mix:light-dark(color-mix(in srgb,var(--yu-canvas) 70%,var(--paper)),#292927);
  --hot:#e24309;--mid:#a3300d;--grid:rgba(255,195,139,.14);
  --print:#1a1917;--stock:#eee6dc;
 
@@ -30,23 +30,23 @@
  --interactive-text:light-dark(#b13508,#ff8146);
 
  --page-width:88%;--column:780px;--measure:680px;
- --section-wide:var(--yf-space-9);--section-compact:var(--yf-space-8);
- --control-size:44px;--focus-ring:2px solid var(--yf-focus);
+ --section-wide:var(--yu-space-9);--section-compact:var(--yu-space-8);
+ --control-size:44px;--focus-ring:2px solid var(--yu-focus);
  --intro-size:16px;--hero-size:clamp(34px,4.5vw,40px);
  --headline-size:clamp(44px,5.1vw,68px);--subhead-size:clamp(26px,2.35vw,32px);
  --reading-leading:1.75;
 
- --step:var(--yf-tap) var(--yf-ease);
- --theme-crossfade:290ms var(--yf-ease);
+ --step:var(--yu-tap) var(--yu-ease);
+ --theme-crossfade:290ms var(--yu-ease);
  --theme-reveal:510ms cubic-bezier(.35,.02,.18,1);
  --nav-spring:cubic-bezier(.21,1.22,.31,1);
- --nav-resize:480ms var(--yf-ease);
+ --nav-resize:480ms var(--yu-ease);
  --cover-slide:420ms cubic-bezier(.32,.06,.22,1);
  --page-turn:420ms;--page-ease:cubic-bezier(.22,.74,.22,1);
  --page-blend:320ms;--page-exit:240ms;--page-enter:360ms;
- --tab-slide:380ms var(--yf-ease);--role-change:320ms var(--yf-ease);
- --index-slide:420ms var(--yf-ease);--index-enter:300ms var(--yf-ease);
- --image-zoom:250ms var(--yf-ease);
+ --tab-slide:380ms var(--yu-ease);--role-change:320ms var(--yu-ease);
+ --index-slide:420ms var(--yu-ease);--index-enter:300ms var(--yu-ease);
+ --image-zoom:250ms var(--yu-ease);
 }
 :root[data-theme="graphite-light"]{color-scheme:light}
 :root[data-theme="graphite-dark"]{color-scheme:dark}

@@ -11,7 +11,7 @@ Run `npm run dev` and open `/design/` on the local server. Use YU to switch Grap
 | Scope | Source | Change here |
 | --- | --- | --- |
 | YU brand kit | [tokens.json](src/shared/design-system/tokens.json) | Shared palette, theme aliases, type roles, spacing and base motion |
-| Web build | [brand.ts](tools/brand.ts) | Select the foundations the website uses. The build emits `--yf-*` in `site.css`. |
+| Web build | [brand.ts](tools/brand.ts) | Select the foundations the website uses. The build emits `--yu-*` in `site.css`. |
 | Website | [tokens.css](src/shared/design-system/tokens.css) | Reading surfaces, type scale, state colours, layout and motion roles |
 | Components | [Features](src/features/) | Local geometry, interaction and artwork |
 | Reference | [Design route](src/routes/design.ts) | Compose the actual components and show the roles in use |
@@ -38,7 +38,7 @@ Signal Orange (#EB500E) has insufficient contrast for normal text on light paper
 
 - Use Chakra Petch SemiBold (600) for display and Medium (500) for titles and actions. Use `--hero-size`, `--headline-size` and `--subhead-size` for responsive headings.
 - Use Recursive Sans for body copy. The intro starts at 16px. Article paragraphs use 18px with 1.75 leading. Use Recursive's MONO axis for labels and dates. Keep the fallback face metrics aligned with the local fonts.
-- The page occupies 88% of the viewport up to 780px, with a 680px article measure. Use `--yf-space-1` through `--yf-space-9` for the scale shown in the reference. Homepage sections share one 96px gap that becomes 64px on compact layouts.
+- The page occupies 88% of the viewport up to 780px, with a 680px article measure. Use `--yu-space-1` through `--yu-space-9` for the scale shown in the reference. Homepage sections share one 96px gap that becomes 64px on compact layouts.
 
 ## Motion
 

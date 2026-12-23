@@ -1,11 +1,11 @@
 #guide{padding-top:128px;--section-gap:var(--section-compact)}
 #guide h1,#guide>section>h2,.swatch strong,[data-type-role="display"] span{
- font-family:var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight)
+ font-family:var(--yu-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yu-display-weight)
 }
 #guide h1{font-size:var(--headline-size);letter-spacing:-.04em;margin-bottom:16px}
-#guide>section[aria-labelledby]>h2{font-size:var(--subhead-size);margin-bottom:var(--yf-space-5)}
+#guide>section[aria-labelledby]>h2{font-size:var(--subhead-size);margin-bottom:var(--yu-space-5)}
 #guide code,#guide .guide-note{
- font:var(--yf-label-weight) var(--yf-label-size)/1.5 var(--yf-label-family),monospace;
+ font:var(--yu-label-weight) var(--yu-label-size)/1.5 var(--yu-label-family),monospace;
  font-variation-settings:"MONO" 1;color:var(--muted)
 }
 #guide>section[aria-labelledby]>p,.guide-intro p{color:var(--soft);max-width:62ch}
@@ -25,12 +25,12 @@
 #guide .guide-note{margin-top:20px}
 .type-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid var(--hair);padding:16px 0}
 [data-type-role="display"] span{font-size:var(--hero-size)}
-[data-type-role="title"] span{font:var(--yf-title-weight) var(--subhead-size)/1.55 var(--yf-title-family),sans-serif}
-[data-type-role="body"] span{font-size:var(--yf-body-size);line-height:var(--reading-leading)}
-[data-type-role="label"] span{font:var(--yf-label-weight) var(--yf-label-size)/1.55 var(--yf-label-family),monospace;font-variation-settings:"MONO" 1}
+[data-type-role="title"] span{font:var(--yu-title-weight) var(--subhead-size)/1.55 var(--yu-title-family),sans-serif}
+[data-type-role="body"] span{font-size:var(--yu-body-size);line-height:var(--reading-leading)}
+[data-type-role="label"] span{font:var(--yu-label-weight) var(--yu-label-size)/1.55 var(--yu-label-family),monospace;font-variation-settings:"MONO" 1}
 .spacing-scale{display:flex;justify-content:space-between;align-items:end}
 .spacing-scale svg{display:block;fill:var(--accent);margin:0 auto 12px}
-#guide #writing{margin-top:var(--yf-space-6)}
+#guide #writing{margin-top:var(--yu-space-6)}
 @media(max-width:600px){
  .swatches{grid-template-columns:1fr 1fr}
  .swatch span{height:60px}

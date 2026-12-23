@@ -13,7 +13,7 @@ export function foundations(brand = kit) {
   };
   const properties: Array<string> = [];
   function add(name: string, value: number | string) {
-    properties.push(`--yf-${name}:${value};`);
+    properties.push(`--yu-${name}:${value};`);
   }
   for (const role of ["ink", "canvas", "accent", "onAccent", "focus"] as const) {
     const day = colour(light[role]);

@@ -23,7 +23,7 @@
   animation:read-out var(--page-exit) ease-in both
  }
  :root:active-view-transition-type(previous-article,next-article)::view-transition-new(root){
-  animation:read-in var(--page-enter) var(--yf-ease) both
+  animation:read-in var(--page-enter) var(--yu-ease) both
  }
  @keyframes read-out{to{opacity:0;translate:calc(-1 * var(--read-shift)) 0}}
  @keyframes read-in{from{opacity:0;translate:var(--read-shift) 0}}

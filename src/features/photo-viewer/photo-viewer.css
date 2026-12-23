@@ -1,5 +1,5 @@
 .shot{display:block;position:relative;width:100%;overflow:hidden;border-radius:9px;cursor:zoom-in}
-.shot img{display:block;width:100%;height:auto;transition:transform .36s var(--yf-ease)}
+.shot img{display:block;width:100%;height:auto;transition:transform .36s var(--yu-ease)}
 .shot:hover img{transform:scale(1.035)}
 .shot .ico{position:absolute;right:10px;bottom:10px;color:white;width:26px;height:26px;padding:4px;border-radius:6px;background:#0e0e0e91}
 ui-dialog-content.zoom{width:min(94vw,1100px,126dvh);padding:0;overflow:hidden;border-radius:12px}

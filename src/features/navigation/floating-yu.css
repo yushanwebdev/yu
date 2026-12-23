@@ -68,7 +68,7 @@ span.yu-back{opacity:0;pointer-events:none}
   to{opacity:1;transform:none}
  }
  .yu-carrier{transition:transform .32s var(--nav-spring),box-shadow .28s ease}
- .yu-nav :is(a,button):before{transition:opacity var(--yf-tap),transform .24s var(--yf-ease)}
+ .yu-nav :is(a,button):before{transition:opacity var(--yu-tap),transform .24s var(--yu-ease)}
  .yu-nav svg{transition:transform .26s var(--nav-spring)}
  .yu-nav :active>svg,.yu-orb:active svg{transform:scale(.9);transition-duration:80ms}
  .yu-carrier:has(:is(a,button):active){transform:scale(.965);box-shadow:0 2px 7px #28090055;transition-duration:90ms}
