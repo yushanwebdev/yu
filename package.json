@@ -11,6 +11,8 @@
   "scripts": {
     "dev": "node vendor/yuweb/src/cli.ts dev",
     "brand:check": "node tools/check-brand.ts",
+    "rebuild:sdk": "sh tools/rebuild-sdk.sh",
+    "rebuild:intro": "python3 tools/rebuild-intro.py",
     "build": "node tools/build.ts",
     "serve": "node vendor/yuweb/src/cli.ts serve",
     "test": "npm run test:unit && npm run test:architecture",
