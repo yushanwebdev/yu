@@ -1,10 +1,10 @@
-# Signal · Yushan Fernando
+# YU · Yushan Fernando
 
 Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each page is rendered to HTML at build time. The production output can be served from a static host with directory indexes.
 
 | Path | Content |
 | --- | --- |
-| `/` | Signal wave, Sri Lanka clock, writing, certifications and the career title dial |
+| `/` | Animated wave, Sri Lanka clock, writing, certifications and the career title dial |
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
 | `/design/` | [YU design system](DESIGN.md) with live swatches, typography, spacing and interactive components |
@@ -123,9 +123,9 @@ The [CI workflow](.github/workflows/ci.yml) builds with `SITE_ORIGIN=https://yus
 
 ## Deployment monitoring
 
-After deploying the site, set the GitHub Actions repository variable `SIGNAL_ORIGIN` to its public canonical HTTPS origin without a path. The [production smoke test](.github/workflows/monitor.yml) runs from main every six hours or on manual dispatch and skips when unset. A fresh Chromium session checks each page, its expected heading and an interactive control. Failed resources, HTTP errors and uncaught script errors fail the run. The Actions log includes synthetic response and rendering times. These checks load public pages without adding tracking to visitors' browsers.
+After deploying the site, set the GitHub Actions repository variable `SITE_ORIGIN` to its public canonical HTTPS origin without a path. The [production smoke test](.github/workflows/monitor.yml) runs from main every six hours or on manual dispatch and skips when unset. A fresh Chromium session checks each page, its expected heading and an interactive control. Failed resources, HTTP errors and uncaught script errors fail the run. The Actions log includes synthetic response and rendering times. These checks load public pages without adding tracking to visitors' browsers.
 
-For a local dry run use `npm run serve` and then `SIGNAL_ORIGIN=http://127.0.0.1:4173 python3 tests/monitor.py` in another terminal.
+For a local dry run use `npm run serve` and then `SITE_ORIGIN=http://127.0.0.1:4173 python3 tests/monitor.py` in another terminal.
 
 ## Contributing
 
@@ -169,7 +169,7 @@ git -C /path/to/yuweb archive 20e34fc5859a7982e31efa9cfee887beae4bf02a:packages/
 
 The title dial uses local copies of the [Blott](https://www.blott.com/), [Intervest](https://intervest.lk/images/logo_intervest.svg) and [eBEYONDS](https://www.ebeyonds.com/images/logo.png) wordmarks.
 
-The Signal assets include UI SDK (see `static/vendor/LICENSE.txt`), Chakra Petch and Recursive (see the OFL notices in `static/fonts/`). The portfolio text, photographs and illustrations are site-specific.
+The website assets include UI SDK (see `static/vendor/LICENSE.txt`), Chakra Petch and Recursive (see the OFL notices in `static/fonts/`). The portfolio text, photographs and illustrations are site-specific.
 
 
 ### Rebuilding the UI SDK bundles

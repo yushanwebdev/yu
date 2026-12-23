@@ -17,7 +17,7 @@ const swatches = [
   ["Panel", "panel"],
   ["Muted", "muted"],
   ["Ink", "ink"],
-  ["Signal", "accent"],
+  ["Signal Orange", "accent"],
   ["YU mark", "mark-accent"],
   ["Selection", "selection-text"],
   ["Interaction", "interactive-text"],
@@ -29,7 +29,7 @@ export default page({
     return layout(
       ctx,
       "YU Design System · Yushan Fernando",
-      "The colours, type, spacing and interactive components of Yushan Fernando’s Signal website.",
+      "The colours, type, spacing and interactive components of Yushan Fernando’s website.",
       html`<main class="bound" id="guide" tabindex="-1">
         <div class="guide-intro">
           <a href="${ctx.href("/")}">← Yushan Fernando</a>
@@ -46,7 +46,7 @@ export default page({
             </div>`,
             )}
           </div>
-          <p class="guide-note" role="status">Use Signal for marks and the darker text shades on light surfaces.</p>
+          <p class="guide-note" role="status">Use Signal Orange for marks and the darker text shades on light surfaces.</p>
         </section>
         <section aria-labelledby="type">
           <h2 id="type">Typography</h2>

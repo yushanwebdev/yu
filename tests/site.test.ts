@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
-const base = mkdtempSync(join(tmpdir(), "signal-test-"));
+const base = mkdtempSync(join(tmpdir(), "yu-test-"));
 after(() => rmSync(base, { recursive: true, force: true }));
 const routes = ["/", "/finding-font/", "/tedx-colombo-2025/"];
 const origin = "https://yushanweb.dev";

@@ -1,4 +1,4 @@
-# YU · Signal
+# YU Design System
 
 Use YU for visual identity, UI SDK for interactive controls and yuweb for static delivery. Start with the existing feature and its public entry point. Keep the writing, artwork and career history in focus. Orange marks a point of interest, a change of state or a way forward.
 
@@ -12,11 +12,11 @@ Run `npm run dev` and open `/design/` on the local server. Use YU to switch Grap
 | --- | --- | --- |
 | YU brand kit | [tokens.json](src/shared/design-system/tokens.json) | Shared palette, theme aliases, type roles, spacing and base motion |
 | Web build | [brand.ts](tools/brand.ts) | Select the foundations the website uses. The build emits `--yf-*` in `site.css`. |
-| Signal website | [tokens.css](src/shared/design-system/tokens.css) | Reading surfaces, type scale, state colours, layout and motion roles |
+| Website | [tokens.css](src/shared/design-system/tokens.css) | Reading surfaces, type scale, state colours, layout and motion roles |
 | Components | [Features](src/features/) | Local geometry, interaction and artwork |
 | Reference | [Design route](src/routes/design.ts) | Compose the actual components and show the roles in use |
 
-The portable JSON is the source for the separate YU kit. Its Graphite Metal palette supplies the light foundations. Signal keeps its warmer reading paper and brighter dark text for long articles. Racing remains available to the kit only. The website follows device appearance until a reader chooses Light or Dark.
+The portable JSON is the source for the separate YU kit. Its Graphite Metal palette supplies the light foundations. The website uses warmer reading paper and brighter dark text for long articles. Racing remains available to the kit only. The website follows device appearance until a reader chooses Light or Dark.
 
 To check an existing offline kit, run `npm run brand:check -- /path/to/yushan-brand`. It compares the two JSON documents without modifying them. For a kit release, review any differences, copy the canonical file into the kit as `tokens.json`, run the kit's `python src/build.py` there and repeat the check. The site build never needs the external kit. Its JSON stays out of browser requests.
 
@@ -32,7 +32,7 @@ To check an existing offline kit, run `npm run brand:check -- /path/to/yushan-br
 | Floating YU symbol | `--mark-ink`, `--mark-accent` |
 | Controls | `--control-size` for a 44px target and `--focus-ring` for keyboard navigation |
 
-Signal orange (#EB500E) has insufficient contrast for normal text on light paper. Keep ordinary links legible with ink and an underline. Use text, position or shape alongside colour for state. Keep provider logos, metallic reflections, illustrations and the wave's optical gradients local to their artwork.
+Signal Orange (#EB500E) has insufficient contrast for normal text on light paper. Keep ordinary links legible with ink and an underline. Use text, position or shape alongside colour for state. Keep provider logos, metallic reflections, illustrations and the wave's optical gradients local to their artwork.
 
 ## Typography and rhythm
 

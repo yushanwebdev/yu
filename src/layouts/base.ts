@@ -26,7 +26,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
 </footer>`;
   return html`<!doctype html>
-<html lang="${ctx.site.lang}" class="signal">
+<html lang="${ctx.site.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">

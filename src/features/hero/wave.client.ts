@@ -1,7 +1,7 @@
 import { raster } from "./internal/wave-raster.client.js";
 import { required } from "../../shared/lib/dom.client.js";
 
-/* Signal. Sweep a variable section along 87 strands and sample their surface
+/* Sweep a variable section along 87 strands and sample their surface
    for the light particles. Cache particle offsets so a paused frame is stable. */
 (() => {
   const canvas = required<HTMLCanvasElement>(".field canvas");

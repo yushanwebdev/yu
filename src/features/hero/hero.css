@@ -1,4 +1,4 @@
-/* Full-bleed signal, transitioning into a narrow editorial column. */
+/* Full-bleed wave, transitioning into a narrow editorial column. */
 .hero{display:block;min-height:0;padding:0;isolation:isolate}
 .field{position:relative;height:clamp(360px,min(34vw,54svh),570px);isolation:isolate}
 .field:before,.field:after{content:'';position:absolute;inset:0 0 -120px;z-index:-2;mask-image:linear-gradient(#000 40%,transparent 100%)}

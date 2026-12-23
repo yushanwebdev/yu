@@ -8,7 +8,7 @@ function navigate() {
   if (target === "#writing") {
     required(target).focus({ preventScroll: true });
   }
-  // Keep bookmarks from the portable Signal concept working.
+  // Keep legacy article bookmarks working.
   for (const link of document.querySelectorAll<HTMLAnchorElement>("#writing a.piece:not([target])")) {
     if (target === "#" + link.getAttribute("href")?.slice(0, -1)) {
       location.replace(link.href);

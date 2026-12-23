@@ -5,7 +5,7 @@
 @font-face{font-family:"Recursive Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:115%}
 @font-face{font-family:"Chakra Fallback";src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:96.5%;font-weight:600}
 
-/* Signal roles. The build supplies the --yf-* foundations from tokens.json. */
+/* Website roles. The build supplies the --yf-* foundations from tokens.json. */
 :root{
  color-scheme:light dark;
  --paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2);
