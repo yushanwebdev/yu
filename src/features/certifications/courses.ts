@@ -1,4 +1,5 @@
 export const providers = {
+  "mega-dev": { name: "MEGA.DEV", logo: "mega-dev.png" },
   maven: { name: "Maven", logo: "maven.svg" },
   "creative-coding-club": { name: "Creative Coding Club", logo: "creative-coding-club.png" },
   "frontend-masters": { name: "Frontend Masters", logo: "frontend-masters.svg" },
@@ -10,6 +11,7 @@ export const providers = {
 
 // Newest first. The displayed dates follow the profile.
 export const courses = [
+  { title: "MEGA Developer", provider: "mega-dev", date: "Nov 2026", id: "mega-developer" },
   { title: "Agentic AI Engineering Bootcamp", provider: "maven", date: "Oct 2026", id: "agentic-ai" },
   { title: "GSAP 3 Express", provider: "creative-coding-club", date: "Oct 2025", id: "gsap-3-express" },
   {
