@@ -42,7 +42,7 @@ def check_cover_startup(browser, origin):
     for width, height in [(390, 844), (1440, 960)]:
         page = browser.new_page(viewport={"width": width, "height": height})
         held = []
-        page.route("**/assets/modules/home.js", lambda route: held.append(route))
+        page.route("**/assets/modules/home-*.js", lambda route: held.append(route))
         page.goto(origin + "/", wait_until="commit")
         first = page.locator('#writing article:first-child .cover')
         expect(first).to_be_visible()
@@ -273,11 +273,20 @@ def check_certifications(browser, origin):
     expect(rows.first).to_contain_text("MEGA Developer")
     expect(rows.first).to_contain_text("Nov 2026")
     assert not downloads
+    paper = section.locator(".cert-paper")
+    stage = section.locator(".cert-stage")
+    expect(paper).to_be_enabled()
     rows.first.press("Enter")
     expect(section.get_by_role("heading")).to_have_text("MEGA Developer")
     image = section.locator(".cert-paper img")
     image.evaluate("i => i.decode()")
     assert downloads == [rows.first.evaluate("row => row.href")]
+    # Older cached scripts set the image source without adding preview metadata.
+    expect(paper).to_be_enabled()
+    stage.evaluate("s => s.removeAttribute('aria-busy')")
+    paper.evaluate("p => p.removeAttribute('style')")
+    expect(image).to_be_visible()
+    assert image.bounding_box()["width"] > 200
     page.keyboard.press("Escape")
     # Hold the second response so the old certificate would still be painted.
     second = rows.nth(1).evaluate("row => row.href")
@@ -286,8 +295,6 @@ def check_certifications(browser, origin):
     with page.expect_request(second):
         rows.nth(1).tap()
     expect(section.get_by_role("heading")).to_have_text("Agentic AI Engineering Bootcamp")
-    paper = section.locator(".cert-paper")
-    stage = section.locator(".cert-stage")
     pager = section.locator(".cert-pager")
     expect(stage).to_have_attribute("aria-busy", "true")
     expect(paper).to_be_disabled()
@@ -306,7 +313,7 @@ def check_certifications(browser, origin):
     rows.first.press("ArrowRight")
     expect(rows.nth(3)).to_be_focused()
     rows.nth(4).press("Enter")
-    expect(section.get_by_role("heading")).to_have_text("Webflow 101")
+    expect(section.get_by_role("heading")).to_have_text("React: Creating and Hosting a Full-Stack Site")
     image.evaluate("i => i.decode()")
     assert downloads == [rows.nth(4).evaluate("row => row.href")]
     section.get_by_role("button", name="Magnify certificate").tap()
@@ -326,7 +333,8 @@ def check_certifications(browser, origin):
         session.send("Input.dispatchTouchEvent", {"type": action, "touchPoints": points})
     expect(rows.nth(6)).to_be_visible()
     expect(section.get_by_role("link")).to_have_count(3)
-    for _ in range(4):
+    # After swiping to page three, advance to the first page again.
+    for _ in range((rows.count() + 2) // 3 - 2):
         section.get_by_role("button", name="Next certifications").tap()
     expect(rows.first).to_be_visible()
     page.close()
@@ -522,7 +530,7 @@ def check(browser, origin, js):
             if route == "/":
                 expect(find("#writing a.piece:visible")).to_have_count(3)
                 expect(find(".motion")).to_be_hidden()
-                expect(find("#certifications a:visible")).to_have_count(16)
+                expect(find("#certifications a:visible")).to_have_count(15)
                 expect(find(".cert-pager")).to_be_hidden()
             elif route == "/finding-font/":
                 expect(find(".type-comparison")).to_be_visible()

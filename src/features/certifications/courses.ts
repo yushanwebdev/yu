@@ -3,7 +3,6 @@ export const providers = {
   maven: { name: "Maven", logo: "maven.svg" },
   "creative-coding-club": { name: "Creative Coding Club", logo: "creative-coding-club.png" },
   "frontend-masters": { name: "Frontend Masters", logo: "frontend-masters.svg" },
-  webflow: { name: "Webflow", logo: "webflow.png" },
   linkedin: { name: "LinkedIn Learning", logo: "linkedin.png" },
   udacity: { name: "Udacity", logo: "udacity.svg" },
   sololearn: { name: "SoloLearn", logo: "sololearn.png" },
@@ -20,7 +19,6 @@ export const courses = [
     date: "Sep 2025",
     id: "web-performance",
   },
-  { title: "Webflow 101", provider: "webflow", date: "Aug 2023 – Aug 2024", id: "webflow-101" },
   {
     title: "React: Creating and Hosting a Full-Stack Site",
     provider: "linkedin",

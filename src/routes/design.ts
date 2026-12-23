@@ -1,4 +1,5 @@
 import { html, page } from "#yuweb";
+import { assetName } from "../shared/lib/assets.ts";
 import { titleDial } from "../features/career/index.ts";
 import { certifications } from "../features/certifications/index.ts";
 import { writing } from "../features/writing/index.ts";
@@ -24,7 +25,7 @@ const swatches = [
 ];
 
 export default page({
-  modules: ["theme", "design"],
+  modules: ["theme", assetName("design")],
   async render(ctx) {
     return layout(
       ctx,

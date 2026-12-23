@@ -24,7 +24,6 @@
 .cert-mark[data-provider="maven"]{--brand:#0c143c;--size:60%}
 .cert-mark[data-provider="creative-coding-club"]{--brand:#e2f2ff;--size:73%}
 .cert-mark[data-provider="frontend-masters"]{--size:79%}
-.cert-mark[data-provider="webflow"]{--brand:#186eff;--size:100%}
 .cert-mark[data-provider="udacity"]{--brand:#151543;--size:61%}
 .cert-name{grid-area:2/2;font-size:19px;letter-spacing:-.022em;transition:color var(--step)}
 .cert-info{display:contents}
@@ -54,16 +53,23 @@
 }
 .cert-paper{
  position:relative;display:block;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px #0002,0 0 0 1px var(--hair);
- width:min(100%,calc(var(--stage-height) * var(--ratio)));aspect-ratio:var(--ratio);
+ max-width:100%;
  background:var(--panel);touch-action:pan-y pinch-zoom;cursor:zoom-in
 }
-.cert-paper::before{
+.cert-stage[aria-busy] .cert-paper{
+ width:min(100%,calc(var(--stage-height) * var(--ratio)));aspect-ratio:var(--ratio)
+}
+.cert-stage[aria-busy] .cert-paper::before{
  content:"";position:absolute;inset:-10px;background:var(--preview) center/cover;filter:blur(6px)
 }
 .cert-paper:disabled{cursor:progress}
 .cert-paper:disabled img{visibility:hidden}
 .cert-paper img{
- position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:transform var(--image-zoom)
+ display:block;max-width:100%;max-height:var(--stage-height);pointer-events:none;transition:transform var(--image-zoom)
+}
+/* Without preview metadata, let the loaded certificate size its own frame. */
+.cert-stage[aria-busy] .cert-paper img{
+ position:absolute;inset:0;width:100%;height:100%
 }
 .cert-paper[aria-pressed=true]{touch-action:none;cursor:zoom-out}
 .cert-paper[aria-pressed=true] img{transform:scale(2.35)}
