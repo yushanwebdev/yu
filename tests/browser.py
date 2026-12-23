@@ -278,6 +278,18 @@ def check_certifications(browser, origin):
     image.evaluate("i => i.decode()")
     assert downloads == [rows.first.evaluate("row => row.href")]
     page.keyboard.press("Escape")
+    # Hold the second response so the old certificate would still be painted.
+    second = rows.nth(1).evaluate("row => row.href")
+    pending = []
+    page.route(second, lambda route: pending.append(route), times=1)
+    with page.expect_request(second):
+        rows.nth(1).tap()
+    expect(section.get_by_role("heading")).to_have_text("Agentic AI Engineering Bootcamp")
+    expect(image).to_be_hidden()
+    pending[0].continue_()
+    expect(image).to_be_visible()
+    assert image.evaluate("i => i.currentSrc") == second
+    page.keyboard.press("Escape")
     downloads.clear()
     rows.first.press("ArrowRight")
     expect(rows.nth(3)).to_be_focused()

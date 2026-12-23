@@ -8,7 +8,7 @@ export function bindCertifications(root: HTMLElement) {
   const rows = [...list.querySelectorAll("a")];
   const viewer = required(".cert-view", root);
   const close = required(".cert-close", viewer);
-  const zoom = required(".cert-zoom", viewer);
+  const zoom = required<HTMLButtonElement>(".cert-zoom", viewer);
   const paper = required(".cert-paper", viewer);
   const image = required("img", paper);
   const fallback = required("a", viewer);
@@ -41,9 +41,11 @@ export function bindCertifications(root: HTMLElement) {
       const date = required(".cert-date", row).textContent;
       required("h2", viewer).textContent = title;
       required("p", viewer).textContent = issuer + " · " + date;
-      paper.hidden = false;
+      // Browsers can keep painting the previous image while the new src loads.
+      paper.hidden = true;
       fallback.hidden = true;
       zoom.hidden = false;
+      zoom.disabled = true;
       image.alt = title + " certificate for Yushan Fernando";
       image.src = fallback.href = row.href;
     } else {
@@ -83,6 +85,10 @@ export function bindCertifications(root: HTMLElement) {
   close.onclick = () => {
     show(current, false);
     rows[current].focus({ preventScroll: true });
+  };
+  image.onload = () => {
+    paper.hidden = false;
+    zoom.disabled = false;
   };
   image.onerror = () => {
     paper.hidden = true;
