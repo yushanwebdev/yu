@@ -34,10 +34,6 @@ ui-dialog-content p{color:var(--soft)}
 @media(max-width:740px){
  html{--anchor-gap:92px}
  .byline{grid-column:1/-1}
- footer.bound:has(.design-link){display:grid;grid-template-columns:1fr auto;gap:5px 12px}
- footer:has(.design-link) .byline{grid-column:1}
- footer:has(.design-link) .byline svg{width:min(195px,54vw)}
- .design-link{justify-self:end}
 }
 @media(max-width:480px){
  footer.bound{display:flex;justify-content:space-between;gap:5px 8px}

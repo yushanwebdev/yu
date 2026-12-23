@@ -52,15 +52,15 @@ test("the first article paint includes the complete inline cover", () => {
   }
 });
 
-test("the homepage links to the public design system and only the guide loads its assets", () => {
+test("the design system is indexable and has a home button without a site footer link", () => {
   const guide = read(site, "/design/");
-  assert.match(home, /href="design\/">Design system<\/a>/);
   assert.doesNotMatch(guide, /noindex|data-reading/);
   assert.match(guide, /class="yu-back" href="\.\.\/" aria-label="Back to home"/);
   assert.match(guide, /css\/design\.css/);
   assert.match(guide, /modules\/design\.js/);
   for (const page of [home, font, tedx]) {
     assert.doesNotMatch(page, /design\.(css|js)|tokens\.json|noindex/);
+    assert.doesNotMatch(page, /href="(?:\.\.\/)?design\/"/);
   }
 });
 

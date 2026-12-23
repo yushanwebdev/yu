@@ -4,7 +4,7 @@ Use YU for visual identity, UI SDK for interactive controls and yuweb for static
 
 ## See the system
 
-Run `npm run dev` and open `/design/` on the local server. Use YU to switch Graphite themes. Select a swatch to copy a CSS variable on a secure origin. The numbers are the rendered sRGB colours. Try the same Cover Flow, certificate viewer and career dial used on the homepage. The homepage footer links to this public page. Its floating chevron returns home. The page is included in the sitemap. Its assets load only on that route.
+Run `npm run dev` and open `/design/` on the local server. Use YU to switch Graphite themes. Select a swatch to copy a CSS variable on a secure origin. The numbers are the rendered sRGB colours. Try the same Cover Flow, certificate viewer and career dial used on the homepage. The page is indexable and included in the sitemap. Its floating chevron returns home. Its assets load only on that route.
 
 ## Where to edit
 

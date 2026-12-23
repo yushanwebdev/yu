@@ -310,9 +310,7 @@ def check_design_system(browser, origin):
 
     page = browser.new_page(viewport={"width": 320, "height": 760}, color_scheme="light",
                             reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
-    page.goto(origin + "/")
-    page.get_by_role("link", name="Design system", exact=True).click()
-    expect(page).to_have_url(origin + "/design/")
+    page.goto(origin + "/design/")
     find = page.locator
     expect(find(".yu-nav")).to_have_css("width", "110px")
     for paper in ("#F8F7F3", "#0E0E0E"):

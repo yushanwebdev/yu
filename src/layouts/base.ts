@@ -26,7 +26,6 @@ export async function layout(ctx: PageContext, title: string, description: strin
   ];
   const footer = html`<footer class="bound">
   <a class="byline" href="#top" aria-label="Yushan Fernando, back to top"><svg viewBox="0 0 686.32 96" aria-hidden="true"><use href="${ctx.href("/assets/signature.svg")}#signature"/></svg></a>
-  ${ctx.route === "/" ? html`<a class="design-link" href="${ctx.href("/design/")}">Design system</a>` : null}
   <div><a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a>
   <a href="https://github.com/yushanwebdev" target="_blank" rel="noopener">GitHub ${icon("arrow")}</a></div>
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
@@ -39,7 +38,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script data-home="${ctx.href("/")}" data-design="${ctx.href("/design/")}">
+<script data-home="${ctx.href("/")}">
   // Apply a saved choice before the stylesheets paint.
   try {
     const saved = localStorage.getItem("yu.finish");
@@ -51,7 +50,7 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
   // Register before first paint. PageReveal may run before deferred modules.
   (() => {
     const home = new URL(document.currentScript.dataset.home, location.href);
-    const design = new URL(document.currentScript.dataset.design, location.href).pathname;
+    const design = new URL("design/", home).pathname;
     const root = document.documentElement;
     const isHome = location.pathname === home.pathname;
     const previous = () => window.navigation?.activation?.from?.url || document.referrer;
