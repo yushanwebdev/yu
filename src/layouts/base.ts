@@ -8,6 +8,11 @@ import { navigation } from "../features/navigation/index.ts";
 export async function layout(ctx: PageContext, title: string, description: string, body: Html, intro?: Html) {
   const reference = ctx.route === "/design/";
   const reading = ctx.route !== "/" && !reference;
+  const back = reference
+    ? { href: "/", label: "Back to home" }
+    : reading
+      ? { href: "/#writing", label: "Back to Writing" }
+      : undefined;
   const icons = await fragment("art/icons.svg");
   const theatre = ctx.route === "/tedx-colombo-2025/";
   const sheets = [
@@ -21,6 +26,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
   ];
   const footer = html`<footer class="bound">
   <a class="byline" href="#top" aria-label="Yushan Fernando, back to top"><svg viewBox="0 0 686.32 96" aria-hidden="true"><use href="${ctx.href("/assets/signature.svg")}#signature"/></svg></a>
+  ${ctx.route === "/" ? html`<a class="design-link" href="${ctx.href("/design/")}">Design system</a>` : null}
   <div><a href="https://www.linkedin.com/in/yushan-fernando/" target="_blank" rel="noopener">LinkedIn ${icon("arrow")}</a>
   <a href="https://github.com/yushanwebdev" target="_blank" rel="noopener">GitHub ${icon("arrow")}</a></div>
   <a href="#top" class="back">Back to top <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a>
@@ -33,7 +39,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script data-home="${ctx.href("/")}">
+<script data-home="${ctx.href("/")}" data-design="${ctx.href("/design/")}">
   // Apply a saved choice before the stylesheets paint.
   try {
     const saved = localStorage.getItem("yu.finish");
@@ -45,6 +51,7 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
   // Register before first paint. PageReveal may run before deferred modules.
   (() => {
     const home = new URL(document.currentScript.dataset.home, location.href);
+    const design = new URL(document.currentScript.dataset.design, location.href).pathname;
     const root = document.documentElement;
     const isHome = location.pathname === home.pathname;
     const previous = () => window.navigation?.activation?.from?.url || document.referrer;
@@ -55,7 +62,7 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
     if (from?.origin === home.origin && from.pathname !== location.pathname) {
       // Articles wait for #headline after the complete inline cover. Only
       // returning readers need to wait for Writing on the home page.
-      if (isHome && (location.hash === "#writing" || window.navigation?.activation?.navigationType === "traverse")) {
+      if (isHome && from.pathname !== design && (location.hash === "#writing" || window.navigation?.activation?.navigationType === "traverse")) {
         const target = document.createElement("link");
         target.rel = "expect";
         target.href = "#writing";
@@ -67,7 +74,7 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
       // Preserve the capsule animation for browsers without page transitions.
       if (navigating) {
         if (from.pathname === home.pathname) root.dataset.yuArrival = "expand";
-        else if (isHome && location.hash === "#writing") root.dataset.yuArrival = "collapse";
+        else if (isHome && (from.pathname === design || location.hash === "#writing")) root.dataset.yuArrival = "collapse";
       }
     }
 
@@ -76,7 +83,11 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
       if (!transition?.types || !other) return;
       const url = new URL(other);
       if (url.origin !== home.origin || url.pathname === location.pathname) return;
-      if (isHome || url.pathname === home.pathname) {
+      // Home and Design both have a carousel. Only pair a cover with an article.
+      const hereHasCovers = isHome || location.pathname === design;
+      const thereHasCovers = url.pathname === home.pathname || url.pathname === design;
+      if (hereHasCovers && thereHasCovers) return;
+      if (hereHasCovers || thereHasCovers) {
         transition.types.add("story");
       } else {
         const back = activation?.navigationType === "traverse" &&
@@ -108,7 +119,7 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
 <meta name="author" content="Yushan Fernando">
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
-${reference ? html`<meta name="robots" content="noindex">` : reading ? null : await introFont()}
+${ctx.route === "/" ? await introFont() : null}
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
 <script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}
@@ -117,7 +128,7 @@ ${ctx.assets}
 <body id="top"${attrs({ "data-reading": reading })}>
 <a class="skip" href="${reference ? "#guide" : reading ? "#article" : "#writing"}">${reference ? "Skip to design system" : reading ? "Skip to article" : "Skip to writing"}</a>
 ${icons}
-${await navigation(ctx, reading)}
+${await navigation(ctx, back)}
 ${reading ? html`<span class="progress" aria-hidden="true"></span>` : null}
 ${intro ? html`${intro}<div class="reading">${body}${footer}</div>` : html`${body}${footer}`}
 </body></html>`;

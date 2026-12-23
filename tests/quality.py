@@ -12,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 BASELINES = Path("tests/visual")
 REPORT = Path("test-results/visual")
 THEMES = ("graphite-dark", "graphite-light")
-ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
+ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/", "/design/")
 
 AUDIT = """
 async () => {
@@ -169,9 +169,7 @@ def check_article_fade(page, route):
 
 def audit(browser, origin, check, update):
     errors = []
-    routes = ROUTES if check == "visual" else (*ROUTES, "/design/")
-    for route in routes:
-        visual = check != "accessibility" and route in ROUTES
+    for route in ROUTES:
         page = browser.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 960})
         page.clock.set_fixed_time(datetime(2026, 1, 1, 7, 4, 30, tzinfo=timezone.utc))
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -200,13 +198,13 @@ def audit(browser, origin, check, update):
                   }));
                   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 }""")
-                if visual:
+                if check != "accessibility":
                     errors.extend(compare(page, name, update))
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
-            if visual:
-                if route == "/":
+            if check != "accessibility":
+                if route in ("/", "/design/"):
                     check_cover_reveal(page)
                 else:
                     check_article_fade(page, route)

@@ -32,7 +32,6 @@ export default page({
       "The colours, type, spacing and interactive components of Yushan Fernando’s website.",
       html`<main class="bound" id="guide" tabindex="-1">
         <div class="guide-intro">
-          <a href="${ctx.href("/")}">← Yushan Fernando</a>
           <h1>YU Design System<span class="stop">.</span></h1>
           <p>Use the floating YU button to switch between Graphite Light and Dark.</p>
         </div>

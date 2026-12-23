@@ -265,7 +265,7 @@ jobs:
               if (warning) warned = true;
               return median + samples + (warning ? " ⚠️" : "");
             };
-            const pages = [["Home", "/"], ["Finding Font", "/finding-font/"], ["TEDx Colombo 2025", "/tedx-colombo-2025/"]];
+            const pages = [["Home", "/"], ["Finding Font", "/finding-font/"], ["TEDx Colombo 2025", "/tedx-colombo-2025/"], ["YU Design System", "/design/"]];
             const run = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`;
             const artifact = process.env.ARTIFACT;
             const lines = [
@@ -451,7 +451,7 @@ jobs:
             url=${ALIAS%/}
             [[ "$url" =~ ^https://[a-z0-9-]+\.personal-space-and\.pages\.dev$ ]]
           fi
-          for path in index.html finding-font/index.html tedx-colombo-2025/index.html sitemap.xml; do
+          for path in index.html finding-font/index.html tedx-colombo-2025/index.html design/index.html sitemap.xml; do
             for attempt in {1..12}; do
               if curl -fsS --max-time 10 "$url/${path%index.html}" -o "$RUNNER_TEMP/live" &&
                  cmp -s "$RUNNER_TEMP/live" "dist/$path"; then break; fi

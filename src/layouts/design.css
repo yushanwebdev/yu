@@ -2,9 +2,9 @@
 #guide h1,#guide>section>h2,.swatch strong,[data-type-role="display"] span{
  font-family:var(--yf-display-family),sans-serif;font-weight:var(--yf-display-weight)
 }
-#guide h1{font-size:var(--headline-size);letter-spacing:-.04em;margin:16px 0}
+#guide h1{font-size:var(--headline-size);letter-spacing:-.04em;margin-bottom:16px}
 #guide>section[aria-labelledby]>h2{font-size:var(--subhead-size);margin-bottom:var(--yf-space-5)}
-#guide .guide-intro a,#guide code,#guide .guide-note{
+#guide code,#guide .guide-note{
  font:var(--yf-label-weight) var(--yf-label-size)/1.5 var(--yf-label-family),monospace;
  font-variation-settings:"MONO" 1;color:var(--muted)
 }

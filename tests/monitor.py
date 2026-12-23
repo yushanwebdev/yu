@@ -9,6 +9,7 @@ from playwright.sync_api import Error, sync_playwright
 def monitor(browser, origin):
     checks = {
         "/": ("Programmer", ".clock-ready.wave-ready .place time[datetime]"),
+        "/design/": ("YU Design System", "#guide #writing.flow"),
         "/finding-font/": ("Finding Font", ".type-ready .dial"),
         "/tedx-colombo-2025/": ("TEDx Colombo 2025", ".reading-ready button.shot"),
     }

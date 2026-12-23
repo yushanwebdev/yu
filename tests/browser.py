@@ -18,6 +18,7 @@ def check_menu_load(browser, origin):
     mark = nav.locator(".yu-mark")
     for path, previous, arrival in [
         ("/", None, None), ("/finding-font/", None, None), ("/tedx-colombo-2025/", None, None),
+        ("/design/", None, None), ("/design/", "/", "expand"), ("/", "/design/", "collapse"),
         ("/finding-font/", "/", "expand"), ("/tedx-colombo-2025/", "/finding-font/", None),
         ("/#writing", "/tedx-colombo-2025/", "collapse"),
     ]:
@@ -309,8 +310,11 @@ def check_design_system(browser, origin):
 
     page = browser.new_page(viewport={"width": 320, "height": 760}, color_scheme="light",
                             reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
-    page.goto(origin + "/design/")
+    page.goto(origin + "/")
+    page.get_by_role("link", name="Design system", exact=True).click()
+    expect(page).to_have_url(origin + "/design/")
     find = page.locator
+    expect(find(".yu-nav")).to_have_css("width", "110px")
     for paper in ("#F8F7F3", "#0E0E0E"):
         expect(find('.swatch:has([data-colour="paper"]) code')).to_have_text(paper)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -335,6 +339,16 @@ def check_design_system(browser, origin):
     check_title_dial(page)
     page.emulate_media(reduced_motion="no-preference")
     expect(find(".covers button").first).to_have_css("transition-duration", "0.42s")
+    page.get_by_role("link", name="Back to home").click()
+    expect(page).to_have_url(origin + "/")
+    expect(find(".yu-nav")).to_have_css("width", "60px")
+    expect(find(".hero")).to_be_in_viewport()
+    page.close()
+
+    page = browser.new_page(java_script_enabled=False)
+    page.goto(origin + "/design/")
+    page.get_by_role("link", name="Back to home").click()
+    expect(page).to_have_url(origin + "/")
     page.close()
 
 

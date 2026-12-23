@@ -1,4 +1,4 @@
-/* The YU circle and article capsule share a single polished surface. */
+/* The YU circle and detail capsule share a single polished surface. */
 .yu-nav{
  --size:60px;--extra:50px;
  --accent:var(--mark-accent);
@@ -6,7 +6,7 @@
  width:var(--size);height:var(--size);color:var(--mark-ink);
  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
 }
-[data-reading] .yu-nav{width:calc(var(--size) + var(--extra))}
+.yu-nav:has(a.yu-back){width:calc(var(--size) + var(--extra))}
 .yu-carrier{
  position:absolute;inset:0;border-radius:999px;isolation:isolate;
  box-shadow:0 11px 22px -6px #2b080065,0 3px 5px #2a0b003d,0 0 0 1px #30110929
@@ -42,7 +42,7 @@ span.yu-back{opacity:0;pointer-events:none}
 .yu-nav :focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 @media(scripting:none){
  .yu-nav,.yu-nav ui-toggle{display:none}
- [data-reading] .yu-nav{display:block;width:var(--size)}
+ .yu-nav:has(a.yu-back){display:block;width:var(--size)}
  .yu-back{width:100%}
  .yu-back .ico{translate:none}
 }

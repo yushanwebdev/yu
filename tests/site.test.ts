@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 
 const base = mkdtempSync(join(tmpdir(), "yu-test-"));
 after(() => rmSync(base, { recursive: true, force: true }));
-const routes = ["/", "/finding-font/", "/tedx-colombo-2025/"];
+const routes = ["/", "/finding-font/", "/tedx-colombo-2025/", "/design/"];
 const origin = "https://yushanweb.dev";
 
 function build(folder: string, url = "") {
@@ -52,9 +52,11 @@ test("the first article paint includes the complete inline cover", () => {
   }
 });
 
-test("only the unlisted design reference loads the guide assets", () => {
+test("the homepage links to the public design system and only the guide loads its assets", () => {
   const guide = read(site, "/design/");
-  assert.match(guide, /name="robots" content="noindex"/);
+  assert.match(home, /href="design\/">Design system<\/a>/);
+  assert.doesNotMatch(guide, /noindex|data-reading/);
+  assert.match(guide, /class="yu-back" href="\.\.\/" aria-label="Back to home"/);
   assert.match(guide, /css\/design\.css/);
   assert.match(guide, /modules\/design\.js/);
   for (const page of [home, font, tedx]) {
@@ -63,7 +65,7 @@ test("only the unlisted design reference loads the guide assets", () => {
 });
 
 test("every local asset, link and fragment resolves", () => {
-  for (const route of [...routes, "/design/"]) {
+  for (const route of routes) {
     const page = read(site, route);
     for (const [, ref] of page.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       const dest = new URL(ref, origin + route);

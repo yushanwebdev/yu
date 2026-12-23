@@ -4,7 +4,7 @@ Use YU for visual identity, UI SDK for interactive controls and yuweb for static
 
 ## See the system
 
-Run `npm run dev` and open `/design/` on the local server. Use YU to switch Graphite themes. Select a swatch to copy a CSS variable on a secure origin. The numbers are the rendered sRGB colours. Try the same Cover Flow, certificate viewer and career dial used on the homepage. The reference is public, unlisted, marked `noindex` and excluded from the sitemap. Its assets load only on that route.
+Run `npm run dev` and open `/design/` on the local server. Use YU to switch Graphite themes. Select a swatch to copy a CSS variable on a secure origin. The numbers are the rendered sRGB colours. Try the same Cover Flow, certificate viewer and career dial used on the homepage. The homepage footer links to this public page. Its floating chevron returns home. The page is included in the sitemap. Its assets load only on that route.
 
 ## Where to edit
 
@@ -57,4 +57,4 @@ Keep transforms separate from theme colour transitions. Respect reduced motion, 
 
 1. Run `npm run check`. It checks token references, shared colour literals, imports, links, reproducibility and transfer budgets.
 2. After building, run `python3 tests/browser.py` and `python3 tests/quality.py`. Check the guide at 320px, both themes, keyboard control, article navigation and motion. Inspect visual differences before updating a baseline.
-3. Follow the [performance checks](README.md#pull-request-checks) on the homepage and both articles. Aim for 100 in all four Lighthouse categories. Keep the median Total Blocking Time at or below 50ms for each page and device.
+3. Follow the [performance checks](README.md#pull-request-checks) on the homepage, both articles and the design system page. Aim for 100 in all four Lighthouse categories. Keep the median Total Blocking Time at or below 50ms for each page and device.

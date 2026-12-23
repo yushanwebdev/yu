@@ -4,7 +4,7 @@ export default file({
     site.origin
       ? sitemap({
           origin: site.origin,
-          routes: routes.filter((route) => route.endsWith("/") && route !== "/design/"),
+          routes: routes.filter((route) => route.endsWith("/")),
         })
       : null,
 });
