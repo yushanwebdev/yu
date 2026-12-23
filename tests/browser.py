@@ -286,10 +286,21 @@ def check_certifications(browser, origin):
     with page.expect_request(second):
         rows.nth(1).tap()
     expect(section.get_by_role("heading")).to_have_text("Agentic AI Engineering Bootcamp")
+    paper = section.locator(".cert-paper")
+    stage = section.locator(".cert-stage")
+    pager = section.locator(".cert-pager")
+    expect(stage).to_have_attribute("aria-busy", "true")
+    expect(paper).to_be_disabled()
     expect(image).to_be_hidden()
+    assert "data:image/webp" in paper.evaluate("p => getComputedStyle(p, '::before').backgroundImage")
+    reserved = paper.bounding_box(), pager.bounding_box()
     pending[0].continue_()
     expect(image).to_be_visible()
+    expect(paper).to_be_enabled()
+    expect(stage).to_have_attribute("aria-busy", "false")
+    expect(image).to_have_css("animation-name", "none")
     assert image.evaluate("i => i.currentSrc") == second
+    assert (paper.bounding_box(), pager.bounding_box()) == reserved
     page.keyboard.press("Escape")
     downloads.clear()
     rows.first.press("ArrowRight")
@@ -318,6 +329,42 @@ def check_certifications(browser, origin):
     for _ in range(4):
         section.get_by_role("button", name="Next certifications").tap()
     expect(rows.first).to_be_visible()
+    page.close()
+
+
+def check_certificate_loading(browser, origin):
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="no-preference")
+    page.goto(origin + "/design/")
+    section = page.locator("#certifications")
+    rows = section.locator(".cert-row")
+    paper = section.locator(".cert-paper")
+    pager = section.locator(".cert-pager")
+    section.evaluate("s => s.scrollIntoView({block: 'center', behavior: 'instant'})")
+    page.evaluate("document.fonts.ready")
+    held = []
+    page.route("**/certifications/*.webp", lambda route: held.append(route))
+    with page.expect_request("**/mega-developer.webp"):
+        rows.first.click()
+    expect(paper).to_be_disabled()
+    # Compare document offsets independently of the browser scrolling to the clicked row.
+    position = pager.evaluate("p => p.offsetTop")
+    preview = paper.evaluate("p => p.style.getPropertyValue('--preview')")
+    with page.expect_request("**/agentic-ai.webp"):
+        page.keyboard.press("ArrowRight")
+    assert preview != paper.evaluate("p => p.style.getPropertyValue('--preview')")
+    expect(paper).to_be_disabled()
+    held[1].continue_()
+    expect(paper).to_be_enabled()
+    expect(paper.locator("img")).to_have_css("animation-name", "cert-resolve")
+    held[0].abort()
+    assert pager.evaluate("p => p.offsetTop") == position
+    assert paper.locator("img").evaluate("i => i.currentSrc.endsWith('/agentic-ai.webp')")
+    with page.expect_request("**/gsap-3-express.webp"):
+        page.keyboard.press("ArrowRight")
+    held[2].abort()
+    expect(section.locator(".cert-original")).to_be_visible()
+    assert pager.evaluate("p => p.offsetTop") == position
+    expect(section.locator(".cert-zoom")).to_be_disabled()
     page.close()
 
 
@@ -643,6 +690,7 @@ if __name__ == "__main__":
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             check_certifications(browser, origin)
+            check_certificate_loading(browser, origin)
             check_design_heading(browser, origin)
             check_design_system(browser, origin)
             for js in (True, False):

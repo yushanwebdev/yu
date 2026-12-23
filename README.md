@@ -50,6 +50,7 @@ The [architecture tests](tests/checks/architecture.test.ts) define the import bo
 These assets are checked in. The regular build uses them as supplied.
 
 - After editing the [introductory copy](src/content/intro.html), run `npm run rebuild:intro`. Install its dependencies once in your Python environment with `python3 -m pip install fonttools==4.61.1 brotli==1.2.0`.
+- After adding or replacing a [certificate](static/assets/certifications/), run `npm run rebuild:certificates` with ImageMagick 7 installed.
 - To refresh the UI SDK bundles, run `npm run rebuild:sdk`. The [script](tools/rebuild-sdk.sh) downloads pinned packages into a temporary directory.
 
 ## Deployment and licences
