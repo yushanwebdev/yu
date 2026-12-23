@@ -1,6 +1,6 @@
 #guide{padding-top:128px;--section-gap:var(--section-compact)}
 #guide h1,#guide>section>h2,.swatch strong,[data-type-role="display"] span{
- font-family:var(--yf-display-family),sans-serif;font-weight:var(--yf-display-weight)
+ font-family:var(--yf-display-family),"Chakra Fallback",sans-serif;font-weight:var(--yf-display-weight)
 }
 #guide h1{font-size:var(--headline-size);letter-spacing:-.04em;margin-bottom:16px}
 #guide>section[aria-labelledby]>h2{font-size:var(--subhead-size);margin-bottom:var(--yf-space-5)}

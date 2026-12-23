@@ -302,6 +302,21 @@ def check_certifications(browser, origin):
     page.close()
 
 
+def check_design_heading(browser, origin):
+    """At the mobile Lighthouse width, swapping fonts must not move the palette."""
+    page = browser.new_page(viewport={"width": 412, "height": 823}, reduced_motion="reduce")
+    held = []
+    page.route("**/ChakraPetch-SemiBold.woff2", lambda route: held.append(route))
+    page.goto(origin + "/design/", wait_until="domcontentloaded")
+    expect(page.locator("#writing.flow")).to_be_visible()
+    palette = page.locator("#palette")
+    before = palette.bounding_box()["y"]
+    held.pop().continue_()
+    page.evaluate("document.fonts.ready")
+    assert abs(palette.bounding_box()["y"] - before) < 1
+    page.close()
+
+
 def check_design_system(browser, origin):
     def luminance(value):
         rgb = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -590,6 +605,7 @@ if __name__ == "__main__":
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             check_certifications(browser, origin)
+            check_design_heading(browser, origin)
             check_design_system(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
