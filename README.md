@@ -7,7 +7,7 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 | `/` | Animated wave, Sri Lanka clock, writing, certifications and the career title dial |
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
-| `/design/` | [YU design system](DESIGN.md) with live swatches, typography, spacing and interactive components |
+| `/design/` | [YU design system](src/routes/design.ts) with live swatches, typography, spacing and interactive components |
 
 The Expo post opens directly in a new tab. The other essays open in the current tab. Writing opens with Finding Font. Swipe the covers, use the chevrons or arrow keys, or select a side cover to bring it forward. The centered cover and title open the article. Without JavaScript all three articles remain visible as links. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. Tap YU to switch themes. The 60px circle expands into a 110px capsule on detail pages. The chevron returns to Writing from articles and to the homepage from the design system. It works without JavaScript. The design system is indexable and included in the sitemap. YU remains a separate UI SDK toggle. Both controls request a short pulse on supported devices. Reduced motion skips the capsule animation and circular theme reveal. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion also disables initial parallax and starts the wave paused.
 

@@ -339,10 +339,24 @@ def check_design_system(browser, origin):
     find('.swatch button:has([data-colour="accent"])').click()
     expect(find(".guide-note")).to_have_text("Copied var(--accent)")
     assert page.evaluate("navigator.clipboard.readText()") == "var(--accent)"
-    assert find(".type-line").evaluate_all("""rows => rows.every(row => {
-      const style = getComputedStyle(row.querySelector('span'));
-      return row.querySelector('code').textContent.endsWith(style.fontWeight);
-    })""")
+    # Prove the examples follow the same tokens as the live components.
+    for sample in find(".type-line").all():
+        role = sample.get_attribute("data-type-role")
+        family, weight = sample.evaluate("""row => {
+          const style = getComputedStyle(row.querySelector('span'));
+          return [style.fontFamily.split(',')[0].replaceAll('"', ''), style.fontWeight];
+        }""")
+        assert sample.locator("span").inner_text().startswith(family), role
+        assert sample.locator("code").inner_text().endswith(weight), role
+    controls = find(".captions button, .cert-pager button")
+    expect(controls).to_have_count(4)
+    for control in controls.all():
+        box = control.bounding_box()
+        assert min(box["width"], box["height"]) >= 44, control.get_attribute("aria-label")
+    page.evaluate("document.documentElement.style.setProperty('--control-size', '51px')")
+    for control in controls.all():
+        expect(control).to_have_css("width", "51px")
+    page.evaluate("document.documentElement.style.removeProperty('--control-size')")
     find(".captions .next").click()
     expect(find('.covers [aria-pressed=true]')).to_have_accessible_name("TEDx Colombo 2025")
     find(".cert-row").first.press("Enter")
@@ -350,8 +364,13 @@ def check_design_system(browser, origin):
     page.keyboard.press("Escape")
     page.set_viewport_size({"width": 1440, "height": 960})
     check_title_dial(page)
+    cover = find(".covers button").first
+    expect(cover).to_have_css("transition-duration", "0s")
     page.emulate_media(reduced_motion="no-preference")
-    expect(find(".covers button").first).to_have_css("transition-duration", "0.42s")
+    expect(cover).to_have_css("transition-duration", "0.42s")
+    page.evaluate("document.documentElement.style.setProperty('--cover-slide', '250ms linear')")
+    expect(cover).to_have_css("transition-duration", "0.25s")
+    page.evaluate("document.documentElement.style.removeProperty('--cover-slide')")
     page.get_by_role("link", name="Back to home").click()
     expect(page).to_have_url(origin + "/")
     expect(find(".yu-nav")).to_have_css("width", "60px")

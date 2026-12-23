@@ -137,6 +137,19 @@ const files = (root: string) =>
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
     .sort();
 
+test("every generated page includes the shared YU navigation, theme and styles", () => {
+  for (const path of files(site).filter((file) => file.endsWith(".html"))) {
+    const page = readFileSync(join(site, path), "utf8");
+    const hint = path + " should use layout() from src/layouts/base.ts";
+    const headers = page.match(/<header class="yu-nav">[\s\S]*?<\/header>/g) ?? [];
+    assert.equal(headers.length, 1, hint);
+    assert.match(headers[0], /<ui-toggle\b[^>]*>\s*<button\b[^>]*class="yu-orb"/, hint);
+    assert.match(page, /href="[^"]*css\/site\.css"/, hint);
+    assert.match(page, /href="[^"]*css\/floating-yu\.css"/, hint);
+    assert.match(page, /src="[^"]*modules\/theme\.js"/, hint);
+  }
+});
+
 test("two clean builds emit the same files and bytes", () => {
   const rebuilt = build("repeat");
   const expected = files(site);
