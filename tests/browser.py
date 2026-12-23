@@ -230,7 +230,7 @@ def check_cover_flow(browser, origin):
             session.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
         expect(active).to_have_accessible_name(title)
         page.locator(".covers").evaluate("el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))")
-        # Wrapping the longer article titles must not push the career dial down.
+        # Wrapping longer article titles must not push Certifications down.
         assert page.locator(".captions").bounding_box()["height"] == caption_height
         expect(page).to_have_url(origin + "/#writing")
 
@@ -364,7 +364,7 @@ def check(browser, origin, js):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
             if route == "/":
                 gaps = page.evaluate("""() => {
-                    const boxes = ['.hero', '#writing', '.career', '#certifications', 'footer.bound']
+                    const boxes = ['.hero', '#writing', '#certifications', '.career', 'footer.bound']
                         .map(selector => document.querySelector(selector).getBoundingClientRect());
                     return boxes.slice(1).map((box, i) => Math.round(box.top - boxes[i].bottom));
                 }""")

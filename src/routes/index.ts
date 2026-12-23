@@ -16,8 +16,8 @@ export default page({
       html`${await fragment("art/syntax.html")}
         <main class="bound">
           ${await writing(ctx)}
-          ${titleDial(ctx)}
           ${certifications(ctx)}
+          ${titleDial(ctx)}
         </main>`,
       await hero(),
     );
