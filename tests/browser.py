@@ -270,15 +270,22 @@ def check_certifications(browser, origin):
     rows = section.locator(".cert-row")
     section.scroll_into_view_if_needed()
     expect(section.get_by_role("link")).to_have_count(3)
-    expect(rows.first).to_contain_text("Oct 2026")
+    expect(rows.first).to_contain_text("MEGA Developer")
+    expect(rows.first).to_contain_text("Nov 2026")
     assert not downloads
-    rows.first.press("ArrowRight")
-    expect(rows.nth(3)).to_be_focused()
-    rows.nth(3).press("Enter")
-    expect(section.get_by_role("heading")).to_have_text("Webflow 101")
+    rows.first.press("Enter")
+    expect(section.get_by_role("heading")).to_have_text("MEGA Developer")
     image = section.locator(".cert-paper img")
     image.evaluate("i => i.decode()")
-    assert downloads == [rows.nth(3).evaluate("row => row.href")]
+    assert downloads == [rows.first.evaluate("row => row.href")]
+    page.keyboard.press("Escape")
+    downloads.clear()
+    rows.first.press("ArrowRight")
+    expect(rows.nth(3)).to_be_focused()
+    rows.nth(4).press("Enter")
+    expect(section.get_by_role("heading")).to_have_text("Webflow 101")
+    image.evaluate("i => i.decode()")
+    assert downloads == [rows.nth(4).evaluate("row => row.href")]
     section.get_by_role("button", name="Magnify certificate").tap()
     zoom = section.get_by_role("button", name="Zoom certificate")
     expect(zoom).to_have_attribute("aria-pressed", "true")
@@ -287,14 +294,14 @@ def check_certifications(browser, origin):
     section.get_by_role("button", name="Previous certificate", exact=True).tap()
     expect(section.get_by_role("heading")).to_have_text("Web Performance Fundamentals v2")
     page.keyboard.press("Escape")
-    expect(rows.nth(2)).to_be_focused()
+    expect(rows.nth(3)).to_be_focused()
     # A horizontal swipe must page without also following the touched link.
-    box = rows.first.bounding_box()
+    box = rows.nth(3).bounding_box()
     session = page.context.new_cdp_session(page)
     for action, offset in [("touchStart", 220), ("touchMove", 130), ("touchEnd", 0)]:
         points = [{"x": box["x"] + offset, "y": box["y"] + 32}] if offset else []
         session.send("Input.dispatchTouchEvent", {"type": action, "touchPoints": points})
-    expect(rows.nth(3)).to_be_visible()
+    expect(rows.nth(6)).to_be_visible()
     expect(section.get_by_role("link")).to_have_count(3)
     for _ in range(4):
         section.get_by_role("button", name="Next certifications").tap()
@@ -456,7 +463,7 @@ def check(browser, origin, js):
             if route == "/":
                 expect(find("#writing a.piece:visible")).to_have_count(3)
                 expect(find(".motion")).to_be_hidden()
-                expect(find("#certifications a:visible")).to_have_count(15)
+                expect(find("#certifications a:visible")).to_have_count(16)
                 expect(find(".cert-pager")).to_be_hidden()
             elif route == "/finding-font/":
                 expect(find(".type-comparison")).to_be_visible()
