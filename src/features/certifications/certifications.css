@@ -1,0 +1,81 @@
+#certifications{
+ --row-height:105px;--mark:62px;--detail-size:13px;
+ --active:light-dark(#b13508,#ff8146);
+ container-type:inline-size;overflow-wrap:anywhere
+}
+.cert-heading,.cert-tools,.cert-pager,.cert-count{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cert-heading{align-items:baseline;margin-bottom:11px}
+.cert-heading h2,.cert-name{font:600 30px/1.2 var(--yf-title-family),sans-serif;letter-spacing:-.04em}
+.cert-heading>span,.cert-date,.cert-count{
+ font-size:12px;font-variation-settings:"MONO" 1;color:var(--muted);white-space:nowrap
+}
+.cert-row{
+ display:grid;grid-template-columns:var(--mark) minmax(0,1fr) auto;
+ grid-template-rows:1fr auto auto 1fr;gap:0 21px;min-height:var(--row-height);
+ border-bottom:1px solid var(--hair);padding:12px 0;text-decoration:none;
+ touch-action:pan-y pinch-zoom;transition:border-color var(--step)
+}
+.cert-mark{
+ grid-area:1/1/-1;display:grid;place-items:center;aspect-ratio:1;
+ border-radius:24%;background:var(--brand,#fff);overflow:hidden;transition:transform var(--step);
+ box-shadow:0 1px 3px #140b0312,0 0 0 1px #29100012
+}
+.cert-mark img{width:var(--size,64%);height:var(--size,64%);object-fit:contain;pointer-events:none}
+.cert-mark[data-provider="maven"]{--brand:#0c143c;--size:60%}
+.cert-mark[data-provider="creative-coding-club"]{--brand:#e2f2ff;--size:73%}
+.cert-mark[data-provider="frontend-masters"]{--size:79%}
+.cert-mark[data-provider="webflow"]{--brand:#186eff;--size:100%}
+.cert-mark[data-provider="udacity"]{--brand:#151543;--size:61%}
+.cert-name{grid-area:2/2;font-size:19px;letter-spacing:-.022em;transition:color var(--step)}
+.cert-info{display:contents}
+.cert-issuer{grid-area:3/2;color:var(--muted);font-size:var(--detail-size);margin-top:6px}
+.cert-date{grid-area:1/3/-1}
+.cert-row:is(:hover,:focus-visible) .cert-name{color:var(--active)}
+.cert-row:is(:hover,:focus-visible) .cert-mark{transform:translateY(-2px) scale(1.035)}
+.cert-pager{margin-top:18px}
+#certifications button:not(.cert-paper){
+ flex:none;width:44px;min-height:44px;border-radius:50%;background:var(--hover);
+ transition:color var(--step),background-color var(--step)
+}
+#certifications button:not(.cert-paper):is(:hover,:focus-visible){color:var(--active);background:var(--panel)}
+.cert-pager button:first-child svg{rotate:90deg}
+.cert-pager button:last-child svg{rotate:-90deg}
+.cert-count strong{color:var(--ink);font-weight:500}
+.cert-track{display:block;width:78px;background:var(--line);height:2px}
+.cert-track::before{
+ content:"";display:block;background:var(--accent);height:100%;width:calc(100% * var(--length) / var(--total));
+ transform:translateX(calc(100% * var(--start) / var(--length)));transition:transform .42s var(--yf-ease)
+}
+.cert-view{display:flex;flex-direction:column;min-height:calc(3 * var(--row-height) + 47px);gap:16px}
+.cert-tools>div{flex:1}
+.cert-paper{
+ display:block;margin:auto;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px #0002,0 0 0 1px var(--hair);
+ max-width:100%;touch-action:pan-y pinch-zoom;cursor:zoom-in
+}
+.cert-paper img{display:block;max-width:100%;max-height:min(52svh,380px);pointer-events:none;transition:transform .25s var(--yf-ease)}
+.cert-paper[aria-pressed=true]{touch-action:none;cursor:zoom-out}
+.cert-paper[aria-pressed=true] img{transform:scale(2.35)}
+.cert-zoom[aria-pressed=true] .plus{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .cert-row,.cert-view{animation:cert-enter .3s var(--yf-ease)}
+ @keyframes cert-enter{from{opacity:.3;translate:0 4px}}
+}
+@media(prefers-reduced-motion:reduce){
+ .cert-row:is(:hover,:focus-visible) .cert-mark{transform:none}
+}
+@media(max-width:670px){
+ #certifications{--mark:min(62px,14vw);--row-height:95px;--detail-size:12px}
+}
+@container(max-width:590px){
+ .cert-row{grid-template-columns:var(--mark) minmax(0,1fr);gap:0 15px}
+ .cert-info{display:block;grid-area:3/2;margin-top:6px;font-size:var(--detail-size)}
+ .cert-date{font:inherit;font-variation-settings:normal}
+ .cert-date::before{content:"· "}
+ .cert-heading h2{font-size:25px}
+ .cert-heading>span{font-size:11px}
+ .cert-name{font-size:17px}
+}
+@media(max-width:450px){
+ #certifications{--row-height:88px;--detail-size:11px}
+ .cert-name{font-size:16px}
+}

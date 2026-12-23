@@ -1,4 +1,4 @@
-/* One spacing step separates the intro, writing, career and footer. */
+/* One spacing step separates homepage sections. */
 main.bound{
  --section-gap:var(--yf-space-9);
  display:grid;grid-template-columns:minmax(0,1fr);

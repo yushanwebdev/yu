@@ -16,6 +16,7 @@ const sheets = {
     "layouts/home",
     "features/writing/writing",
     "features/career/career",
+    "features/certifications/certifications",
     "layouts/home-mobile",
     "shared/animation/syntax",
   ],

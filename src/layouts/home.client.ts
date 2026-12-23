@@ -1,3 +1,4 @@
+import { bindCertifications } from "../features/certifications/certifications.client.js";
 import "../features/hero/clock.client.js";
 import { coverFlow } from "../features/writing/cover-flow.client.js";
 import { required } from "../shared/lib/dom.client.js";
@@ -17,3 +18,4 @@ function navigate() {
 addEventListener("hashchange", navigate);
 navigate();
 coverFlow(required("#writing"));
+bindCertifications(required("#certifications"));
