@@ -1,6 +1,8 @@
 # YU · Yushan Fernando
 
-[Yushan’s personal website](https://yushanweb.dev) uses TypeScript and [yuweb](https://github.com/yushanwebdev/yuweb) to generate static HTML. The [YU design system](src/shared/design-system/) defines the visual style. [UI SDK](https://ui-sdk.dev/) handles interactions.
+[Yushan’s personal website](https://yushanweb.dev/) uses TypeScript and [yuweb](https://github.com/yushanwebdev/yuweb) to generate static HTML. The [YU design system](src/shared/design-system/) defines the visual style. [UI SDK](https://ui-sdk.dev/) handles interactions.
+
+Explore the colours, typography and interactive components in the [live design reference](https://yushanweb.dev/design/).
 
 ## Run locally
 
@@ -11,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the [homepage](http://127.0.0.1:4173/) or the [live design reference](http://127.0.0.1:4173/design/). Refresh after the server rebuilds.
+Open the URL printed by `npm run dev` to view the local homepage. For the local design reference, open `/design/` on the same server. Refresh after the server rebuilds.
 
 ## Build and check
 
