@@ -21,6 +21,7 @@
  box-shadow:0 1px 3px #140b0312,0 0 0 1px #29100012
 }
 .cert-mark img{width:var(--size,64%);height:var(--size,64%);object-fit:contain;pointer-events:none}
+.cert-mark[data-provider="mega-dev"]{--brand:#080d07}
 .cert-mark[data-provider="maven"]{--brand:#0c143c;--size:60%}
 .cert-mark[data-provider="creative-coding-club"]{--brand:#e2f2ff;--size:73%}
 .cert-mark[data-provider="frontend-masters"]{--size:79%}
