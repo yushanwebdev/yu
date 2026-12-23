@@ -12,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 BASELINES = Path("tests/visual")
 REPORT = Path("test-results/visual")
 THEMES = ("graphite-dark", "graphite-light")
-ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
+ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/", "/design/")
 
 AUDIT = """
 async () => {
@@ -177,7 +177,7 @@ def audit(browser, origin, check, update):
         control = page.get_by_role("button", name="Dark mode", exact=True)
         expect(control).to_be_visible()
         page.wait_for_selector({"/": ".wave-ready", "/finding-font/": ".type-ready",
-                                "/tedx-colombo-2025/": ".reading-ready"}[route])
+                                "/design/": "#writing.flow", "/tedx-colombo-2025/": ".reading-ready"}[route])
         if check != "visual":
             page.add_script_tag(path="node_modules/axe-core/axe.min.js")
         for width, height in [(1440, 960), (390, 844)]:
@@ -204,7 +204,7 @@ def audit(browser, origin, check, update):
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
             if check != "accessibility":
-                if route == "/":
+                if route in ("/", "/design/"):
                     check_cover_reveal(page)
                 else:
                     check_article_fade(page, route)

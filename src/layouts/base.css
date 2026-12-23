@@ -1,27 +1,19 @@
-/* Signal uses the YU collection's control states and YU type roles. */
-:root{
- --wrap:min(780px,88%);--hair:color-mix(in srgb,var(--ink) 15%,transparent);
- --muted:color-mix(in srgb,var(--ink) 72%,var(--paper));
- --dock:color-mix(in srgb,var(--paper) 78%,transparent);
- --panel:color-mix(in srgb,var(--paper) 95%,var(--ink));
- --hot:#e24309;--mid:#a3300d;--grid:rgba(255,195,139,.14)
-}
-:root{--paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2)}
+:root{--wrap:min(var(--column),var(--page-width))}
 html{--anchor-gap:110px;scroll-padding-top:var(--anchor-gap)}
-body{font-size:16px;font-family:var(--yf-body-family),"Recursive Fallback",Arial,sans-serif;font-weight:var(--yf-body-weight)}
+body{font-size:var(--intro-size);font-family:var(--yu-body-family),"Recursive Fallback",Arial,sans-serif;font-weight:var(--yu-body-weight)}
 .motion,footer a,ui-dialog-content a{
- font-family:var(--yf-action-family),sans-serif;font-weight:var(--yf-action-weight)
+ font-family:var(--yu-action-family),sans-serif;font-weight:var(--yu-action-weight)
 }
 ui-dialog-title,.block h2,.split h2,.block article .piece .title{
- font-family:var(--yf-title-family),sans-serif;font-weight:var(--yf-title-weight)
+ font-family:var(--yu-title-family),sans-serif;font-weight:var(--yu-title-weight)
 }
 .place time,.syntax,.block article .piece .kind,.mini-type output{
- font-family:var(--yf-label-family),monospace;font-weight:var(--yf-label-weight);font-variation-settings:"MONO" 1
+ font-family:var(--yu-label-family),monospace;font-weight:var(--yu-label-weight);font-variation-settings:"MONO" 1
 }
 .skip{z-index:22}
 @media(prefers-reduced-motion:no-preference){
  body{--theme-fade:var(--step)}
- body[data-reading]{--theme-fade:290ms var(--yf-ease)}
+ body[data-reading]{--theme-fade:var(--theme-crossfade)}
  body,.hero p,.place,.profile blockquote,.piece .title,
  .reader :is(p,.eyeline,.eyeline span:first-child,.credit,.micro,.geometry,.reel,.closing cite,
              .specimen,.yu-adjust,.edit-hint,.spec-instruction,details,.talk,.next-story),
@@ -65,7 +57,7 @@ ui-dialog-content p{color:var(--soft)}
   width:min(var(--preview-width,158px),94%);aspect-ratio:1.8;container-type:inline-size;
   pointer-events:none;user-select:none;opacity:0;visibility:hidden;border-radius:9px;rotate:var(--tilt,-3deg);
   box-shadow:0 9px 24px #0003,0 2px 6px #0001,0 0 0 1px var(--hair);
-  transform:translateY(5px) scale(.96);transition:opacity var(--step),transform var(--step),visibility 0s linear var(--yf-tap)
+  transform:translateY(5px) scale(.96);transition:opacity var(--step),transform var(--step),visibility 0s linear var(--yu-tap)
  }
  .next-story{--preview-end:3;--preview-width:min(154px,85%)}
  .cover:has(.city){--tilt:2deg}

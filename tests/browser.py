@@ -18,6 +18,7 @@ def check_menu_load(browser, origin):
     mark = nav.locator(".yu-mark")
     for path, previous, arrival in [
         ("/", None, None), ("/finding-font/", None, None), ("/tedx-colombo-2025/", None, None),
+        ("/design/", None, None), ("/design/", "/", "expand"), ("/", "/design/", "collapse"),
         ("/finding-font/", "/", "expand"), ("/tedx-colombo-2025/", "/finding-font/", None),
         ("/#writing", "/tedx-colombo-2025/", "collapse"),
     ]:
@@ -320,6 +321,88 @@ def check_certifications(browser, origin):
     page.close()
 
 
+def check_design_heading(browser, origin):
+    """At the mobile Lighthouse width, swapping fonts must not move the palette."""
+    page = browser.new_page(viewport={"width": 412, "height": 823}, reduced_motion="reduce")
+    held = []
+    page.route("**/ChakraPetch-SemiBold.woff2", lambda route: held.append(route))
+    page.goto(origin + "/design/", wait_until="domcontentloaded")
+    expect(page.locator("#writing.flow")).to_be_visible()
+    palette = page.locator("#palette")
+    before = palette.bounding_box()["y"]
+    held.pop().continue_()
+    page.evaluate("document.fonts.ready")
+    assert abs(palette.bounding_box()["y"] - before) < 1
+    page.close()
+
+
+def check_design_system(browser, origin):
+    def luminance(value):
+        rgb = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in rgb]
+        return .2126 * r + .7152 * g + .0722 * b
+
+    page = browser.new_page(viewport={"width": 320, "height": 760}, color_scheme="light",
+                            reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
+    page.goto(origin + "/design/")
+    find = page.locator
+    expect(find(".yu-nav")).to_have_css("width", "110px")
+    for paper in ("#F8F7F3", "#0E0E0E"):
+        expect(find('.swatch:has([data-colour="paper"]) code')).to_have_text(paper)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for role in ("ink", "muted", "selection-text", "interactive-text"):
+            value = find(f'.swatch:has([data-colour="{role}"]) code').inner_text()
+            low, high = sorted((luminance(paper), luminance(value)))
+            assert (high + .05) / (low + .05) >= 4.5, (role, paper, value)
+        find(".yu-orb").click()
+    find('.swatch button:has([data-colour="accent"])').click()
+    expect(find(".guide-note")).to_have_text("Copied var(--accent)")
+    assert page.evaluate("navigator.clipboard.readText()") == "var(--accent)"
+    # Prove the examples follow the same tokens as the live components.
+    for sample in find(".type-line").all():
+        role = sample.get_attribute("data-type-role")
+        family, weight = sample.evaluate("""row => {
+          const style = getComputedStyle(row.querySelector('span'));
+          return [style.fontFamily.split(',')[0].replaceAll('"', ''), style.fontWeight];
+        }""")
+        assert sample.locator("span").inner_text().startswith(family), role
+        assert sample.locator("code").inner_text().endswith(weight), role
+    controls = find(".captions button, .cert-pager button")
+    expect(controls).to_have_count(4)
+    for control in controls.all():
+        box = control.bounding_box()
+        assert min(box["width"], box["height"]) >= 44, control.get_attribute("aria-label")
+    page.evaluate("document.documentElement.style.setProperty('--control-size', '51px')")
+    for control in controls.all():
+        expect(control).to_have_css("width", "51px")
+    page.evaluate("document.documentElement.style.removeProperty('--control-size')")
+    find(".captions .next").click()
+    expect(find('.covers [aria-pressed=true]')).to_have_accessible_name("TEDx Colombo 2025")
+    find(".cert-row").first.press("Enter")
+    expect(find(".cert-paper")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 1440, "height": 960})
+    check_title_dial(page)
+    cover = find(".covers button").first
+    expect(cover).to_have_css("transition-duration", "0s")
+    page.emulate_media(reduced_motion="no-preference")
+    expect(cover).to_have_css("transition-duration", "0.42s")
+    page.evaluate("document.documentElement.style.setProperty('--cover-slide', '250ms linear')")
+    expect(cover).to_have_css("transition-duration", "0.25s")
+    page.evaluate("document.documentElement.style.removeProperty('--cover-slide')")
+    page.get_by_role("link", name="Back to home").click()
+    expect(page).to_have_url(origin + "/")
+    expect(find(".yu-nav")).to_have_css("width", "60px")
+    expect(find(".hero")).to_be_in_viewport()
+    page.close()
+
+    page = browser.new_page(java_script_enabled=False)
+    page.goto(origin + "/design/")
+    page.get_by_role("link", name="Back to home").click()
+    expect(page).to_have_url(origin + "/")
+    page.close()
+
+
 def check_title_dial(page):
     dial = page.get_by_role("region", name="Career")
     dial.scroll_into_view_if_needed()
@@ -560,6 +643,8 @@ if __name__ == "__main__":
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             check_certifications(browser, origin)
+            check_design_heading(browser, origin)
+            check_design_system(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()

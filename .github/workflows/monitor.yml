@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   monitor:
-    if: vars.SIGNAL_ORIGIN != '' && github.ref == 'refs/heads/main'
+    if: vars.SITE_ORIGIN != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -23,5 +23,5 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Check deployed pages, UI and timing
         env:
-          SIGNAL_ORIGIN: ${{ vars.SIGNAL_ORIGIN }}
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
         run: python tests/monitor.py

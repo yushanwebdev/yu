@@ -1,5 +1,5 @@
 {
-  "name": "signal-lighthouse",
+  "name": "yu-lighthouse",
   "private": true,
   "devDependencies": {
     "lighthouse": "13.9.1"

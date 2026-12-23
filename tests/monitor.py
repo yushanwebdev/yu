@@ -9,6 +9,7 @@ from playwright.sync_api import Error, sync_playwright
 def monitor(browser, origin):
     checks = {
         "/": ("Programmer", ".clock-ready.wave-ready .place time[datetime]"),
+        "/design/": ("YU Design System", "#guide #writing.flow"),
         "/finding-font/": ("Finding Font", ".type-ready .dial"),
         "/tedx-colombo-2025/": ("TEDx Colombo 2025", ".reading-ready button.shot"),
     }
@@ -46,12 +47,12 @@ def monitor(browser, origin):
 
 
 if __name__ == "__main__":
-    origin = os.environ.get("SIGNAL_ORIGIN", "").rstrip("/")
+    origin = os.environ.get("SITE_ORIGIN", "").rstrip("/")
     url = urlsplit(origin)
     local = url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1") and not os.getenv("CI")
     if (not url.hostname or (url.scheme != "https" and not local) or url.username is not None
             or url.path or url.query or url.fragment):
-        raise SystemExit("Set SIGNAL_ORIGIN to the canonical HTTPS origin without a path or credentials.")
+        raise SystemExit("Set SITE_ORIGIN to the canonical HTTPS origin without a path or credentials.")
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which("chromium"))
         monitor(browser, origin)

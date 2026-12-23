@@ -5,9 +5,9 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
-const base = mkdtempSync(join(tmpdir(), "signal-test-"));
+const base = mkdtempSync(join(tmpdir(), "yu-test-"));
 after(() => rmSync(base, { recursive: true, force: true }));
-const routes = ["/", "/finding-font/", "/tedx-colombo-2025/"];
+const routes = ["/", "/finding-font/", "/tedx-colombo-2025/", "/design/"];
 const origin = "https://yushanweb.dev";
 
 function build(folder: string, url = "") {
@@ -49,6 +49,18 @@ test("the first article paint includes the complete inline cover", () => {
     assert.match(article, /<link rel="expect" href="#headline" blocking="render">/);
     const cover = article.indexOf('class="front ');
     assert.ok(cover > 0 && article.indexOf('id="headline"') > cover);
+  }
+});
+
+test("the design system is indexable and has a home button without a site footer link", () => {
+  const guide = read(site, "/design/");
+  assert.doesNotMatch(guide, /noindex|data-reading/);
+  assert.match(guide, /class="yu-back" href="\.\.\/" aria-label="Back to home"/);
+  assert.match(guide, /css\/design\.css/);
+  assert.match(guide, /modules\/design\.js/);
+  for (const page of [home, font, tedx]) {
+    assert.doesNotMatch(page, /design\.(css|js)|tokens\.json|noindex/);
+    assert.doesNotMatch(page, /href="(?:\.\.\/)?design\/"/);
   }
 });
 
@@ -124,6 +136,19 @@ const files = (root: string) =>
     .filter((entry) => entry.isFile())
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
     .sort();
+
+test("every generated page includes the shared YU navigation, theme and styles", () => {
+  for (const path of files(site).filter((file) => file.endsWith(".html"))) {
+    const page = readFileSync(join(site, path), "utf8");
+    const hint = path + " should use layout() from src/layouts/base.ts";
+    const headers = page.match(/<header class="yu-nav">[\s\S]*?<\/header>/g) ?? [];
+    assert.equal(headers.length, 1, hint);
+    assert.match(headers[0], /<ui-toggle\b[^>]*>\s*<button\b[^>]*class="yu-orb"/, hint);
+    assert.match(page, /href="[^"]*css\/site\.css"/, hint);
+    assert.match(page, /href="[^"]*css\/floating-yu\.css"/, hint);
+    assert.match(page, /src="[^"]*modules\/theme\.js"/, hint);
+  }
+});
 
 test("two clean builds emit the same files and bytes", () => {
   const rebuilt = build("repeat");

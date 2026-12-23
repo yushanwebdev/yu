@@ -1,7 +1,7 @@
 /* A working five-axis specimen. */
 .specimen{background:radial-gradient(ellipse 75% 110% at 97% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent),color-mix(in srgb,var(--ink) 4%,var(--paper));border:1px solid var(--hair);border-radius:17px;padding:6px clamp(16px,3vw,32px) 4px;margin:36px auto}
 .spec-top,.specimen summary,.photo-caption{display:flex;align-items:center;justify-content:space-between}
-.specimen button,.specimen summary{font:500 16px var(--yf-action-family),sans-serif}
+.specimen button,.specimen summary{font:500 16px var(--yu-action-family),sans-serif}
 .specimen .reset{font-size:14px;margin-right:-8px;padding:0 8px;border-radius:8px;gap:6px}
 .reset .ico{width:16px}
 .stage-type{display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:3%;align-items:center}

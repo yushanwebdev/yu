@@ -9,7 +9,7 @@ from shutil import which
 
 CLI = Path(__file__).parent / "node_modules/lighthouse/cli/index.js"
 REPORTS = Path("test-results/lighthouse")
-ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/")
+ROUTES = ("/", "/finding-font/", "/tedx-colombo-2025/", "/design/")
 VISITS = 5
 TBT_BUDGET = 50
 PROFILES = ("mobile", "desktop")

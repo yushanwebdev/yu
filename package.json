@@ -1,5 +1,5 @@
 {
-  "name": "yushanweb-signal",
+  "name": "yu",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,10 +10,14 @@
   },
   "scripts": {
     "dev": "node vendor/yuweb/src/cli.ts dev",
+    "brand:check": "node tools/check-brand.ts",
+    "rebuild:sdk": "sh tools/rebuild-sdk.sh",
+    "rebuild:intro": "python3 tools/rebuild-intro.py",
     "build": "node tools/build.ts",
     "serve": "node vendor/yuweb/src/cli.ts serve",
     "test": "npm run test:unit && npm run test:architecture",
     "test:unit": "node --test tests/*.test.ts tests/tools/*.test.ts src/features/*/*.test.ts",
+    "test:design": "node --test tests/design-system.test.ts tests/site.test.ts",
     "test:architecture": "node --test tests/checks/architecture.test.ts",
     "test:budgets": "node --test tests/checks/budgets.test.ts",
     "lint": "oxlint --deny-warnings .",

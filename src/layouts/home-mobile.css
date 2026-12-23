@@ -1,15 +1,15 @@
 @media(max-width:740px){
  .field{height:clamp(288px,41svh,360px)}
  .field:after{background-size:26px 26px}
- .intro-copy{display:block;padding-top:12px}
+ .intro-copy{display:block;padding-top:var(--yu-space-3)}
  .hero h1{font-size:clamp(30px,9vw,38px);margin-bottom:0}
  .identity .place{margin-top:12px}
  .place{font-size:13px}
- .profile{margin-top:24px}
+ .profile{margin-top:var(--yu-space-5)}
  .profile blockquote{font-size:17px;margin-top:16px}
- .hero p{font-size:16px}
- main.bound{--section-gap:var(--yf-space-8)}
- .block h2,.split h2{margin-bottom:8px}
+ .hero p{font-size:var(--intro-size)}
+ main.bound{--section-gap:var(--section-compact)}
+ .block h2,.split h2{margin-bottom:var(--yu-space-2)}
  .flow .captions button{background:transparent}
  .flow .position{display:none}
  .career .role-detail h2{font-size:24px}

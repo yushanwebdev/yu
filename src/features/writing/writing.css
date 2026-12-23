@@ -3,7 +3,7 @@
 #writing .cover{container-type:inline-size;aspect-ratio:1.55;border-radius:9px}
 #writing .cover:has(.glyph){background:radial-gradient(ellipse at 38% 40%,#302d28,var(--print) 75%)}
 #writing .glyph b{font:585 42cqw/1 Recursive,sans-serif;letter-spacing:-.075em;transform:translate(-5%,-3%) rotate(-9deg);
- font-variation-settings:"CASL" .6,"slnt" -10,"CRSV" 1;color:#eb500e;
+ font-variation-settings:"CASL" .6,"slnt" -10,"CRSV" 1;color:var(--accent);
  text-shadow:0 .5cqw var(--print),0 1cqw var(--stock),0 1.5cqw var(--print),0 2cqw var(--stock),0 2.5cqw var(--print),0 3cqw var(--stock)}
 #writing .collab{background:var(--stock)}
 #writing a.piece{text-decoration:none}
@@ -39,7 +39,6 @@
 
 /* Orbit the cards far enough apart to clear each other when depth changes.
    Counter-rotate the artwork so it stays facing the reader. */
-.flow{--slide:420ms cubic-bezier(.32,.06,.22,1)}
 .covers{
  --offset:61.875%;--tilt:31deg;--radius:17.6cqi;
  height:max(190px,41cqi);position:relative;transform-style:preserve-3d;pointer-events:none;
@@ -67,8 +66,8 @@
 .covers .cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;outline:1px solid #fffcf51f;outline-offset:-1px}
 .covers [data-pos="-1"] .glyph{transform:translateX(-18%)}
 .covers [data-pos="1"] .glyph{transform:translateX(18%)}
-.flow .captions{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px;padding-top:6px}
-.flow .captions button{border-radius:50%;background:var(--panel);min-height:44px;width:44px}
+.flow .captions{display:grid;grid-template-columns:var(--control-size) minmax(0,1fr) var(--control-size);align-items:center;gap:14px;padding-top:6px}
+.flow .captions button{border-radius:50%;background:var(--panel);min-height:var(--control-size);width:var(--control-size)}
 .flow .captions button:hover{color:var(--accent)}
 .flow .stories{min-height:84px;display:grid}
 .flow article{align-self:center}
@@ -82,6 +81,6 @@
 }
 @container (max-width:350px){.flow .stories{min-height:104px}}
 @media(prefers-reduced-motion:no-preference){
- .covers button,.covers .glyph{transition:transform var(--slide);will-change:transform}
- .flow .position:after{transition:transform var(--slide)}
+ .covers button,.covers .glyph{transition:transform var(--cover-slide);will-change:transform}
+ .flow .position:after{transition:transform var(--cover-slide)}
 }

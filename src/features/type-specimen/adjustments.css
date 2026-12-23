@@ -1,4 +1,4 @@
-.yu-adjust{--sz:18px;--d:292px;--canvas:var(--yf-canvas);--ink:var(--yf-ink);--accent:var(--yf-accent);--onAccent:var(--yf-onAccent);--turn:var(--yf-turn);--ease:var(--yf-ease);color:var(--ink);font-family:Recursive,Arial,sans-serif;container-type:inline-size}
+.yu-adjust{--sz:18px;--d:292px;--canvas:var(--yu-canvas);--ink:var(--yu-ink);--accent:var(--yu-accent);--onAccent:var(--yu-onAccent);--turn:var(--yu-turn);--ease:var(--yu-ease);color:var(--ink);font-family:Recursive,Arial,sans-serif;container-type:inline-size}
 .yu-adjust *{box-sizing:border-box}
 .yu-adjust .dial{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:50%}
 .yu-adjust .dial svg{width:100%;position:absolute;inset:0}
