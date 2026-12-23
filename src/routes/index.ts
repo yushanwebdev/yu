@@ -1,5 +1,6 @@
 import { html, page } from "#yuweb";
 import { titleDial } from "../features/career/index.ts";
+import { certifications } from "../features/certifications/index.ts";
 import { hero } from "../features/hero/index.ts";
 import { fragment } from "../content/collection.ts";
 import { layout } from "../layouts/base.ts";
@@ -16,6 +17,7 @@ export default page({
         <main class="bound">
           ${await writing(ctx)}
           ${titleDial(ctx)}
+          ${certifications(ctx)}
         </main>`,
       await hero(),
     );

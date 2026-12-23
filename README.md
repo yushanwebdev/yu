@@ -144,7 +144,7 @@ Routes and layouts compose independent features. Keep UI behaviour with the feat
 | --- | --- |
 | `src/routes/` | Homepage and article entry points, route parameters and page modules |
 | `src/layouts/` | Shared document shell, article compositions and browser startup |
-| `src/features/` | `hero` (wave and clock), `writing` (Cover Flow), `career` (title dial), `navigation` (YU capsule), `reader` (progress and next story), `type-specimen` and `photo-viewer` (TEDx photos) |
+| `src/features/` | `hero` (wave and clock), `writing` (Cover Flow), `career` (title dial), `certifications` (provider index and certificate viewer), `navigation` (YU capsule), `reader` (progress and next story), `type-specimen` and `photo-viewer` (TEDx photos) |
 | `src/content/articles/<slug>/` | Article HTML, validated metadata, artwork and article-specific data |
 | `src/shared/` | Design tokens, base styles, shared animation, UI primitives and DOM helpers |
 | `art/` and `static/` | Inline brand assets and publicly served images, fonts and SDK files |
@@ -154,6 +154,7 @@ Routes and layouts compose independent features. Keep UI behaviour with the feat
 - Export build-time markup from `index.ts`. Expose browser behaviour through top-level `*.client.ts` files. Keep private browser helpers in `internal/`. Colocate styles and `*.test.ts` tests with the feature.
 - Features may import their own implementation, shared code and content. Compose multiple features in a route or layout. Shared code stays independent of features and content. The [architecture tests](tests/checks/architecture.test.ts) check these rules.
 - Use relative `.client.js` imports in browser modules and `.ts` imports in build code. Give browser modules unique basenames. [Asset staging](tools/assets.ts) links them into yuweb’s flat module directory and combines CSS in explicit cascade order. Register new styles in the relevant sheet there.
+- Add courses newest first in `src/features/certifications/courses.ts`. Store each public certificate as `static/assets/certifications/<id>.webp` and its provider logo in the adjacent `providers/` directory. The index links directly to each image, so it also works without scripts.
 - Edit homepage copy in `src/content/intro.html` and job history in `src/features/career/employers.ts`. Use `ctx.href` for internal links. Keep untrusted input out of HTML and SVG fragments.
 - The [collection](src/content/collection.ts) discovers local articles by `index.html`, validates `metadata.json` and sorts by `order`. Expo has metadata only and links offsite. A new article design needs a matching template in `src/layouts/article.ts`, a cover and a schema update.
 

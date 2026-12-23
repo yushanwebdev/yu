@@ -258,6 +258,49 @@ def check_cover_flow(browser, origin):
     page.close()
 
 
+def check_certifications(browser, origin):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True,
+                            is_mobile=True, reduced_motion="reduce")
+    downloads = []
+    page.on("request", lambda r: downloads.append(r.url) if "/certifications/" in r.url
+            and r.url.endswith(".webp") else None)
+    page.goto(origin + "/")
+    section = page.get_by_role("region", name="Certifications")
+    rows = section.locator(".cert-row")
+    section.scroll_into_view_if_needed()
+    expect(section.get_by_role("link")).to_have_count(3)
+    expect(rows.first).to_contain_text("Oct 2026")
+    assert not downloads
+    rows.first.press("ArrowRight")
+    expect(rows.nth(3)).to_be_focused()
+    rows.nth(3).press("Enter")
+    expect(section.get_by_role("heading")).to_have_text("Webflow 101")
+    image = section.locator(".cert-paper img")
+    image.evaluate("i => i.decode()")
+    assert downloads == [rows.nth(3).evaluate("row => row.href")]
+    section.get_by_role("button", name="Magnify certificate").tap()
+    zoom = section.get_by_role("button", name="Zoom certificate")
+    expect(zoom).to_have_attribute("aria-pressed", "true")
+    page.keyboard.press("Escape")
+    expect(zoom).to_have_attribute("aria-pressed", "false")
+    section.get_by_role("button", name="Previous certificate", exact=True).tap()
+    expect(section.get_by_role("heading")).to_have_text("Web Performance Fundamentals v2")
+    page.keyboard.press("Escape")
+    expect(rows.nth(2)).to_be_focused()
+    # A horizontal swipe must page without also following the touched link.
+    box = rows.first.bounding_box()
+    session = page.context.new_cdp_session(page)
+    for action, offset in [("touchStart", 220), ("touchMove", 130), ("touchEnd", 0)]:
+        points = [{"x": box["x"] + offset, "y": box["y"] + 32}] if offset else []
+        session.send("Input.dispatchTouchEvent", {"type": action, "touchPoints": points})
+    expect(rows.nth(3)).to_be_visible()
+    expect(section.get_by_role("link")).to_have_count(3)
+    for _ in range(4):
+        section.get_by_role("button", name="Next certifications").tap()
+    expect(rows.first).to_be_visible()
+    page.close()
+
+
 def check_title_dial(page):
     dial = page.get_by_role("region", name="Career")
     dial.scroll_into_view_if_needed()
@@ -321,15 +364,17 @@ def check(browser, origin, js):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route, width)
             if route == "/":
                 gaps = page.evaluate("""() => {
-                    const boxes = ['.hero', '#writing', '.career', 'footer.bound']
+                    const boxes = ['.hero', '#writing', '.career', '#certifications', 'footer.bound']
                         .map(selector => document.querySelector(selector).getBoundingClientRect());
                     return boxes.slice(1).map((box, i) => Math.round(box.top - boxes[i].bottom));
                 }""")
-                assert gaps == [64 if width <= 740 else 96] * 3, (width, gaps)
+                assert gaps == [64 if width <= 740 else 96] * 4, (width, gaps)
         if not js:
             if route == "/":
                 expect(find("#writing a.piece:visible")).to_have_count(3)
                 expect(find(".motion")).to_be_hidden()
+                expect(find("#certifications a:visible")).to_have_count(15)
+                expect(find(".cert-pager")).to_be_hidden()
             elif route == "/finding-font/":
                 expect(find(".type-comparison")).to_be_visible()
             else:
@@ -495,6 +540,7 @@ if __name__ == "__main__":
             check_mobile_return(browser, origin)
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
+            check_certifications(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()
