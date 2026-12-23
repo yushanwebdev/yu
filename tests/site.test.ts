@@ -52,8 +52,18 @@ test("the first article paint includes the complete inline cover", () => {
   }
 });
 
+test("only the unlisted design reference loads the guide assets", () => {
+  const guide = read(site, "/design/");
+  assert.match(guide, /name="robots" content="noindex"/);
+  assert.match(guide, /css\/design\.css/);
+  assert.match(guide, /modules\/design\.js/);
+  for (const page of [home, font, tedx]) {
+    assert.doesNotMatch(page, /design\.(css|js)|tokens\.json|noindex/);
+  }
+});
+
 test("every local asset, link and fragment resolves", () => {
-  for (const route of routes) {
+  for (const route of [...routes, "/design/"]) {
     const page = read(site, route);
     for (const [, ref] of page.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       const dest = new URL(ref, origin + route);

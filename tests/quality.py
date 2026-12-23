@@ -169,7 +169,9 @@ def check_article_fade(page, route):
 
 def audit(browser, origin, check, update):
     errors = []
-    for route in ROUTES:
+    routes = ROUTES if check == "visual" else (*ROUTES, "/design/")
+    for route in routes:
+        visual = check != "accessibility" and route in ROUTES
         page = browser.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 960})
         page.clock.set_fixed_time(datetime(2026, 1, 1, 7, 4, 30, tzinfo=timezone.utc))
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -177,7 +179,7 @@ def audit(browser, origin, check, update):
         control = page.get_by_role("button", name="Dark mode", exact=True)
         expect(control).to_be_visible()
         page.wait_for_selector({"/": ".wave-ready", "/finding-font/": ".type-ready",
-                                "/tedx-colombo-2025/": ".reading-ready"}[route])
+                                "/design/": "#writing.flow", "/tedx-colombo-2025/": ".reading-ready"}[route])
         if check != "visual":
             page.add_script_tag(path="node_modules/axe-core/axe.min.js")
         for width, height in [(1440, 960), (390, 844)]:
@@ -198,12 +200,12 @@ def audit(browser, origin, check, update):
                   }));
                   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 }""")
-                if check != "accessibility":
+                if visual:
                     errors.extend(compare(page, name, update))
                 if check != "visual":
                     errors.extend(f"{name}: {issue}" for issue in page.evaluate(AUDIT))
                 print("Audited", name, flush=True)
-            if check != "accessibility":
+            if visual:
                 if route == "/":
                     check_cover_reveal(page)
                 else:

@@ -301,6 +301,43 @@ def check_certifications(browser, origin):
     page.close()
 
 
+def check_design_system(browser, origin):
+    def luminance(value):
+        rgb = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in rgb]
+        return .2126 * r + .7152 * g + .0722 * b
+
+    page = browser.new_page(viewport={"width": 320, "height": 760}, color_scheme="light",
+                            reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
+    page.goto(origin + "/design/")
+    find = page.locator
+    for paper in ("#F8F7F3", "#0E0E0E"):
+        expect(find('.swatch:has([data-colour="paper"]) code')).to_have_text(paper)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for role in ("ink", "muted", "selection-text", "interactive-text"):
+            value = find(f'.swatch:has([data-colour="{role}"]) code').inner_text()
+            low, high = sorted((luminance(paper), luminance(value)))
+            assert (high + .05) / (low + .05) >= 4.5, (role, paper, value)
+        find(".yu-orb").click()
+    find('.swatch button:has([data-colour="accent"])').click()
+    expect(find(".guide-note")).to_have_text("Copied var(--accent)")
+    assert page.evaluate("navigator.clipboard.readText()") == "var(--accent)"
+    assert find(".type-line").evaluate_all("""rows => rows.every(row => {
+      const style = getComputedStyle(row.querySelector('span'));
+      return row.querySelector('code').textContent.endsWith(style.fontWeight);
+    })""")
+    find(".captions .next").click()
+    expect(find('.covers [aria-pressed=true]')).to_have_accessible_name("TEDx Colombo 2025")
+    find(".cert-row").first.press("Enter")
+    expect(find(".cert-paper")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 1440, "height": 960})
+    check_title_dial(page)
+    page.emulate_media(reduced_motion="no-preference")
+    expect(find(".covers button").first).to_have_css("transition-duration", "0.42s")
+    page.close()
+
+
 def check_title_dial(page):
     dial = page.get_by_role("region", name="Career")
     dial.scroll_into_view_if_needed()
@@ -541,6 +578,7 @@ if __name__ == "__main__":
             check_colombo_clock(browser, origin)
             check_cover_flow(browser, origin)
             check_certifications(browser, origin)
+            check_design_system(browser, origin)
             for js in (True, False):
                 check(browser, origin, js)
             browser.close()

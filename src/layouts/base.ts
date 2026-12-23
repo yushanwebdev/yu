@@ -6,7 +6,8 @@ import { introFont } from "../features/hero/index.ts";
 import { navigation } from "../features/navigation/index.ts";
 
 export async function layout(ctx: PageContext, title: string, description: string, body: Html, intro?: Html) {
-  const reading = ctx.route !== "/";
+  const reference = ctx.route === "/design/";
+  const reading = ctx.route !== "/" && !reference;
   const icons = await fragment("art/icons.svg");
   const theatre = ctx.route === "/tedx-colombo-2025/";
   const sheets = [
@@ -15,6 +16,7 @@ export async function layout(ctx: PageContext, title: string, description: strin
     "style",
     "floating-yu",
     reading ? "reader" : "home",
+    ...(reference ? ["design"] : []),
     ...(theatre ? ["cinema"] : []),
   ];
   const footer = html`<footer class="bound">
@@ -106,14 +108,14 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
 <meta name="author" content="Yushan Fernando">
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
-${reading ? null : await introFont()}
+${reference ? html`<meta name="robots" content="noindex">` : reading ? null : await introFont()}
 ${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
 <script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}
 ${ctx.assets}
 </head>
 <body id="top"${attrs({ "data-reading": reading })}>
-<a class="skip" href="${reading ? "#article" : "#writing"}">${reading ? "Skip to article" : "Skip to writing"}</a>
+<a class="skip" href="${reference ? "#guide" : reading ? "#article" : "#writing"}">${reference ? "Skip to design system" : reading ? "Skip to article" : "Skip to writing"}</a>
 ${icons}
 ${await navigation(ctx, reading)}
 ${reading ? html`<span class="progress" aria-hidden="true"></span>` : null}

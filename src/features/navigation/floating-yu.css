@@ -1,9 +1,9 @@
 /* The YU circle and article capsule share a single polished surface. */
 .yu-nav{
- --size:60px;--extra:50px;--bounce:cubic-bezier(.21,1.22,.31,1);
- --accent:light-dark(#ec4e06,#ff6423);
+ --size:60px;--extra:50px;
+ --accent:var(--mark-accent);
  position:fixed;z-index:5;left:50%;top:max(21px,env(safe-area-inset-top));transform:translateX(-50%);
- width:var(--size);height:var(--size);color:light-dark(#160f0a,#fff8ef);
+ width:var(--size);height:var(--size);color:var(--mark-ink);
  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
 }
 [data-reading] .yu-nav{width:calc(var(--size) + var(--extra))}
@@ -57,8 +57,8 @@ span.yu-back{opacity:0;pointer-events:none}
 }
 @media(prefers-reduced-motion:no-preference){
  /* The initial HTML owns the shape. Upgrading ui-toggle only enables input. */
- [data-yu-arrival=expand] .yu-nav{animation:yu-expand .48s var(--yf-ease)}
- [data-yu-arrival=collapse] .yu-nav{animation:yu-collapse .48s var(--yf-ease)}
+ [data-yu-arrival=expand] .yu-nav{animation:yu-expand var(--nav-resize)}
+ [data-yu-arrival=collapse] .yu-nav{animation:yu-collapse var(--nav-resize)}
  [data-yu-arrival=expand] .yu-back{animation:yu-unfold .26s .095s ease-out backwards}
  [data-yu-arrival=collapse] .yu-back{animation:yu-unfold .115s ease-in reverse}
  @keyframes yu-expand{from{width:var(--size)}}
@@ -67,9 +67,9 @@ span.yu-back{opacity:0;pointer-events:none}
   from{opacity:0;transform:translateX(10px) scale(.78)}
   to{opacity:1;transform:none}
  }
- .yu-carrier{transition:transform .32s var(--bounce),box-shadow .28s ease}
- .yu-nav :is(a,button):before{transition:opacity .16s,transform .24s var(--yf-ease)}
- .yu-nav svg{transition:transform .26s var(--bounce)}
+ .yu-carrier{transition:transform .32s var(--nav-spring),box-shadow .28s ease}
+ .yu-nav :is(a,button):before{transition:opacity var(--yf-tap),transform .24s var(--yf-ease)}
+ .yu-nav svg{transition:transform .26s var(--nav-spring)}
  .yu-nav :active>svg,.yu-orb:active svg{transform:scale(.9);transition-duration:80ms}
  .yu-carrier:has(:is(a,button):active){transform:scale(.965);box-shadow:0 2px 7px #28090055;transition-duration:90ms}
  @media(hover:hover){
@@ -92,7 +92,7 @@ span.yu-back{opacity:0;pointer-events:none}
  .yu-reveal::view-transition-group(writing-progress),.yu-reveal::view-transition-new(writing-progress),
  .yu-reveal::view-transition-old(root),.yu-reveal::view-transition-new(root),
  .yu-reveal::view-transition-group(yu-button){animation:none;mix-blend-mode:normal}
- .yu-reveal::view-transition-new(root){animation:yu-reveal 510ms cubic-bezier(.35,.02,.18,1)}
+ .yu-reveal::view-transition-new(root){animation:yu-reveal var(--theme-reveal)}
  /* Clear the opaque part of article covers earlier, then ease out over the text. */
  .yu-reveal:has(body[data-reading])::view-transition-new(root){animation-timing-function:cubic-bezier(.25,.18,.31,1)}
  .yu-reveal::view-transition-old(yu-button),.yu-reveal::view-transition-new(yu-button){animation-duration:200ms}

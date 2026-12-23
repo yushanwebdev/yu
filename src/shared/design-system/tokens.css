@@ -5,59 +5,48 @@
 @font-face{font-family:"Recursive Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:115%}
 @font-face{font-family:"Chakra Fallback";src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:96.5%;font-weight:600}
 
-/* YU design tokens */
-:root {
-  --yf-family: Recursive;
-  --yf-space-1: 4px;
-  --yf-space-2: 8px;
-  --yf-space-3: 12px;
-  --yf-space-4: 16px;
-  --yf-space-5: 24px;
-  --yf-space-6: 32px;
-  --yf-space-7: 48px;
-  --yf-space-8: 64px;
-  --yf-space-9: 96px;
-  --yf-tap: 160ms;
-  --yf-turn: 540ms;
-  --yf-intro: 6000ms;
-  --yf-ease: cubic-bezier(.22,.8,.2,1);
-  --yf-display-family: Chakra Petch;
-  --yf-display-size: 128px;
-  --yf-display-weight: 600;
-  --yf-display-leading: 1.1;
-  --yf-display-tracking: 0em;
-  --yf-title-family: Chakra Petch;
-  --yf-title-size: 42px;
-  --yf-title-weight: 500;
-  --yf-title-leading: 1.16;
-  --yf-title-tracking: 0em;
-  --yf-action-family: Chakra Petch;
-  --yf-action-size: 16px;
-  --yf-action-weight: 500;
-  --yf-action-leading: 1.4;
-  --yf-action-tracking: 0em;
-  --yf-body-family: Recursive;
-  --yf-body-size: 18px;
-  --yf-body-weight: 400;
-  --yf-body-leading: 1.6;
-  --yf-body-tracking: 0em;
-  --yf-label-family: Recursive;
-  --yf-label-size: 12px;
-  --yf-label-weight: 400;
-  --yf-label-leading: 1.4;
-  --yf-label-tracking: 0.055em;
+/* Signal roles. The build supplies the --yf-* foundations from tokens.json. */
+:root{
+ color-scheme:light dark;
+ --paper:light-dark(#f8f7f3,#0e0e0e);--ink:light-dark(#000,#f6ede2);
+ --accent:var(--yf-accent);
+ --soft:color-mix(in srgb,var(--ink) 76%,var(--paper));
+ --muted:color-mix(in srgb,var(--ink) 72%,var(--paper));
+ --prose:color-mix(in srgb,var(--ink) 85%,var(--paper));
+ --line:color-mix(in srgb,var(--ink) 20%,transparent);
+ --hair:color-mix(in srgb,var(--ink) 15%,transparent);
+ --panel:color-mix(in srgb,var(--paper) 95%,var(--ink));
+ --hover:color-mix(in srgb,var(--ink) 8%,var(--paper));
+ --dock:color-mix(in srgb,var(--paper) 78%,transparent);
+ --mix:light-dark(color-mix(in srgb,var(--yf-canvas) 70%,var(--paper)),#292927);
+ --hot:#e24309;--mid:#a3300d;--grid:rgba(255,195,139,.14);
+ --print:#1a1917;--stock:#eee6dc;
+
+ /* Different optical surfaces and text contrast require different oranges. */
+ --mark-ink:light-dark(#160f0a,#fff8ef);
+ --mark-accent:light-dark(#ec4e06,#ff6423);
+ --selection-mark:light-dark(var(--accent),#ff672a);
+ --selection-text:light-dark(#a73b09,#ff8956);
+ --interactive-text:light-dark(#b13508,#ff8146);
+
+ --page-width:88%;--column:780px;--measure:680px;
+ --section-wide:var(--yf-space-9);--section-compact:var(--yf-space-8);
+ --control-size:44px;--focus-ring:2px solid var(--yf-focus);
+ --intro-size:16px;--hero-size:clamp(34px,4.5vw,40px);
+ --headline-size:clamp(44px,5.1vw,68px);--subhead-size:clamp(26px,2.35vw,32px);
+ --reading-leading:1.75;
+
+ --step:var(--yf-tap) var(--yf-ease);
+ --theme-crossfade:290ms var(--yf-ease);
+ --theme-reveal:510ms cubic-bezier(.35,.02,.18,1);
+ --nav-spring:cubic-bezier(.21,1.22,.31,1);
+ --nav-resize:480ms var(--yf-ease);
+ --cover-slide:420ms cubic-bezier(.32,.06,.22,1);
+ --page-turn:420ms;--page-ease:cubic-bezier(.22,.74,.22,1);
+ --page-blend:320ms;--page-exit:240ms;--page-enter:360ms;
+ --tab-slide:380ms var(--yf-ease);--role-change:320ms var(--yf-ease);
+ --index-slide:420ms var(--yf-ease);--index-enter:300ms var(--yf-ease);
+ --image-zoom:250ms var(--yf-ease);
 }
-:root {
-  color-scheme: light dark;
-  --yf-canvas: light-dark(#CFC5BF, #000000);
-  --yf-surface: light-dark(#D5C6B9, #000000);
-  --yf-ink: light-dark(#000000, #D5C6B9);
-  --yf-secondary: light-dark(#44423E, #CFC5BF);
-  --yf-accent: #EB500E;
-  --yf-link: light-dark(#000000, #EB500E);
-  --yf-onAccent: #000000;
-  --yf-focus: var(--yf-ink);
-  --yf-surfaceLink: var(--yf-link);
-}
-:root[data-theme="graphite-light"] { color-scheme: light }
-:root[data-theme="graphite-dark"] { color-scheme: dark }
+:root[data-theme="graphite-light"]{color-scheme:light}
+:root[data-theme="graphite-dark"]{color-scheme:dark}

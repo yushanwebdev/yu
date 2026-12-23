@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parseSync, Visitor } from "oxc-parser";
 import { minifySync } from "oxc-minify";
 import { transformSync } from "oxc-transform";
+import { foundations } from "./brand.ts";
 
 // Preserve the existing cascade and public URLs without runtime CSS imports.
 const sheets = {
@@ -11,6 +12,7 @@ const sheets = {
   style: ["layouts/base", "shared/animation/transitions"],
   finish: ["shared/design-system/finish"],
   "floating-yu": ["features/navigation/floating-yu"],
+  design: ["layouts/design"],
   home: [
     "features/hero/hero",
     "layouts/home",
@@ -93,7 +95,7 @@ export function stageAssets(optimize: boolean) {
   mkdirSync(join(assets, "css"), { recursive: true });
   for (const [name, parts] of Object.entries(sheets)) {
     const css = parts.map((part) => readFileSync(join(root, "src", part + ".css"), "utf8")).join("");
-    writeFileSync(join(assets, "css", name + ".css"), css);
+    writeFileSync(join(assets, "css", name + ".css"), name === "site" ? foundations() + css : css);
   }
   const modules = join(stage, "modules");
   mkdirSync(modules);

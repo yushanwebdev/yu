@@ -4,9 +4,10 @@ Personal site built with [yuweb](https://github.com/yushanwebdev/yuweb). Each pa
 
 | Path | Content |
 | --- | --- |
-| `/` | Signal wave, Sri Lanka clock, writing and the career title dial |
+| `/` | Signal wave, Sri Lanka clock, writing, certifications and the career title dial |
 | `/finding-font/` | Essay about Recursive, geometric illustrations and an editable type specimen |
 | `/tedx-colombo-2025/` | Director’s Cut edition with seven talks, photos and cinema illustrations |
+| `/design/` | [YU design system](DESIGN.md) with live swatches, typography, spacing and interactive components |
 
 The Expo post opens directly in a new tab. The other essays open in the current tab. Writing opens with Finding Font. Swipe the covers, use the chevrons or arrow keys, or select a side cover to bring it forward. The centered cover and title open the article. Without JavaScript all three articles remain visible as links. Graphite Light and Graphite Dark follow the device appearance by default, even without JavaScript. Tap YU to switch themes. The 60px circle expands into a 110px capsule on both articles. The chevron is a link back to Writing and works without JavaScript. YU remains a separate UI SDK toggle. Both controls request a short pulse on supported devices. Reduced motion skips the capsule animation and circular theme reveal. A manual selection overrides the device setting across pages, tabs and visits while local storage is available. Reduced motion also disables initial parallax and starts the wave paused.
 
@@ -60,8 +61,8 @@ For the browser checks, install Python 3, Playwright and Pillow (`python3 -m pip
 
 - `npm run check` verifies the [feature boundaries](#editing) and keeps browser and build-time imports separate. It checks static imports, re-exports and literal dynamic imports.
 - The [size budgets](tests/checks/budgets.test.ts) estimate transfer size with gzip for text and raw bytes for binary assets. Limits in KiB are 28 per HTML page, 160 for all scripts, 24 for styles, 1120 for fonts, 1400 for images and 2800 for the entire build. Review the measured sizes before raising a limit.
-- Run `python3 tests/quality.py` after building. axe-core checks 12 page, viewport and theme combinations against WCAG A/AA rules through 2.2. Automated checks still need manual keyboard and screen reader review.
-- Twelve [visual references](tests/visual) cover every page in both Graphite themes at desktop and mobile widths, including the circle on the homepage and the expanded capsule on both articles. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
+- Run `python3 tests/quality.py` after building. axe-core checks 16 page, viewport and theme combinations against WCAG A/AA rules through 2.2. Automated checks still need manual keyboard and screen reader review.
+- Twelve [visual references](tests/visual) cover the homepage and both articles in both Graphite themes at desktop and mobile widths, including the circle on the homepage and the expanded capsule on both articles. The clock is fixed, motion is reduced and thumbnails are compared after fonts and images load. A size change or more than 0.5% of pixels changing by over 32 in any RGB channel fails. See `test-results/visual/` or the CI artifact. For intentional design changes run `python3 tests/quality.py --update`, inspect the images and commit only the expected differences.
 
 ### Pull request checks
 
@@ -142,7 +143,7 @@ Routes and layouts compose independent features. Keep UI behaviour with the feat
 
 | Location | Responsibility |
 | --- | --- |
-| `src/routes/` | Homepage and article entry points, route parameters and page modules |
+| `src/routes/` | Homepage, design reference and article entry points, route parameters and page modules |
 | `src/layouts/` | Shared document shell, article compositions and browser startup |
 | `src/features/` | `hero` (wave and clock), `writing` (Cover Flow), `career` (title dial), `certifications` (provider index and certificate viewer), `navigation` (YU capsule), `reader` (progress and next story), `type-specimen` and `photo-viewer` (TEDx photos) |
 | `src/content/articles/<slug>/` | Article HTML, validated metadata, artwork and article-specific data |

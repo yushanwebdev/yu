@@ -29,6 +29,9 @@ function allowed(file: string, specifier: string) {
   if (root !== "src" || target.endsWith(".test.ts")) {
     return false;
   }
+  if (target === "src/shared/design-system/tokens.json") {
+    return file === "src/routes/design.ts";
+  }
   if (browser ? !target.endsWith(".client.js") : !target.endsWith(".ts") || target.endsWith(".client.ts")) {
     return false;
   }
@@ -133,6 +136,7 @@ test("private feature files stay private even through normalized paths", () => {
     ["src/layouts/base.ts", "../routes/index.ts"],
     ["src/routes/index.ts", "../../vendor/yuweb/src/html.ts"],
     ["src/layouts/home.client.ts", "../content/collection.js"],
+    ["src/layouts/design.client.ts", "../shared/design-system/tokens.json"],
     ["src/layouts/base.ts", "../features/hero/clock.client.ts"],
   ];
   for (const [file, specifier] of bad) {
