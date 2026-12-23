@@ -56,12 +56,33 @@ test("the design system is indexable and has a home button without a site footer
   const guide = read(site, "/design/");
   assert.doesNotMatch(guide, /noindex|data-reading/);
   assert.match(guide, /class="yu-back" href="\.\.\/" aria-label="Back to home"/);
-  assert.match(guide, /css\/design\.css/);
-  assert.match(guide, /modules\/design\.js/);
+  assert.match(guide, /css\/design-[a-f0-9]{12}\.css/);
+  assert.match(guide, /modules\/design-[a-f0-9]{12}\.js/);
   for (const page of [home, font, tedx]) {
-    assert.doesNotMatch(page, /design\.(css|js)|tokens\.json|noindex/);
+    assert.doesNotMatch(page, /design(?:-[a-f0-9]{12})?\.(css|js)|tokens\.json|noindex/);
     assert.doesNotMatch(page, /href="(?:\.\.\/)?design\/"/);
   }
+});
+
+test("the certification viewer and its entry points share one cache revision", () => {
+  const revision = home.match(/css\/home-([a-f0-9]{12})\.css/)?.[1];
+  assert.ok(revision);
+  const script = (name: string) => name + "-" + revision + ".js";
+  const moduleSource = (name: string) => readFileSync(join(site, "assets/modules", script(name)), "utf8");
+  for (const [route, entry] of [
+    ["/", "home"],
+    ["/design/", "design"],
+  ]) {
+    const page = read(site, route);
+    assert.ok(page.includes("css/home-" + revision + ".css"));
+    for (const name of [entry, "certifications", "previews"]) {
+      assert.ok(page.includes("assets/modules/" + script(name)), name);
+    }
+    assert.ok(moduleSource(entry).includes("./" + script("certifications")));
+    assert.equal(page.match(/class="cert-row"/g)?.length, 15);
+    assert.doesNotMatch(page, /webflow/i);
+  }
+  assert.ok(moduleSource("certifications").includes("./" + script("previews")));
 });
 
 test("every local asset, link and fragment resolves", () => {
@@ -87,13 +108,13 @@ test("page enhancements load only where needed", () => {
   assert.doesNotMatch(home, /modules\/reader.js|controls.min.js/);
   for (const article of [font, tedx]) {
     assert.match(article, /modules\/reader.js/);
-    assert.doesNotMatch(article, /modules\/wave.js|modules\/home.js/);
+    assert.doesNotMatch(article, /modules\/wave.js|modules\/home(?:-[a-f0-9]{12})?\.js/);
   }
   assert.match(home, /modules\/wave-raster.js/);
   assert.match(home, /data:font\/woff2;base64,/);
   assert.match(home, /font-family:"Chakra Intro";font-weight:600/);
   for (const article of [font, tedx]) {
-    assert.doesNotMatch(article, /home.css|Recursive Intro|Chakra Intro/);
+    assert.doesNotMatch(article, /home(?:-[a-f0-9]{12})?\.css|Recursive Intro|Chakra Intro/);
   }
   for (const page of [home, font]) {
     assert.match(page, /vendor\/sdk.min.js/);

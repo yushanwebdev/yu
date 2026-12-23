@@ -1,4 +1,5 @@
 import { html, page } from "#yuweb";
+import { assetName } from "../shared/lib/assets.ts";
 import { titleDial } from "../features/career/index.ts";
 import { certifications } from "../features/certifications/index.ts";
 import { hero } from "../features/hero/index.ts";
@@ -7,7 +8,7 @@ import { layout } from "../layouts/base.ts";
 import { writing } from "../features/writing/index.ts";
 
 export default page({
-  modules: ["theme", "home", "wave", "margins"],
+  modules: ["theme", assetName("home"), "wave", "margins"],
   async render(ctx) {
     return layout(
       ctx,

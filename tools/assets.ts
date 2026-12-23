@@ -1,12 +1,14 @@
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSync, Visitor } from "oxc-parser";
 import { minifySync } from "oxc-minify";
 import { transformSync } from "oxc-transform";
+import { assetName, versionAssets } from "../src/shared/lib/assets.ts";
 import { foundations } from "./brand.ts";
 
-// Preserve the existing cascade and public URLs without runtime CSS imports.
+// Preserve the cascade without runtime CSS imports.
 const sheets = {
   site: ["shared/design-system/tokens", "shared/design-system/base"],
   style: ["layouts/base", "shared/animation/transitions"],
@@ -93,10 +95,6 @@ export function stageAssets(optimize: boolean) {
   const assets = join(stage, "static");
   cpSync(join(root, "static"), assets, { recursive: true });
   mkdirSync(join(assets, "css"), { recursive: true });
-  for (const [name, parts] of Object.entries(sheets)) {
-    const css = parts.map((part) => readFileSync(join(root, "src", part + ".css"), "utf8")).join("");
-    writeFileSync(join(assets, "css", name + ".css"), name === "site" ? foundations() + css : css);
-  }
   const modules = join(stage, "modules");
   mkdirSync(modules);
   const names = new Map<string, string>();
@@ -109,6 +107,26 @@ export function stageAssets(optimize: boolean) {
       throw new Error("Duplicate client module name: " + name);
     }
     names.set(join(root, "src", path), name);
+  }
+  // Cloudflare lets browsers reuse CSS and JS for four hours. A new entry
+  // URL is needed too, or it can keep importing the old viewer by name.
+  const viewer = ["home", "design", "certifications", "previews"];
+  const hash = createHash("sha256").update(target).update(String(optimize));
+  for (const [file, name] of [...names].sort(([a], [b]) => a.localeCompare(b))) {
+    if (viewer.includes(name)) {
+      hash.update(name).update(readFileSync(file));
+    }
+  }
+  for (const part of [...sheets.home, ...sheets.design]) {
+    hash.update(readFileSync(join(root, "src", part + ".css")));
+  }
+  versionAssets(viewer, hash.digest("hex").slice(0, 12));
+  for (const [file, name] of names) {
+    names.set(file, assetName(name));
+  }
+  for (const [name, parts] of Object.entries(sheets)) {
+    const css = parts.map((part) => readFileSync(join(root, "src", part + ".css"), "utf8")).join("");
+    writeFileSync(join(assets, "css", assetName(name) + ".css"), name === "site" ? foundations() + css : css);
   }
   for (const [file, name] of names) {
     writeFileSync(join(modules, name + ".ts"), compile(file, names, optimize));

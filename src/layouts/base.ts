@@ -1,4 +1,5 @@
 import { attrs, html } from "#yuweb";
+import { assetName } from "../shared/lib/assets.ts";
 import type { Html, PageContext } from "#yuweb";
 import { fragment } from "../content/collection.ts";
 import { icon } from "../shared/ui/icons.ts";
@@ -119,7 +120,7 @@ ${reading ? html`<link rel="expect" href="#headline" blocking="render">` : null}
 ${ctx.canonical ? html`<link rel="canonical" href="${ctx.canonical}">` : null}
 <link rel="icon" href="${ctx.href("/favicon.svg")}" type="image/svg+xml">
 ${ctx.route === "/" ? await introFont() : null}
-${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + name + ".css")}">`)}
+${sheets.map((name) => html`<link rel="stylesheet" href="${ctx.href("/css/" + assetName(name) + ".css")}">`)}
 <script defer src="${ctx.href(theatre ? "/vendor/dialog-sdk.min.js" : "/vendor/sdk.min.js")}"></script>
 ${ctx.route === "/finding-font/" ? html`<script defer src="${ctx.href("/vendor/controls.min.js")}"></script>` : null}
 ${ctx.assets}

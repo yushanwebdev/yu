@@ -33,7 +33,7 @@ export function certifications(ctx: PageContext) {
         <button type="button" class="cert-close" aria-label="Close certificate">${icon("close")}</button>
       </div>
       <div class="cert-stage">
-        <button type="button" class="cert-paper" aria-pressed="false" aria-label="Magnify certificate" disabled>
+        <button type="button" class="cert-paper" aria-pressed="false" aria-label="Magnify certificate">
           <img alt="" draggable="false">
         </button>
         <a class="cert-original" hidden>Open certificate image</a>
